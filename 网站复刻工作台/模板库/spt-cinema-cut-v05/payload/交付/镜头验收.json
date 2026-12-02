@@ -1,0 +1,157 @@
+{
+  "url": "http://127.0.0.1:53500/",
+  "version": "Chrome/158.0.8127.89",
+  "checks": [
+    {
+      "width": 390,
+      "states": [
+        {
+          "y": 0,
+          "pinned": 0,
+          "progress": 0,
+          "name": "夜行街景",
+          "cutA": -20,
+          "cutB": 100
+        },
+        {
+          "y": 253,
+          "pinned": 0,
+          "progress": 0.2498,
+          "name": "建筑侧光",
+          "cutA": 45.5,
+          "cutB": 100
+        },
+        {
+          "y": 496,
+          "pinned": 0,
+          "progress": 0.4896,
+          "name": "建筑侧光",
+          "cutA": 102,
+          "cutB": 100
+        },
+        {
+          "y": 780,
+          "pinned": 0,
+          "progress": 0.77,
+          "name": "城市远景",
+          "cutA": 102,
+          "cutB": 40.48
+        },
+        {
+          "y": 993,
+          "pinned": 0,
+          "progress": 0.9803,
+          "name": "城市远景",
+          "cutA": 102,
+          "cutB": 0
+        },
+        {
+          "y": 496,
+          "pinned": 0,
+          "progress": 0.4896,
+          "name": "建筑侧光",
+          "cutA": 102,
+          "cutB": 100
+        },
+        {
+          "y": 0,
+          "pinned": 0,
+          "progress": 0,
+          "name": "夜行街景",
+          "cutA": -20,
+          "cutB": 100
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "states": [
+        {
+          "y": 0,
+          "pinned": 0,
+          "progress": 0,
+          "name": "夜行街景",
+          "cutA": -20,
+          "cutB": 100
+        },
+        {
+          "y": 270,
+          "pinned": 0,
+          "progress": 0.25,
+          "name": "建筑侧光",
+          "cutA": 45.58,
+          "cutB": 100
+        },
+        {
+          "y": 529,
+          "pinned": 0,
+          "progress": 0.4898,
+          "name": "建筑侧光",
+          "cutA": 102,
+          "cutB": 100
+        },
+        {
+          "y": 832,
+          "pinned": 0,
+          "progress": 0.7704,
+          "name": "城市远景",
+          "cutA": 102,
+          "cutB": 40.39
+        },
+        {
+          "y": 1058,
+          "pinned": 0,
+          "progress": 0.9796,
+          "name": "城市远景",
+          "cutA": 102,
+          "cutB": 0
+        },
+        {
+          "y": 529,
+          "pinned": 0,
+          "progress": 0.4898,
+          "name": "建筑侧光",
+          "cutA": 102,
+          "cutB": 100
+        },
+        {
+          "y": 0,
+          "pinned": 0,
+          "progress": 0,
+          "name": "夜行街景",
+          "cutA": -20,
+          "cutB": 100
+        }
+      ]
+    }
+  ],
+  "gestures": [
+    {
+      "y": 500,
+      "pinned": 0,
+      "progress": 0.4936,
+      "name": "建筑侧光",
+      "cutA": 102,
+      "cutB": 100
+    },
+    {
+      "y": 1000,
+      "pinned": 0,
+      "progress": 0.9872,
+      "name": "城市远景",
+      "cutA": 102,
+      "cutB": 0
+    },
+    {
+      "y": 495,
+      "pinned": 0,
+      "progress": 0.4886,
+      "name": "建筑侧光",
+      "cutA": 102,
+      "cutB": 100
+    }
+  ],
+  "frames": 55,
+  "reduced": true,
+  "recording": "触屏帧-YNIQCz"
+}
