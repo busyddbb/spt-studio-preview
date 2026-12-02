@@ -2,11 +2,11 @@
 
 **[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
 
-## 光盘放映场
+## 无字 DVD 放映机
 
-滚动换片时，整页切到当前 SPT 作品的实拍或动画画面。索引会重排光盘，点盘面展开整页银幕，放映结束回到原片位置。
+滑动选 CD，点盘后观看托盘上碟、入仓和银幕亮起，播完退回原盘。盘面取自八部 SPT 正片。
 
-[进入放映场](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v02/) · [看手机手势演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-record-room-v02.mp4)
+[进入放映机](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v03/) · [看手机操作演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-record-room-v03.mp4)
 
 ## 独立模块 · 光盘影像库
 
@@ -21,7 +21,7 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 光盘放映场 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v02/) | [spt-record-room-v02](网站复刻工作台/模板库/spt-record-room-v02) |
+| 无字 DVD 放映机 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v03/) | [spt-record-room-v03](网站复刻工作台/模板库/spt-record-room-v03) |
 | 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
 | SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-editorial-v06/) | [spt-editorial-v06](网站复刻工作台/模板库/spt-editorial-v06) |
 <!-- curated:end -->

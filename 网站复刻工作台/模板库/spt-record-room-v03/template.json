@@ -1,0 +1,29 @@
+{
+  "id": "spt-record-room-v03",
+  "title": "无字 DVD 放映机",
+  "version": "v03",
+  "origin": "spt-record-room-v02",
+  "status": "无字选盘与机械托盘交互版",
+  "entry": "site/index.html",
+  "usage": "静态服务打开 site/index.html。编辑 site/films.js 与 site/light 可替换作品。",
+  "limits": "正片按需联网播放，三维 CD 需 WebGL，平面版也支持选播。",
+  "directories": [],
+  "files": {
+    "site/cd.css": "7c6b0991e88668fb23631f50ead055373080d9d06db8559c7085ccfa4ddca2dd",
+    "site/cd.js": "8ee34d44afd7ce9844735c1a8caf4ee57190e21bc2e9eb4496af21019f03d902",
+    "site/films.js": "8a3ac7175a7bc17dc34ca092dbeb83cf32b0f8740b7b2bff93d6b26e2b7685c5",
+    "site/index.html": "39cc3963fe52b885673f6e19f292b1ccc5379583c8f1cee6097b350f776183d8",
+    "site/light/267.webp": "a66c60037afeadac4a4acb5634554cca7fb3b229b23c4ffbc930b1e71524ff9b",
+    "site/light/268.webp": "4c6d5768ec07a9050ac698bcf4274d9b21bf10267d08e6a1209f5695df5ff5df",
+    "site/light/269.webp": "3ecb3a37fed1fe706f8cd3a8bbc5c9da199f47c01e6fa993fb88350dab98c6ae",
+    "site/light/270.webp": "6edbc120fb2a4d2d5d127c8dba14ce23e0d12df2e9194f5493d858406e42ed5e",
+    "site/light/271.webp": "5461053eb7a664469c2b2ce570ab8325ee0b0cfcd45cc350866a0d5f60a9a36a",
+    "site/light/272.webp": "ab2bba3cf60ba1a8e3bfbe8eee5fbeb0b79684f0974c1053f4904753260c09fe",
+    "site/light/282.webp": "49d246dd4756e6edad06eba1c5a2c9cb09a0b0da46fe471c570f984ae7726a22",
+    "site/light/343.webp": "2e67141e9100837c60b1b13e5a78f9c5ea0844769655e5c04edbd83f249f5959",
+    "site/vendor/LICENSE": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "site/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+    "使用说明.md": "eda4de80217d27d33832c79e102737eb10088aa9b981dfc615ca5545a2bf1370",
+    "验收/浏览器.mjs": "efc1ddf038b82e6b3e4cdc759c3aacef8370fa64cfc95e55b5f8ec79082a6150"
+  }
+}
