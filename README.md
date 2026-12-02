@@ -15,6 +15,10 @@
 
 每个风格只列当前通过验收的推荐版。后续新版本发布后接替同风格的旧链接；首页的手机收藏地址保持固定。
 
+## 视频库模块
+
+[手机打开光盘影像库](https://busyddbb.github.io/spt-studio-preview/film-library/) · [查看可编辑快照](网站复刻工作台/模板库/spt-jewel-film-library-v01)
+
 ## 本地使用
 
 下载或克隆完整仓库，在该目录打开 Codex。`$spt-site-replica` 统一调用布局采样、滚动动效、交互验收和模板归档工具；`$ben-site-template` 用来保存模板、列库或新建独立项目。已有 Node.js 时也可直接执行以下命令。

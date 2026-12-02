@@ -1,0 +1,41 @@
+{
+  "id": "spt-jewel-film-library-v01",
+  "title": "光盘影像库",
+  "version": "v01",
+  "origin": "SPT Studio",
+  "status": "桌面及模拟触屏已验证",
+  "entry": "site/index.html",
+  "usage": "独立的视频库模块。以 HTTP 打开 site/index.html。作品元数据位于 works.js，封面和视频按作品 ID 存放。",
+  "limits": "使用公开发布平台的 480p 版本。浏览器支持 WebGL 时启用三维镜头。",
+  "directories": [
+    "验收"
+  ],
+  "files": {
+    "site/covers/267.webp": "0e40edafbdd91e79376d204fe266925922852a6f1782e996c8a791372f3dddf2",
+    "site/covers/268.webp": "9120f77e1d0a3d7a9530f20bac780f7c2353f4ef32ead030be7776907856c5f9",
+    "site/covers/269.webp": "7a69969b6040bede7be8edc775f7f00751bf62b8839bcf4468b224aad32d1531",
+    "site/covers/270.webp": "d8c024e2249428c429fb35744e2e5241267a9aceb99d840760a0a4a117b76ab5",
+    "site/covers/271.webp": "3993fd2a19da6ab98fe40021d3519cb968cee8a47e07a358e0ef51e48ae9ef51",
+    "site/covers/272.webp": "0ffe291683e0171af416f35aec005a84360c1c7e098c449e8d276c1d8111bfff",
+    "site/covers/282.webp": "6670207c5f81745116ae3f6ebe8ddfe053c2e246a8f12ee9cd3f25ec659419cd",
+    "site/covers/343.webp": "6d9532773f0ecfc192a532fc337e6e586a0ddd61d491984f17f8972db16c45f8",
+    "site/films/267.mp4": "9cdb17ea55f676534e326e32f75944b20b7831ea152fa6a4608971e6ab14ae7c",
+    "site/films/268.mp4": "60486aa1ce1f4745c31a5fca76c6a6681684cbf5764f3cfb8ea75096a3ad3e65",
+    "site/films/269.mp4": "4c72feb7ebd13039d50e5e0cca1992caa696b2f9dcc94ac774534356bab94939",
+    "site/films/270.mp4": "e6daa505ef783a9244a31453ec753734bf3366a363b62adbcdaa737b0f5740eb",
+    "site/films/271.mp4": "420fdce96527613a738486e99eb42f5d319c9944f30f57e878746a324879be43",
+    "site/films/272.mp4": "2b3892746b9a16aab026879a32bffea713e720e1f11f3902de3e6ddc48f694b7",
+    "site/films/282.mp4": "355179b9d7169b162bb398e0ee8d710c8d9376317a5e536dc16bf130a5101c47",
+    "site/films/343.mp4": "9ef681e4a8e1930685347995f4e3d0262aa35a9f90d2f149056012da72ce5948",
+    "site/index.html": "2f89c232723933c7f9d98bbf60d833f0819cdc59c3121c7b07984614ac23a274",
+    "site/library.css": "6a11ea269edb312af3e4ed4aa292b25465a8c568c25acf1c62646db17cf4e7fa",
+    "site/library.js": "96d57ceda81bb5cdb8918f8a814e06655df2527ea2081c723afd5713c6e4b1ee",
+    "site/vendor/LICENSE": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "site/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+    "site/works.js": "54bb816f0264c31608e5f3a53fe28b51923d2e9f151a7ae9d6587839ad607420",
+    "制作记录.md": "71ded4c730deb0e85a32edf441f40a4ede221b923e4aea9d71a02ab1675b09f4",
+    "验收/浏览器.mjs": "563b4ecf2441efdbb80348710932872e15f3cc5859e2f255db9ac6d069605283",
+    "验收/交互录屏.mjs": "08e895cfe95a242c7c9e87bb8beb10864a9a94e9e4eda86b2167c7eaf3936e0a",
+    "验收/本地验收.json": "3cd6a0bddcec1f94b07f3ec03138e3a75a1a02e974dc0c22ed396b249d602a5b"
+  }
+}
