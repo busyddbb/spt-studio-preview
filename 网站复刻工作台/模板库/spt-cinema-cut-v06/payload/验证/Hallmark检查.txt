@@ -1,0 +1,62 @@
+宽银幕剪辑作品集_v06\site\style.css
+  REFLEX 24b :32 gap: clamp(20px,5vw,85px) (off the 4px scale) on header | fix: Use the 4px spacing scale
+  REFLEX 24b :32 margin-left: 3px (off the 4px scale) on .brand sup
+  REFLEX 24b :32 padding: 6px 13px (off the 4px scale) on .whitebtn
+  REFLEX 24b :33 gap: 9px (off the 4px scale) on .hero-title small
+  REFLEX 24b :33 margin-top: 10px (off the 4px scale) on .lead figcaption
+  REFLEX 24b :33 margin-bottom: clamp(38px,5vw,86px) (off the 4px scale) on .section-head
+  REFLEX 24b :33 padding: 4px 9px (off the 4px scale) on .tag
+  REFLEX 24b :33 margin-top: 13px (off the 4px scale) on .caption
+  REFLEX 24b :33 padding: 14px 0 (off the 4px scale) on .lines>div
+  REFLEX 24b :33 margin-top: clamp(50px,6vw,110px) (off the 4px scale) on .method-grid
+  REFLEX 24b :33 padding: clamp(22px,2.5vw,48px) 0 (off the 4px scale) on .service-list details,.faq-list details
+  REFLEX 24b :33 gap: 15px (off the 4px scale) on .experience-list article
+  REFLEX 24b :33 padding: 35px 0 (off the 4px scale) on .experience-list article
+  REFLEX 24b :33 margin-top: 14px (off the 4px scale) on .experience-list p
+  REFLEX 24b :33 margin: 16px 0 22px (off the 4px scale) on dialog h3
+  REFLEX 24b :33 gap: 7px (off the 4px scale) on dialog label
+  REFLEX 24b :33 padding: 9px (off the 4px scale) on dialog input,dialog textarea
+  REFLEX 24b :34 margin-bottom: 22px (off the 4px scale) on .hero-title small
+  REFLEX 24b :34 margin-bottom: 14px (off the 4px scale) on .mini-reel
+  REFLEX 24b :34 gap: 18px (off the 4px scale) on .marks
+  REFLEX 24b :34 gap: 14px (off the 4px scale) on .method-grid
+  REFLEX 24b :34 margin: 22px 0 14px (off the 4px scale) on .step h3
+  REFLEX 24b :34 gap: 10px (off the 4px scale) on .experience-list article
+  REFLEX 24b :40 padding-top: clamp(175px,20.25vw,345px) (off the 4px scale) on #work
+  REFLEX 24b :41 margin-bottom: clamp(54px,7vw,110px) (off the 4px scale) on #work .section-head
+  REFLEX 24b :76 padding-top: 15px (off the 4px scale) on .cut-foot
+  REFLEX 24b :76 gap: 18px (off the 4px scale) on .cut-foot
+  REFLEX 24b :83 padding-top: clamp(72px,9vw,150px) (off the 4px scale) on #work
+  REFLEX 24b :99 padding: 12px 0 22px (off the 4px scale) on .project-grid .project
+  REFLEX 24b :104 margin-bottom: 10px (off the 4px scale) on .cut-type p
+  REFLEX 24b :135 margin-top: clamp(28px,4vw,66px) (off the 4px scale) on .method-grid
+  REFLEX 24b :138 padding: 10px 17px (off the 4px scale) on .whitebtn
+  REFLEX 24b :161 margin-bottom: clamp(28px,8svh,70px) (off the 4px scale) on .project-grid .project
+  REFLEX 24b :174 margin: 18px 0 24px (off the 4px scale) on .about-grid .large-copy,.contact p
+  REFLEX 24b :194 margin: clamp(14px,1.4vw,22px) 0 0 (off the 4px scale) on .cut-type p
+  REFLEX 24b :203 margin-bottom: clamp(20px,2.4vw,38px) (off the 4px scale) on #work .section-head
+  REFLEX 24b :208 padding-top: 9px (off the 4px scale) on .project-grid .caption
+  REFLEX 24b :218 gap: clamp(24px,2.3vw,43px) (off the 4px scale) on .project-grid
+  REFLEX 24b :233 padding: 13px 0 2px (off the 4px scale) on .project-grid .caption
+  REFLEX 24b :238 margin-top: 6px (off the 4px scale) on .cut-type p
+  REFLEX 26b :1 no :disabled styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  WARN 11 :33 image transforms on hover (.project:hover img) | fix: Imagery sits still; give the container the feedback
+  WARN 25 :33 measure 31ch on .experience-list p (45-75ch range) | fix: Set prose measure between 45 and 75ch; a one-sentence lede or caption from 28ch
+  WARN 25 :33 measure 42ch on .case>p,.case>div p (45-75ch range)
+  WARN F3 :32 no text-wrap: balance on any display head (25 head rule(s), e.g. figure,p,h1,h2,h3,blockquote) | fix: Add text-wrap: balance to h1/h2-level heads
+  WARN F6 :33 numeric selector .stats b at display size without tabular figures | fix: Add font-variant-numeric: tabular-nums
+  WARN F6 :33 numeric selector dialog [role=status] at display size without tabular figures
+宽银幕剪辑作品集_v06\site\axis.html
+  WARN 28a :1 lazy-loaded first image (likely LCP) | fix: fetchpriority=high on the LCP element
+宽银幕剪辑作品集_v06\site\night.html
+  WARN 28a :1 lazy-loaded first image (likely LCP)
+宽银幕剪辑作品集_v06\site\phase.html
+  WARN 28a :1 lazy-loaded first image (likely LCP)
+宽银幕剪辑作品集_v06\site\ridge.html
+  WARN 28a :1 lazy-loaded first image (likely LCP)
+宽银幕剪辑作品集_v06\site\signal.html
+  WARN 28a :1 lazy-loaded first image (likely LCP)
+宽银幕剪辑作品集_v06\site\tide.html
+  WARN 28a :1 lazy-loaded first image (likely LCP)
+sloplint: 0 FAIL, 41 REFLEX, 12 WARN across 8 file(s).
+render tier not run: no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER
