@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#44352e"><title>猫咪拼窝 · 秋窗</title>
-<meta name="description" content="拖动猫咪入格，轻点转身。"><meta name="theme" content="秋窗猫屋">
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#44352e"><title>猫咪拼窝 · 软猫琴房</title>
+<meta name="description" content="拖动猫咪入格，轻点转身。"><meta name="theme" content="阳光琴房">
 <style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#4d382b}#ambient{position:fixed;inset:-30px;background-position:center;background-size:cover;filter:blur(28px) brightness(.76)}main{position:absolute;inset:0;display:grid;place-items:center}canvas{display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}canvas:active{cursor:grabbing}output{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}</style>
 <div id="ambient" aria-hidden="true"></div><main><canvas aria-label="猫咪拼窝，拖动猫咪，轻点转身。"></canvas><output aria-live="polite"></output></main>
-<script id="assets" type="application/json">{"room": "art-autumn-v1/workshop.webp", "portrait": "art-autumn-v1/window.webp", "cats": [{"name": "ginger", "cells": [[0, 0]], "anchor": [248, 376], "rect": [201.0, 329.0, 295.0, 423.0], "src": "art-autumn-v1/ginger.webp"}, {"name": "black", "cells": [[0, 0], [0, 1], [0, 2], [0, 3]], "anchor": [719, 150], "rect": [672.0, 103.0, 766.0, 440.0], "src": "art-autumn-v1/black.webp"}, {"name": "silver", "cells": [[1, 0], [1, 1], [0, 1]], "anchor": [176, 151], "rect": [129.0, 104.0, 304.0, 279.0], "src": "art-autumn-v1/silver.webp"}, {"name": "brown", "cells": [[0, 0], [0, 1], [0, 2], [1, 2]], "anchor": [434, 235], "rect": [387.0, 188.0, 562.0, 444.0], "src": "art-autumn-v1/brown.webp"}, {"name": "calico", "cells": [[0, 0], [0, 1], [1, 1], [1, 2]], "anchor": [515, 235], "rect": [468.0, 188.0, 643.0, 444.0], "src": "art-autumn-v1/calico.webp"}]}</script>
+<script id="assets" type="application/json">{"room": "art-jelly-v1/workshop.webp", "portrait": "art-jelly-v1/window.webp", "cats": [{"name": "ginger", "cells": [[0, 0]], "anchor": [248, 376], "rect": [201.0, 329.0, 295.0, 423.0], "src": "art-jelly-v1/ginger.webp"}, {"name": "black", "cells": [[0, 0], [0, 1], [0, 2], [0, 3]], "anchor": [719, 150], "rect": [672.0, 103.0, 766.0, 440.0], "src": "art-jelly-v1/black.webp"}, {"name": "silver", "cells": [[1, 0], [1, 1], [0, 1]], "anchor": [176, 151], "rect": [129.0, 104.0, 304.0, 279.0], "src": "art-jelly-v1/silver.webp"}, {"name": "brown", "cells": [[0, 0], [0, 1], [0, 2], [1, 2]], "anchor": [434, 235], "rect": [387.0, 188.0, 562.0, 444.0], "src": "art-jelly-v1/brown.webp"}, {"name": "calico", "cells": [[0, 0], [0, 1], [1, 1], [1, 2]], "anchor": [515, 235], "rect": [468.0, 188.0, 643.0, 444.0], "src": "art-jelly-v1/calico.webp"}]}</script>
 <script>
 'use strict';
 const media=JSON.parse(document.querySelector('#assets').textContent);
@@ -36,39 +36,86 @@ function makePiece(v,im){
  let mask=document.createElement('canvas');mask.width=im.width;mask.height=im.height;const m=mask.getContext('2d');m.drawImage(im,0,0);p.mask=m.getImageData(0,0,im.width,im.height).data;
  m.globalCompositeOperation="source-in";m.fillStyle="#503522";m.fillRect(0,0,mask.width,mask.height);p.shade=mask;return p
 }
-function weights(p,x,y){const a=p.cells.map(([cx,cy])=>1/(.13+(x/CELL-cx)**2+(y/CELL-cy)**2)**2),sum=a.reduce((m,n)=>m+n);return a.map(n=>n/sum)}
+function resetSkin(p){
+ const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ for(const v of p.mesh){v.x=v.ox=p.tx+c*v.dx-s*v.dy;v.y=v.oy=p.ty+s*v.dx+c*v.dy}
+ p.sleep=true
+}
 function buildMesh(p){
- const [x,y]=p.rect,[ax,ay]=p.anchor;
- // Each strip has independently skinned corners. The strip follows the spine even when carried by its tail.
- const nr=Math.ceil(p.height/4),nc=Math.max(2,Math.ceil(p.width/27));p.mesh=[];p.nr=nr;p.nc=nc;
- for(let row=0;row<=nr;row++)for(let col=0;col<=nc;col++){let dx=col*p.width/nc+x-ax,dy=row*p.height/nr+y-ay;p.mesh.push({dx,dy,w:weights(p,dx,dy),x:0,y:0})}
+ const step=17;p.nc=Math.ceil(p.width/step);p.nr=Math.ceil(p.height/step);
+ p.mesh=[];p.links=[];p.faces=[];const stride=p.nc+1;
+ for(let j=0;j<=p.nr;j++)for(let i=0;i<=p.nc;i++){
+   const u=i/p.nc,v=j/p.nr,dx=p.rect[0]-p.anchor[0]+u*p.width,dy=p.rect[1]-p.anchor[1]+v*p.height;
+   p.mesh.push({u,v,dx,dy,x:0,y:0,ox:0,oy:0,grip:0});
+ }
+ function link(a,b,strength){const v=p.mesh[a],w=p.mesh[b];p.links.push({v,w,r:Math.hypot(v.dx-w.dx,v.dy-w.dy),strength})}
+ for(let j=0;j<=p.nr;j++)for(let i=0;i<=p.nc;i++){let k=j*stride+i;
+   if(i<p.nc)link(k,k+1,.52);
+   if(j<p.nr)link(k,k+stride,.52);
+   if(i<p.nc&&j<p.nr){link(k,k+stride+1,.23);link(k+1,k+stride,.23);p.faces.push([p.mesh[k],p.mesh[k+1],p.mesh[k+stride]],[p.mesh[k+1],p.mesh[k+stride+1],p.mesh[k+stride]])}
+   if(i+2<=p.nc)link(k,k+2,.16);
+   if(j+2<=p.nr)link(k,k+2*stride,.16);if(j+3<=p.nr)link(k,k+3*stride,.085);if(i+3<=p.nc)link(k,k+3,.085)
+ }
+ p.nodes=p.cells.map(([a,b])=>p.mesh.reduce((best,v)=>Math.hypot(v.dx-a*CELL,v.dy-b*CELL)<Math.hypot(best.dx-a*CELL,best.dy-b*CELL)?v:best));
+ resetSkin(p)
 }
-function physics(p,dt){const held=drag?.p===p&&drag.moved,grabIndex=held?drag.index:0;
- let gap=p.rot*Math.PI/2-p.angle;while(gap>Math.PI)gap-=TAU;while(gap< -Math.PI)gap+=TAU;p.angle+=gap*(1-Math.exp(-dt*17));p.roll*=Math.exp(-dt*9.5);
- const nx=Math.cos(p.angle),ny=Math.sin(p.angle),gx=p.cells[grabIndex][0],gy=p.cells[grabIndex][1];
- for(let i=0;i<p.nodes.length;i++){const n=p.nodes[i],[a,b]=p.cells[i],distance=Math.hypot(a-gx,b-gy);
- let x=p.tx+(a*nx-b*ny)*CELL,y=p.ty+(a*ny+b*nx)*CELL;
- if(held)y+=Math.min(4,distance*1.45);
- const f=held?33/(1+distance*.46):21,damping=held?.72:.64;
- const dx=n.x-x,dy=n.y-y,r=Math.hypot(dx,dy),max=held?7+distance*9:95;
- if(r>max){n.x=x+dx*max/r;n.y=y+dy*max/r}
- n.vx+=((x-n.x)*f*f-2*damping*f*n.vx)*dt;n.vy+=((y-n.y)*f*f-2*damping*f*n.vy)*dt;
- n.x+=dt*n.vx;n.y+=dt*n.vy}
+function physics(p,dt){
+ if(p.sleep||dt<=0)return;const held=drag?.p===p&&drag.moved;
+ let gap=p.rot*Math.PI/2-p.angle;gap=Math.atan2(Math.sin(gap),Math.cos(gap));
+ p.angle+=gap*(1-Math.exp(-dt*17));const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ const dragDecay=Math.exp(-dt*(held?5.8:10.8)),dt2=dt*dt;
+ let error=0;
+ for(const v of p.mesh){
+   let gx=p.tx+c*v.dx-s*v.dy,gy=p.ty+s*v.dx+c*v.dy;
+   const vx=(v.x-v.ox)*dragDecay,vy=(v.y-v.oy)*dragDecay;
+   v.ox=v.x;v.oy=v.y;let dx=gx-v.x,dy=gy-v.y;
+   const spring=held?14:235;
+   v.x+=vx+dx*spring*dt2;v.y+=vy+(dy*spring+(held?120*(1-v.grip):0))*dt2;
+   if(held&&v.grip){v.x+=(gx-v.x)*v.grip;v.y+=(gy-v.y)*v.grip}
+   error=Math.max(error,Math.abs(dx),Math.abs(dy),90*Math.abs(vx),90*Math.abs(vy))
+ }
+ // Local length and shear constraints allow the ends to swing independently around the grip.
+ for(let pass=0;pass<3;pass++){const reverse=pass%2;
+   for(let j=0;j<p.links.length;j++){const l=p.links[reverse?p.links.length-1-j:j],a=l.v,b=l.w;
+     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+     if(len<.0001)continue;
+     const k=len>l.r*1.65?.94:l.strength;
+     const wa=held?1-a.grip:1,wb=held?1-b.grip:1;
+     const f=(len-l.r)*k/(len*(wa+wb||1));
+     a.x+=dx*f*wa;a.y+=dy*f*wa;b.x-=dx*f*wb;b.y-=dy*f*wb
+   }
+ }
+ // Preserve a minimum signed area near sharp folds so the painted face keeps its volume.
+ const minimumArea=.5*(p.width/p.nc)*(p.height/p.nr);
+ for(const [a,b,c] of p.faces){
+   const signed=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+   if(signed>=minimumArea)continue;
+   const ax=b.y-c.y,ay=c.x-b.x,bx=c.y-a.y,by=a.x-c.x,cx=a.y-b.y,cy=b.x-a.x;
+   const wa=held?1-a.grip:1,wb=held?1-b.grip:1,wc=held?1-c.grip:1;
+   const norm=wa*(ax*ax+ay*ay)+wb*(bx*bx+by*by)+wc*(cx*cx+cy*cy);
+   const corr=.8*(minimumArea-signed)/(norm||1);
+   a.x+=corr*wa*ax;a.y+=corr*wa*ay;b.x+=corr*wb*bx;b.y+=corr*wb*by;c.x+=corr*wc*cx;c.y+=corr*wc*cy
+ }
+ if(!held&&error<.16&&Math.abs(gap)<.002)resetSkin(p)
 }
-function updateMesh(p){
- const c=Math.cos(p.angle),s=Math.sin(p.angle),held=drag?.p===p&&drag.moved;
- const breath=Math.sin(now*2.8+p.anchor[0])*(held?0:.0021),stretch=p.roll*.035; const bones=p.nodes.map((node,i)=>{
-   const cell=p.cells[i];let xx=0,yy=0;
-   for(let j=0;j<p.nodes.length;j++){if(j===i)continue;const dx=p.cells[j][0]-cell[0],dy=p.cells[j][1]-cell[1];if(Math.abs(dx)+Math.abs(dy)!==1)continue;
-     const ux=p.nodes[j].x-node.x,uy=p.nodes[j].y-node.y;xx+=dx*ux+dy*uy;yy+=dx*uy-dy*ux}
-   const tangent=xx||yy?Math.atan2(yy,xx):p.angle;
-   const twist=limit(Math.atan2(Math.sin(tangent-p.angle),Math.cos(tangent-p.angle)),-.69,.69);
-   const bend=p.angle+twist*.91;
-   return {x:node.x,y:node.y,a:Math.cos(bend),b:Math.sin(bend),cx:cell[0]*CELL,cy:cell[1]*CELL}
- });
- for(const v of p.mesh){let x=0,y=0;for(let j=0;j<bones.length;j++){const b=bones[j],dx=v.dx-b.cx,dy=v.dy-b.cy;
-   x+=v.w[j]*(b.x+(dx*b.a-dy*b.b)*(1+stretch+breath));y+=v.w[j]*(b.y+(dx*b.b+dy*b.a)*(1-stretch-breath))}v.x=x;v.y=y}
-}// Render a single textured mesh through WebGL, with a Canvas strip fallback on browsers without WebGL.
+function hit(p,x,y){
+ // Invert the rendered triangles so even a swinging paw can be picked up again.
+ const stride=p.nc+1;
+ for(let j=0;j<p.nr;j++)for(let i=0;i<p.nc;i++){
+   let k=j*stride+i;
+   for(const [aa,bb,cc] of [[k,k+1,k+stride],[k+1,k+stride+1,k+stride]]){
+     const a=p.mesh[aa],b=p.mesh[bb],c=p.mesh[cc],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-a.x,vy=c.y-a.y;
+     const det=ux*vy-uy*vx;if(Math.abs(det)<.001)continue;
+     const q=((x-a.x)*vy-(y-a.y)*vx)/det,r=(ux*(y-a.y)-uy*(x-a.x))/det;
+     if(q<0||r<0||q+r>1)continue;
+     const u=a.u+q*(b.u-a.u)+r*(c.u-a.u),v=a.v+q*(b.v-a.v)+r*(c.v-a.v);
+     const px=limit(Math.floor(u*p.im.width),0,p.im.width-1),py=limit(Math.floor(v*p.im.height),0,p.im.height-1);
+     if(p.mask[(py*p.im.width+px)*4+3]>65)return [p.rect[0]-p.anchor[0]+u*p.width,p.rect[1]-p.anchor[1]+v*p.height]
+   }
+ }
+}
+
+// Render a single textured mesh through WebGL, with a Canvas strip fallback on browsers without WebGL.
 const surface=document.createElement('canvas');const gl=surface.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:false});
 let paint;
 function setupGPU(){
@@ -95,7 +142,14 @@ function warnImage(p,type){
  if(type===2){m.globalCompositeOperation='source-atop';m.strokeStyle='#b8183c99';m.lineWidth=8;for(let x=-c.height;x<c.width;x+=25){m.beginPath();m.moveTo(x,c.height);m.lineTo(x+c.height*.68,0);m.stroke()}}
  return c
 }
-function strips(list){for(const p of list){const active=highlight(p);p.feedback??=[];const im=active?(p.feedback[active]??=warnImage(p,active)):p.im;const sh=p.height/p.nr;for(let j=0;j<p.nr;j++){let i=j*(p.nc+1),l=p.mesh[i],r=p.mesh[i+p.nc],b=p.mesh[i+p.nc+1];g.save();g.transform((r.x-l.x)/p.width,(r.y-l.y)/p.width,(b.x-l.x)/sh,(b.y-l.y)/sh,l.x,l.y);g.drawImage(im,0,j*p.im.height/p.nr,p.im.width,p.im.height/p.nr,0,0,p.width,sh+.17);g.restore()}}}
+function strips(list){for(const p of list){const type=highlight(p);p.feedback??=[];const im=type?(p.feedback[type]??=warnImage(p,type)):p.im;
+ if(p.sleep){g.save();g.translate(p.tx,p.ty);g.rotate(p.angle);g.drawImage(im,p.rect[0]-p.anchor[0],p.rect[1]-p.anchor[1],p.width,p.height);g.restore();continue}
+ const sw=im.width/p.nc,sh=im.height/p.nr,stride=p.nc+1;
+ for(let j=0;j<p.nr;j++)for(let i=0;i<p.nc;i++){const k=j*stride+i;
+ for(let tri=0;tri<2;tri++){const a=p.mesh[tri?k+stride+1:k],b=p.mesh[tri?k+stride:k+1],c=p.mesh[tri?k+1:k+stride],sign=tri?-1:1;
+ g.save();g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.closePath();g.clip();
+ g.transform((b.x-a.x)/(sign*sw),(b.y-a.y)/(sign*sw),(c.x-a.x)/(sign*sh),(c.y-a.y)/(sign*sh),a.x,a.y);
+ g.drawImage(im,i*sw,j*sh,sw,sh,tri?-sw:0,tri?-sh:0,sw,sh);g.restore()}}}}
 function nearBoard(p){const [a,b]=candidate(p);return tileCoordinates(p,[a,b]).some(([x,y])=>x>=0&&y>=0&&x<4&&y<4)}
 function highlight(p){return drag?.p===p?(drag.moved&&nearBoard(p)&&!legality(p,candidate(p))?2:1):0}
 function drawQuilt(){
@@ -106,10 +160,8 @@ function drawQuilt(){
    for(const [u,v] of tileCoordinates(drag.p,target))if(u>=0&&v>=0&&u<4&&v<4)
      g.fillRect(x+u*CELL+2,y+v*CELL+2,CELL-4,CELL-4);
  }
- g.save();g.lineCap='round';
- for(let pass=0;pass<2;pass++){g.lineWidth=pass?1.45:2.25;g.strokeStyle=pass?'#756b51a8':'#fff7dfdc';
- g.setLineDash([4.2,3.3]);let off=pass?0:1.15;g.beginPath();g.roundRect(x+off,y+off,span,span,6);g.stroke();
- for(let i=1;i<4;i++){g.beginPath();g.moveTo(x+CELL*i+off,y+3);g.lineTo(x+CELL*i+off,y+span-3);g.moveTo(x+3,y+CELL*i+off);g.lineTo(x+span-3,y+CELL*i+off);g.stroke()}}
+ g.save();g.lineWidth=2.1;g.strokeStyle='#fff4e9dc';
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){g.beginPath();g.roundRect(x+col*CELL+1.7,y+row*CELL+1.7,CELL-3.4,CELL-3.4,2.5);g.stroke()}
  g.restore()
 }
 function render(){const d=canvas.width/view.width,scale=view.scale*d;g.setTransform(scale,0,0,scale,-view.left*scale,-view.top*scale);
@@ -122,35 +174,37 @@ function render(){const d=canvas.width/view.width,scale=view.scale*d;g.setTransf
    band(bottom,sc.h,sc.y+bottom,end-sc.y-bottom)
  }else g.drawImage(view.portrait?portraitRoom:room,sc.x,sc.y,sc.w,sc.h);
  drawQuilt();
- for(const p of pieces)updateMesh(p);
+ 
  const order=front?[...pieces.filter(p=>p!==front),front]:pieces;
- if(drag?.moved){const p=drag.p;g.save();g.translate(p.tx+2,p.ty+5);g.rotate(p.angle);g.globalAlpha=.13;g.drawImage(p.shade,p.rect[0]-p.anchor[0],p.rect[1]-p.anchor[1],p.width,p.height);g.restore()}
+ 
  paint(order)}
-function pick(x,y){for(const p of [front,...pieces.slice().reverse()].filter(Boolean)){const [u,v]=rotate(x-p.tx,y-p.ty,-p.angle),a=Math.floor((u+p.anchor[0]-p.rect[0])*p.im.width/p.width),b=Math.floor((v+p.anchor[1]-p.rect[1])*p.im.height/p.height);
- if(a>=0&&b>=0&&a<p.im.width&&b<p.im.height&&p.mask[(b*p.im.width+a)*4+3]>30)return p}}
-function down(e){if(drag)return;const [x,y]=world(e),p=pick(x,y);if(!p)return;const [a,b]=rotate(x-p.tx,y-p.ty,-p.angle);
- let index=0,r=Infinity;for(let i=0;i<p.nodes.length;i++){let n=p.nodes[i],d=Math.hypot(x-n.x,y-n.y);if(d<r){r=d;index=i}}
- drag={p,index,id:e.pointerId,x,y,a,b,moved:false,origin:[p.tx,p.ty],rot:p.rot};front=p;canvas.setPointerCapture(e.pointerId)}
+function pick(x,y){return [front,...pieces.slice().reverse()].find(p=>p&&hit(p,x,y))}
+function down(e){if(drag)return;const [x,y]=world(e),p=pick(x,y);if(!p)return;
+ const [a,b]=hit(p,x,y);drag={p,id:e.pointerId,x,y,a,b,moved:false,origin:[p.tx,p.ty],rot:p.rot};front=p;
+ for(const v of p.mesh){const r=Math.hypot(v.dx-a,v.dy-b);v.grip=Math.exp(-r*r/(2*15*15));if(r<10)v.grip=1}
+ canvas.setPointerCapture(e.pointerId)}
 function move(e){if(drag?.id!==e.pointerId)return;let [x,y]=world(e);if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*view.scale<3)return;
- drag.moved=true;let p=drag.p,[a,b]=rotate(drag.a,drag.b,p.angle);p.tx=x-a;p.ty=y-b}
+ drag.moved=true;drag.p.sleep=false;let p=drag.p,[a,b]=rotate(drag.a,drag.b,p.angle);p.tx=x-a;p.ty=y-b}
 function clampToView(p){const bounds=[[0,0],[p.width,0],[p.width,p.height],[0,p.height]].map(([x,y])=>rotate(x+p.rect[0]-p.anchor[0],y+p.rect[1]-p.anchor[1],p.rot*Math.PI/2));
  p.tx=limit(p.tx,view.left-Math.min(...bounds.map(v=>v[0])),view.left+view.width/view.scale-Math.max(...bounds.map(v=>v[0])));
  p.ty=limit(p.ty,view.top-Math.min(...bounds.map(v=>v[1])),view.top+view.height/view.scale-Math.max(...bounds.map(v=>v[1])))}
 function settle(e){if(drag?.id!==e.pointerId)return;move(e);const h=drag,p=h.p;if(!h.moved){p.rot=(p.rot+1)%4;if(p.cell&&!legality(p,p.cell))p.rot=h.rot;else if(!p.cell)clampToView(p)}
  else {const cell=candidate(p);if(nearBoard(p)){if(legality(p,cell)){p.cell=cell;p.tx=grid[0]+cell[0]*CELL;p.ty=grid[1]+cell[1]*CELL}else [p.tx,p.ty]=h.origin}else{p.cell=null;clampToView(p)}}
- drag=null;p.roll=1;finished=pieces.every(v=>v.cell);statusText.textContent=finished?'拼好了':'';
+ drag=null;p.sleep=false;p.roll=1;finished=pieces.every(v=>v.cell);statusText.textContent=finished?'拼好了':'';
 }
-function cancel(){if(!drag)return;[drag.p.tx,drag.p.ty]=drag.origin;drag=null}
+function cancel(){if(!drag)return;[drag.p.tx,drag.p.ty]=drag.origin;drag.p.sleep=false;drag=null}
 canvas.onpointerdown=down;canvas.onpointermove=move;canvas.onpointerup=settle;canvas.onpointercancel=cancel;
 function setRestPose(p){
  if(p.cell)return;
  const home={ginger:[565,23,0],black:[354,540,3],silver:[327,-12,0]};
  const [x,y,r]=view.portrait?home[p.name]||[p.tx,p.ty,p.rot]:[...p.anchor,0];
  p.tx=x;p.ty=y;p.rot=r;p.angle=r*Math.PI/2;clampToView(p);
- p.nodes.forEach((n,i)=>{let [a,b]=rotate(p.cells[i][0]*CELL,p.cells[i][1]*CELL,p.angle);n.x=p.tx+a;n.y=p.ty+b;n.vx=0;n.vy=0});
+ resetSkin(p)
 }
 window.addEventListener('resize',()=>{const last=view?.portrait;cancel();layout();for(const p of pieces)if(!p.cell){if(last!==view.portrait)setRestPose(p);else clampToView(p)}});
-function frame(ms){now=ms/1000;let dt=limit(now-previous,0,.04);previous=now;for(let j=0;j<4;j++)for(const p of pieces)physics(p,dt/4);render();requestAnimationFrame(frame)}
+let accumulator=0;
+function frame(ms){now=ms/1000;accumulator+=limit(now-previous,0,.055);previous=now;
+ while(accumulator>=1/120){for(const p of pieces)physics(p,1/120);accumulator-=1/120}render();requestAnimationFrame(frame)}
 async function init(){layout();[room,portraitRoom]=await Promise.all([readImage(media.room),readImage(media.portrait)]);
  pieces=await Promise.all(media.cats.map(async v=>makePiece(v,await readImage(v.src))));pieces.forEach(p=>{buildMesh(p);setRestPose(p)});try{paint=gl?setupGPU():strips}catch{paint=strips}surface.addEventListener('webglcontextlost',e=>{e.preventDefault();paint=strips});render();requestAnimationFrame(frame)}init();
 </script></html>
