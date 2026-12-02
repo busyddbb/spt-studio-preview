@@ -2,6 +2,12 @@
 
 **[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
 
+## 实体唱片架放映室
+
+拖动架体滑轨切换陈列，点选光盘盒，翻看盒背或打开盒盖点盘放映。架旁的索引册可直接查找八部作品。
+
+[进入放映室](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v01/) · [观看手机手势演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-record-room-v01.mp4)
+
 ## 独立模块 · 光盘影像库
 
 [![打开光盘影像库，浏览 SPT Studio 的八部影片](previews/film-library-cover.webp)](https://busyddbb.github.io/spt-studio-preview/film-library/)
@@ -15,6 +21,7 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
+| 实体唱片架放映室 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v01/) | [spt-record-room-v01](网站复刻工作台/模板库/spt-record-room-v01) |
 | 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
 | SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-editorial-v06/) | [spt-editorial-v06](网站复刻工作台/模板库/spt-editorial-v06) |
 <!-- curated:end -->

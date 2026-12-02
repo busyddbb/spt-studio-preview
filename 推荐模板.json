@@ -1,5 +1,5 @@
 {
-  "latest": "spt-cinema-cut-v07",
+  "latest": "spt-record-room-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -10,6 +10,11 @@
       "id": "spt-editorial-v06",
       "title": "SPT Studio 杂志式滚动官网",
       "preview": "templates/spt-editorial-v06/"
+    },
+    "record-room": {
+      "id": "spt-record-room-v01",
+      "title": "实体唱片架放映室",
+      "preview": "templates/spt-record-room-v01/"
     }
   }
 }

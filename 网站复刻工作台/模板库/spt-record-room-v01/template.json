@@ -1,0 +1,29 @@
+{
+  "id": "spt-record-room-v01",
+  "title": "实体唱片架放映室",
+  "version": "v01",
+  "origin": "spt-jewel-film-library-v01",
+  "status": "桌面鼠标与移动触摸模拟已验收",
+  "entry": "site/index.html",
+  "usage": "静态服务打开 site/index.html。替换 site/works.js 与 site/covers 可更新片目。详见使用说明.md。",
+  "limits": "3D 陈列需 WebGL，正片需联网。",
+  "directories": [],
+  "files": {
+    "site/covers/267.webp": "0e40edafbdd91e79376d204fe266925922852a6f1782e996c8a791372f3dddf2",
+    "site/covers/268.webp": "9120f77e1d0a3d7a9530f20bac780f7c2353f4ef32ead030be7776907856c5f9",
+    "site/covers/269.webp": "7a69969b6040bede7be8edc775f7f00751bf62b8839bcf4468b224aad32d1531",
+    "site/covers/270.webp": "d8c024e2249428c429fb35744e2e5241267a9aceb99d840760a0a4a117b76ab5",
+    "site/covers/271.webp": "3993fd2a19da6ab98fe40021d3519cb968cee8a47e07a358e0ef51e48ae9ef51",
+    "site/covers/272.webp": "0ffe291683e0171af416f35aec005a84360c1c7e098c449e8d276c1d8111bfff",
+    "site/covers/282.webp": "6670207c5f81745116ae3f6ebe8ddfe053c2e246a8f12ee9cd3f25ec659419cd",
+    "site/covers/343.webp": "6d9532773f0ecfc192a532fc337e6e586a0ddd61d491984f17f8972db16c45f8",
+    "site/index.html": "15fb8a2d25171d9e234ecae00842249d192b265028bd075b7fcaa1ac4180e86f",
+    "site/room.css": "834e1b59e57f957b21556e3c36648bd72e8d75b7e9d6204fad16baf56b46af68",
+    "site/room.js": "f9e33969217a6e3263d9e9f78f4438279ce2eb1670c25835443db93b29a77954",
+    "site/vendor/LICENSE": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "site/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+    "site/works.js": "3689765f6495e7a63f9e57d0cd6ba01cbc9e263d4dccf4d39fbfe6c811605dcb",
+    "使用说明.md": "8d3a2677b0b1e89ae1347012484ad161af488ba13a1492ca09dc125d011698ce",
+    "验收/浏览器.mjs": "e32427e2aeaf440e578ed50e54f84d229895ad9b13e32ac1949028e2659b9315"
+  }
+}
