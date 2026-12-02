@@ -1,27 +1,10 @@
-<!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5b67e"><title>猫咪拼窝 · 午后猫屋</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e8b47d"><title>猫咪拼窝</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#543c30;font-family:"Trebuchet MS","Microsoft YaHei",sans-serif;background:#e9ba83}#floor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{position:relative;width:min(880px,96vw);margin:auto;padding:clamp(16px,5vh,56px) 0 26px}header{display:flex;justify-content:space-between;align-items:center;padding:0 3%}.wordmark{font-size:clamp(26px,4vw,42px);font-weight:950;letter-spacing:-.07em;text-shadow:0 2px #fff1cc}.paw{font-size:.72em;margin-right:8px}button{cursor:pointer;border:1px solid #815e45;background:#fff2d4;color:#583e31;font:inherit;font-weight:700;border-radius:16px;padding:9px 14px;box-shadow:0 3px #aa7856}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible{outline:3px solid #237e72}#sound{font-size:14px}section{text-align:center;margin:18px 0 2px}small{font:bold 12px/1.4 monospace;letter-spacing:.13em}h1{font-size:clamp(21px,3.2vw,30px);margin:4px 0;letter-spacing:.08em}#rule{font-size:14px;margin:5px 0 0;font-weight:600}#play{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}nav{display:flex;justify-content:center;gap:10px}#message{min-height:1.6em;text-align:center;font-size:14px;font-weight:600;margin:0 8px 14px}dialog{background:#fff3d7;color:#51382d;border:2px solid #906b52;text-align:center;border-radius:26px;padding:30px;box-shadow:0 10px 0 #764d3444}dialog::backdrop{background:#55332145;backdrop-filter:blur(3px)}dialog h2{margin:12px 0}dialog p{margin-bottom:24px}.medal{font-size:40px} @media(max-width:580px){main{width:100%;padding:16px 0}header{padding:0 18px}section{margin-top:12px}nav{gap:7px}button{font-size:14px;padding:9px 13px}}
-</style>
-<canvas id="floor" aria-hidden="true"></canvas><main><header><div class="wordmark"><span class="paw">🐾</span>猫咪拼窝</div><button id="sound" aria-pressed="false">声音 · 关</button></header>
-<section><small id="chapter"></small><h1 id="title"></h1><p id="rule"></p></section>
-<canvas id="play" aria-label="猫咪拼图。拖动猫咪到方格，也可以先点猫再点它的落点。"></canvas><p id="message" role="status"></p>
-<nav><button id="rotate">↻ 转身</button><button id="hint">✧ 提示</button><button id="reset">重新摆放</button></nav></main>
-<dialog id="win"><div class="medal">🐾</div><h2>都找到好位置了</h2><p id="summary"></p><button id="next"></button></dialog>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#e7b677}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#play{touch-action:none;cursor:grab}#play:active{cursor:grabbing}#state{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}canvas:focus:not(:focus-visible){outline:none}
+</style><canvas id="floor" aria-hidden="true"></canvas><canvas id="play" aria-label="猫咪拼窝。拖动猫咪入格，轻点转身。"></canvas><output id="state" aria-live="polite"></output>
 <script>
 'use strict';
-const el=id=>document.getElementById(id), canvas=el('play'), ctx=canvas.getContext('2d');
-const cats=[
- ['蜜糖','#e9a14c','#a65c31','#ffe3a4'],['乌米','#534e53','#302c31','#edd39b'],['奶盖','#f8e8d5','#9d806e','#fff4df'],['芋圆','#a39ab1','#726a81','#ded3e5'],['豆包','#cd927c','#975f50','#f5c6aa']
-];
-const levels=[
- {name:'窗边的午睡',map:['AAB','CAB','CCB'],desc:'让三只猫一起睡满九格。'},
- {name:'给蜜糖留束光',map:['AAAB','CCAB','CDBB','CDDD'],sun:[2,0],desc:'蜜糖喜欢晒太阳，身体要盖住 ☀。'},
- {name:'安静的邻居',map:['AABB','ACCB','DCCB','DDDE','EEEE'],apart:[0,4],desc:'蜜糖怕吵，别让它和豆包上下左右相邻。'},
- {name:'午后大团圆',map:['AABBB','ACCDB','ECCDD','EEEED'],sun:[0,1],apart:[1,4],desc:'蜜糖要晒太阳，乌米和豆包要分开睡。'}
-];
-let level=0,pieces=[],selected=null,drag=null,ghost=null,hint=null,turns=0,W,H,cell,ox,oy,homes=[],audio=null,muted=true,compact=false;
-const tau=Math.PI*2;
+const el=id=>document.getElementById(id),canvas=el('play'),g=canvas.getContext('2d'),tau=Math.PI*2;
 function ellipse(g,x,y,rx,ry,fill,angle=0){g.beginPath();g.ellipse(x,y,rx,ry,angle,0,tau);g.fillStyle=fill;g.fill()}
 function line(g,pts,color,width){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineWidth=width;g.strokeStyle=color;g.lineCap='round';g.lineJoin='round';g.stroke()}
 function box(g,x,y,w,h,r,fill){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()}
@@ -33,57 +16,130 @@ function floorArt(){
  function plant(x,y,s){g.save();g.translate(x,y);g.scale(s,s);ellipse(g,7,9,50,49,'#865c3940');ellipse(g,0,0,48,46,'#aa6f55');ellipse(g,0,0,41,39,'#6a523e');for(let i=0;i<13;i++){g.save();g.rotate(i*2.4);const len=48+i%4*9;g.beginPath();g.moveTo(0,3);g.quadraticCurveTo(-25,-len*.5,0,-len);g.quadraticCurveTo(23,-len*.55,0,3);g.fillStyle=['#708762','#526e53','#91a47a'][i%3];g.fill();line(g,[[0,0],[0,-len*.84]],'#a7b582',1.4);g.restore()}g.restore()}
  plant(w+5,Math.min(h*.61,490),w<600?.48:1.35);plant(-16,h*.82,w<600?.52:1.2);
 }
-function loadLevel(i){level=i;const l=levels[i],groups=[];l.map.forEach((row,y)=>[...row].forEach((ch,x)=>{let n=ch.charCodeAt(0)-65;(groups[n]??=[]).push([x,y])}));
- pieces=groups.map((coords,id)=>{let x=Math.min(...coords.map(a=>a[0])),y=Math.min(...coords.map(a=>a[1]));return {id,base:coords.map(([a,b])=>[a-x,b-y]),home:[x,y],rot:(id+i)%4,pos:null,bounce:0}});
- selected=null;drag=null;ghost=null;hint=null;turns=0;el('title').textContent=l.name;el('chapter').textContent='午后猫屋  /  '+String(i+1).padStart(2,'0')+' OF 04';el('rule').textContent=l.desc;msg('把猫拖进方格，点一下猫咪再按「转身」。');resize()}
-function msg(s){el('message').textContent=s}
-function shape(p,r=p.rot){let a=p.base;for(let k=0;k<r;k++){let h=Math.max(...a.map(v=>v[1]));a=a.map(([x,y])=>[h-y,x])}return a}
-function size(a){return [1+Math.max(...a.map(v=>v[0])),1+Math.max(...a.map(v=>v[1]))]}
-function resize(){floorArt();compact=canvas.clientWidth<581;W=compact?400:800;H=compact?470:380;let width=canvas.clientWidth;canvas.style.height=width*H/W+'px';let d=Math.min(devicePixelRatio,2);canvas.width=Math.round(width*d);canvas.height=Math.round(width*H/W*d);
- const l=levels[level];cell=Math.min(compact?59:62,(compact?270:315)/l.map[0].length,(compact?245:280)/l.map.length);ox=(W-cell*l.map[0].length)/2;oy=(compact?150:190)-cell*l.map.length/2;
- homes=pieces.map((p,i)=>compact?[((i%3+.5)*W/(i<3?Math.min(3,pieces.length):pieces.length-3)),pieces.length>3?(i<3?319:414):357]:[i%2?W-82:82, (Math.floor(i/2)+.5)*H/(i%2?Math.floor(pieces.length/2):Math.ceil(pieces.length/2))]);draw()}
-// Trace the outside of each polyomino, rounding the bends into a single soft silhouette.
-function outline(a){const has=(x,y)=>a.some(v=>v[0]===x&&v[1]===y),edges=new Map();
- for(const [x,y] of a){if(!has(x,y-1))edges.set([x,y].join(),[x+1,y]);if(!has(x+1,y))edges.set([x+1,y].join(),[x+1,y+1]);if(!has(x,y+1))edges.set([x+1,y+1].join(),[x,y+1]);if(!has(x-1,y))edges.set([x,y+1].join(),[x,y])}
- const pts=[],first=edges.keys().next().value;let key=first;do{pts.push(key.split(',').map(Number));key=edges.get(key).join()}while(key!==first&&pts.length<=edges.size);
- const path=new Path2D();pts.forEach(([x,y],i)=>{let prev=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length],r=.28;const bx=x+(prev[0]-x)*r,by=y+(prev[1]-y)*r;if(!i)path.moveTo(bx,by);else path.lineTo(bx,by);path.quadraticCurveTo(x,y,x+(next[0]-x)*r,y+(next[1]-y)*r)});path.closePath();return path}
-function pose(p){let a=shape(p),[w,h]=size(a);if(drag&&drag.p===p&&drag.moved)return [drag.x,drag.y,cell];if(p.pos)return [ox+p.pos[0]*cell,oy+p.pos[1]*cell,cell];let [cx,cy]=homes[p.id],s=Math.min(compact?32:42,(compact?78:98)/Math.max(w,h));return [cx-w*s/2,cy-h*s/2,s]}
-function cat(p,t){let [x,y,s]=pose(p),a=shape(p),[w,h]=size(a),[,fur,mark,light]=cats[p.id],g=ctx;
- g.save();g.translate(x,y);g.scale(s,s);let pop=Math.max(0,1-(t-p.bounce)/360);if(pop&&p.bounce){let wob=.075*Math.sin(pop*Math.PI*2)*pop;g.translate(w/2,h);g.scale(1+wob,1-wob);g.translate(-w/2,-h)}
- const path=outline(a);g.shadowColor='#72463266';g.shadowBlur=s*.11;g.shadowOffsetY=s*.10;g.fillStyle=fur;g.fill(path);g.shadowColor='transparent';let grad=g.createLinearGradient(0,0,w*.65,h);grad.addColorStop(0,light);grad.addColorStop(.38,fur);grad.addColorStop(.84,fur);grad.addColorStop(1,mark);g.fillStyle=grad;g.fill(path);g.lineWidth=.047;g.strokeStyle=p===selected?'#fff9df':mark;g.stroke(path);
- g.save();g.clip(path);for(let i=1;i<a.length;i++){let [u,v]=a[i];for(let j=0;j<2;j++){ellipse(g,u+.25+j*.23,v+.04,.078,.22,mark,-.4)}}g.restore();
- let [hx,hy]=a[0];g.save();g.translate(hx+.5,hy+.52);
- for(let dir of [-1,1]){g.save();g.scale(dir,1);g.beginPath();g.moveTo(.12,-.2);g.quadraticCurveTo(.22,-.62,.31,-.51);g.lineTo(.44,-.17);g.closePath();g.fillStyle=mark;g.fill();line(g,[[.24,-.31],[.29,-.41],[.33,-.28]],'#dfad9f',.055);g.restore()}
- ellipse(g,0,-.02,.444,.34,fur);let blink=(t/1000+p.id*1.2)%4.4>.19;let ink=p.id===1?'#f7d680':'#503d36';
- for(let side of [-1,1]){if(blink&&p.id!==2){ellipse(g,.184*side,-.055,.055,.079,ink);ellipse(g,.184*side-.013,-.08,.014,.021,'#fff4d7')}else line(g,[[side*.11,-.03],[side*.18,.006],[side*.245,-.045]],ink,.035);
- ellipse(g,side*.29,.08,.065,.035,'#dfaa93');for(let j=0;j<2;j++)line(g,[[side*.27,.06+j*.06],[side*.46,.02+j*.10]],mark,.022)}
- ellipse(g,0,.055,.057,.04,'#b97870');line(g,[[0,.09],[0,.14],[-.05,.17]],ink,.023);line(g,[[0,.14],[.055,.166]],ink,.023);g.restore();
- let [tx,ty]=a.at(-1);g.beginPath();g.moveTo(tx+.23,ty+.69);g.bezierCurveTo(tx+.84,ty+1.04,tx+.94,ty+.32,tx+.58,ty+.46);g.lineCap='round';g.strokeStyle=mark;g.lineWidth=.13;g.stroke();g.restore();
- if(!p.pos&&!(drag?.p===p&&drag.moved)){let [cx]=homes[p.id];g.textAlign='center';g.font='bold 13px "Microsoft YaHei",sans-serif';g.fillStyle='#5b4234';g.fillText(cats[p.id][0],cx,y+h*s+16)}}
-function draw(t=performance.now()){const g=ctx;g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);g.clearRect(0,0,W,H);let l=levels[level],bw=l.map[0].length*cell,bh=l.map.length*cell,rx=ox-27,ry=oy-20,rw=bw+54,rh=bh+40;
- box(g,rx+2,ry+6,rw,rh,24,'#8b5c4b55');box(g,rx,ry+3,rw,rh,24,'#bb7478');box(g,rx,ry,rw,rh,24,'#e99b9e');g.save();g.clip();for(let i=rx-rh;i<rx+rw;i+=44){line(g,[[i,ry],[i+rh/2,ry+rh/2],[i,ry+rh]],'#f8beb770',17)}g.restore();
- g.strokeStyle='#ffead5';g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.roundRect(rx+6,ry+6,rw-12,rh-12,18);g.stroke();g.setLineDash([]);
- for(let y=0;y<l.map.length;y++)for(let x=0;x<l.map[0].length;x++){let u=ox+x*cell+1,v=oy+y*cell+1;box(g,u,v,cell-2,cell-2,4,'#ffdfce44');g.strokeStyle='#fff1dd';g.lineWidth=2;g.stroke();if(l.sun?.join()=== [x,y].join()){g.fillStyle='#916029';g.textAlign='center';g.font='26px serif';g.fillText('☀',u+cell/2,v+cell*.64)}}
- if(hint){for(const [x,y] of hint.base){box(g,ox+(x+hint.home[0])*cell+2,oy+(y+hint.home[1])*cell+2,cell-4,cell-4,5,'#fff5bacc')}}
- if(ghost){for(const [x,y] of shape(drag.p)){let xx=x+ghost.x,yy=y+ghost.y;if(xx>=0&&yy>=0&&xx<l.map[0].length&&yy<l.map.length)box(g,ox+xx*cell+2,oy+yy*cell+2,cell-4,cell-4,4,ghost.ok?'#9db888bb':'#b15d64aa')}}
- for(const p of pieces.filter(p=>p!==selected))cat(p,t);if(selected)cat(selected,t)}
-function occupied(p,pos=p.pos,r=p.rot){return shape(p,r).map(([x,y])=>[x+pos[0],y+pos[1]])}
-function fits(p,pos,r=p.rot){let l=levels[level],others=new Set(pieces.filter(q=>q!==p&&q.pos).flatMap(q=>occupied(q).map(v=>v.join())));return occupied(p,pos,r).every(([x,y])=>x>=0&&y>=0&&y<l.map.length&&x<l.map[0].length&&!others.has([x,y].join()))}
-function chirp(id){if(muted)return;try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(410+id*55,t);o.frequency.exponentialRampToValueAtTime(710+id*38,t+.07);o.frequency.exponentialRampToValueAtTime(340+id*22,t+.24);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.27);o.connect(g).connect(audio.destination);o.start();o.stop(t+.28)}catch{}}
-function check(){const l=levels[level],n=pieces.filter(p=>p.pos).length;let problem='';
- if(l.sun&&pieces[0].pos&&!occupied(pieces[0]).some(v=>v.join()===l.sun.join()))problem='蜜糖想晒太阳，把它移到 ☀ 上。';
- if(l.apart){let [a,b]=l.apart.map(i=>pieces[i]);if(a.pos&&b.pos&&occupied(a).some(([x,y])=>occupied(b).some(([u,v])=>Math.abs(x-u)+Math.abs(y-v)===1)))problem=cats[a.id][0]+'和'+cats[b.id][0]+'挨太近了，给它们隔开一格。'}
- if(problem){msg(problem);return}if(n<pieces.length){msg('已安顿 '+n+' / '+pieces.length+' 只猫咪');return}el('summary').textContent='这一窝的 '+n+' 只猫，都可以安心打盹了。';el('next').textContent=level===levels.length-1?'从第一窝再玩':'去下一窝 →';el('win').showModal()}
-function place(p,pos){if(!fits(p,pos)){msg('这里放不下，换个位置或让它转身。');return}p.pos=pos;p.bounce=performance.now();hint=null;turns++;chirp(p.id);check()}
-function point(e){const b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
-function pick(x,y){return [...pieces.filter(p=>p!==selected),...(selected?[selected]:[])].reverse().find(p=>{let [a,b,s]=pose(p);return shape(p).some(([u,v])=>x>=a+s*u&&x<a+s*(u+1)&&y>=b+s*v&&y<b+s*(v+1))})}
-canvas.onpointerdown=e=>{if(drag)return;let [x,y]=point(e),p=pick(x,y);if(!p){if(selected&&x>=ox&&y>=oy&&x<ox+levels[level].map[0].length*cell&&y<oy+levels[level].map.length*cell)place(selected,[Math.floor((x-ox)/cell),Math.floor((y-oy)/cell)]);return}
- let [u,v,s]=pose(p);selected=p;hint=null;drag={p,id:e.pointerId,sx:x,sy:y,ax:(x-u)/s,ay:(y-v)/s,moved:false};canvas.setPointerCapture(e.pointerId);msg('选中了'+cats[p.id][0]+' · 拖动摆放，或点「转身」。')};
-function move(e){if(!drag||drag.id!==e.pointerId)return;let [x,y]=point(e);if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<4)return;drag.moved=true;drag.x=x-drag.ax*cell;drag.y=y-drag.ay*cell;let a=Math.round((drag.x-ox)/cell),b=Math.round((drag.y-oy)/cell);ghost={x:a,y:b,ok:fits(drag.p,[a,b])}}
-canvas.onpointermove=move;canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;move(e);let p=drag.p,g=ghost;drag=null;ghost=null;if(g){let [x,y]=point(e);const l=levels[level];if(x<ox-20||y<oy-20||x>ox+l.map[0].length*cell+20||y>oy+l.map.length*cell+20){p.pos=null;check()}else place(p,[g.x,g.y])}draw()};canvas.onpointercancel=()=>{drag=null;ghost=null;draw()};
-el('rotate').onclick=()=>{if(drag)return;if(!selected){msg('先点一下要转身的猫咪。');return}let p=selected,r=(p.rot+1)%4;if(p.pos&&!fits(p,p.pos,r)){msg('转身空间不够，把它拖出猫垫再转。');return}p.rot=r;p.bounce=performance.now();hint=null;chirp(p.id);check()};
-el('hint').onclick=()=>{let p=pieces.find(p=>!p.pos||occupied(p).map(v=>v.join()).sort().join('|')!==occupied(p,p.home,0).map(v=>v.join()).sort().join('|'));if(!p)return;hint=p;selected=p;msg('浅黄色是'+cats[p.id][0]+'的一种睡法，对准轮廓摆放。')};
-el('reset').onclick=()=>loadLevel(level);el('next').onclick=()=>{el('win').close();loadLevel((level+1)%levels.length)};el('win').oncancel=e=>e.preventDefault();
-el('sound').onclick=()=>{muted=!muted;el('sound').textContent='声音 · '+(muted?'关':'开');el('sound').setAttribute('aria-pressed',String(!muted));chirp(0)};
-window.addEventListener('resize',resize);loadLevel(0);let last=0;function frame(t){if(t-last>32){draw(t);last=t}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+
+const levels=[
+ {map:['BACC','BDEC','BDEE','BDDE'],fixed:4},
+ {map:['AAB','CAB','CCB']},{map:['AAAB','CCAB','CDBB','CDDD'],sun:[2,0]},
+ {map:['AABB','ACCB','DCCB','DDDE','EEEE'],apart:[0,4]},
+ {map:['AABBB','ACCDB','ECCDD','EEEED'],sun:[0,1],apart:[1,4]}
+];
+const palette=[
+ ['#ffc672','#e69c49','#ac6936','#fff0c1'],['#514a4c','#38353a','#26252a','#f7d879'],
+ ['#c4bbb1','#a89e95','#7d736f','#f8ede0'],['#9e8982','#776865','#584c50','#f9d49b'],
+ ['#fff3df','#e8dace','#b89884','#fbf3da']
+];
+let lv=0,cats=[],hold=null,finish=0,clock=0,dtLast=0,cw,ch,unit,board,cam,land,slots;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function turn(x,y,r){switch(r%4){case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y]}}
+function layout(){cw=innerWidth;ch=innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(cw*d);canvas.height=Math.round(ch*d);land=cw/ch>1.15;
+ const cols=levels[lv].map[0].length,rows=levels[lv].map.length;
+ unit=land?Math.min(cw/(cols+7.4),ch/(rows+2.8),104):Math.min(cw/(cols+2.1),ch/(rows+6.4),84);
+ cam=[cw/2,ch/2];board=[-cols/2,-rows/2];const top=board[1],left=board[0];
+ slots=land?[[0,top-.65],[-left+1.45,0],[left-1.5,top+1],[left-1.45,-top+.1],[0,-top+.65]]:[[.55,top-1.0],[0,-top+1.4],[-1.28,top-1.17],[-.44,-top+2.68],[1.1,top-1.5]];
+ if(lv!==0){slots=land?[[left-1.65,-1.5],[-left+1.6,-1.25],[left-1.6,1.45],[-left+1.7,1.65],[0,-top+.85]]:
+ [[-1.52,top-1.35],[1.5,top-1.35],[-1.65,-top+1.45],[1.52,-top+1.4],[0,-top+2.7]]}
+ floorArt()}
+function outline(cells){
+ // Sample a continuous skin around a tapered spine with rounded shoulders and hips.
+ const links=[];for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){const [x,y]=cells[i],[u,v]=cells[j];if(Math.abs(x-u)+Math.abs(y-v)===1)links.push([i,j])}
+ const radii=cells.map((_,i)=>i===0?.43:i===cells.length-1?.41:.475);
+ function field(x,y){let v=Infinity;cells.forEach(([a,b],i)=>v=Math.min(v,Math.hypot(x-a,y-b)-radii[i]));
+ for(const [i,j] of links){const [a,b]=cells[i],[u,vv]=cells[j],t=clamp((x-a)*(u-a)+(y-b)*(vv-b),0,1);
+ v=Math.min(v,Math.hypot(x-a-(u-a)*t,y-b-(vv-b)*t)-((1-t)*radii[i]+t*radii[j]+Math.sin(Math.PI*t)*.035))}return v}
+ const edges=new Map(),N=10,w=(Math.max(...cells.map(p=>p[0]))+2)*N,h=(Math.max(...cells.map(p=>p[1]))+2)*N;
+ const f=Array.from({length:h+1},(_,y)=>Array.from({length:w+1},(_,x)=>field(x/N-1,y/N-1)));
+ const key=p=>p.map(n=>Math.round(n*10000)).join(',');
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const corners=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],cross=[];
+ for(let k=0;k<4;k++){let [a,b]=corners[k],[u,v]=corners[(k+1)%4],s=f[b][a],e=f[v][u];if((s<0)!==(e<0)){let t=s/(s-e);cross.push([(a+(u-a)*t)/N-1,(b+(v-b)*t)/N-1])}}
+ if(cross.length===2)for(let k=0;k<2;k++){let a=cross[k],b=cross[1-k],id=key(a);if(!edges.has(id))edges.set(id,[]);edges.get(id).push(b)}}
+ let start=edges.keys().next().value,cur=start,prev='',out=[];do{const pts=edges.get(cur),p=pts.find(p=>key(p)!==prev)||pts[0];out.push(p);prev=cur;cur=key(p)}while(cur!==start&&out.length<=edges.size);return out}
+function load(i){lv=i;layout();hold=null;finish=0;const groups=[];levels[i].map.forEach((row,y)=>[...row].forEach((v,x)=>(groups[v.charCodeAt(0)-65]??=[]).push([x,y])));
+ cats=groups.map((group,id)=>{let left=Math.min(...group.map(p=>p[0])),top=Math.min(...group.map(p=>p[1])),cells=group.map(([x,y])=>[x-left,y-top]);
+ const p={id,cells,skin:outline(cells),rot:i===0?(id===3?1:0):(id+i)%4,pos:null,slot:slots[id],nodes:[],impact:0,warning:0};
+ if(!i&&id===4)p.pos=[left,top];if(id===1&&!i&&!land)p.rot=1;
+ resetNodes(p);return p});el('state').textContent='第 '+(lv+1)+' 窝'}
+function oriented(p){const raw=p.cells.map(([x,y])=>turn(x,y,p.rot)),minX=Math.min(...raw.map(v=>v[0])),minY=Math.min(...raw.map(v=>v[1]));return raw.map(([x,y])=>[x-minX,y-minY])}
+function targets(p){let a=oriented(p),w=1+Math.max(...a.map(v=>v[0])),h=1+Math.max(...a.map(v=>v[1]));
+ const slotScale=p.pos||hold?.p===p?1:(lv===0?.89:land?.72:.62);
+ let x,y;if(hold?.p===p&&hold.moved){x=hold.x;y=hold.y}else if(p.pos){x=board[0]+p.pos[0];y=board[1]+p.pos[1]}else{x=p.slot[0]-w*slotScale/2;y=p.slot[1]-h*slotScale/2}
+ return a.map(([u,v])=>[x+(u+.5)*slotScale,y+(v+.5)*slotScale])}
+function resetNodes(p){p.nodes=targets(p).map(([x,y])=>({x,y,vx:0,vy:0}));p.scale=p.pos?1:(lv===0?.89:land?.72:.62)}
+function physics(p,dt){let a=targets(p),held=hold?.p===p&&hold.moved;
+ const scale=held||p.pos?1:(lv===0?.89:land?.72:.62);p.scale+=(scale-p.scale)*(1-Math.exp(-dt*19));
+ p.impact*=Math.exp(-dt*9);const n=held?hold.index:0;
+ for(let k=0;k<p.nodes.length;k++){let node=p.nodes[k],dx=p.cells[k][0]-p.cells[n][0],dy=p.cells[k][1]-p.cells[n][1],dist=Math.hypot(dx,dy);
+ let freq=held?27/(1+dist*.44):17,damp=held?.69:.66;let tx=a[k][0],ty=a[k][1]+(held?.08*Math.min(2.5,dist):0);
+ // Keep a fast swipe from pulling a single bone several cells away.
+ const err=Math.hypot(node.x-tx,node.y-ty),limit=held?.85+dist*.27:2.2;
+ if(err>limit){node.x=tx+(node.x-tx)*limit/err;node.y=ty+(node.y-ty)*limit/err}
+ node.vx+=((tx-node.x)*freq*freq-node.vx*2*damp*freq)*dt;
+ node.vy+=((ty-node.y)*freq*freq-node.vy*2*damp*freq)*dt;node.x+=node.vx*dt;node.y+=node.vy*dt}
+}
+function warp(p,x,y){let wx=0,wy=0,total=0;for(let i=0;i<p.cells.length;i++){const [a,b]=p.cells[i],dx=x-a,dy=y-b,w=1/(.18+dx*dx+dy*dy)**2,[u,v]=turn(dx,dy,p.rot),n=p.nodes[i];
+ wx+=w*(n.x+u*p.scale);wy+=w*(n.y+v*p.scale);total+=w}return [wx/total,wy/total]}
+function smoothPath(pts){const path=new Path2D(),last=pts.at(-1);path.moveTo((pts[0][0]+last[0])/2,(pts[0][1]+last[1])/2);pts.forEach(([x,y],i)=>{const n=pts[(i+1)%pts.length];path.quadraticCurveTo(x,y,(x+n[0])/2,(y+n[1])/2)});path.closePath();return path}
+function local(p,i,fn){let [x,y]=p.cells[i],c=warp(p,x,y),u=warp(p,x+.04,y),v=warp(p,x,y+.04);g.save();g.transform((u[0]-c[0])*25,(u[1]-c[1])*25,(v[0]-c[0])*25,(v[1]-c[1])*25,...c);fn();g.restore()}
+function curve(color,width,points){g.beginPath();g.moveTo(...points[0]);g.bezierCurveTo(...points[1],...points[2],...points[3]);g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.stroke()}
+function cat(p,t){let held=hold?.p===p, pal=palette[p.id],n=p.cells.length,skin=p.skin.map(([x,y])=>warp(p,x,y));const mean=p.nodes.reduce((r,v)=>[r[0]+v.x/n,r[1]+v.y/n],[0,0]);
+ const pulse=p.impact,breath=.009*Math.sin(t*2.1+p.id);
+ g.save();g.translate(...mean);g.scale(1+breath+pulse*.1,1-breath-pulse*.075);g.translate(-mean[0],-mean[1]);
+ const path=smoothPath(skin);
+ g.save();g.translate(.055,held?.19:.09);g.strokeStyle='#88503938';g.fillStyle='#88503945';g.lineWidth=.10;g.stroke(path);g.fill(path);g.restore();
+ const minY=Math.min(...skin.map(a=>a[1])),maxY=Math.max(...skin.map(a=>a[1]));const grad=g.createLinearGradient(0,minY,0,maxY);grad.addColorStop(0,pal[0]);grad.addColorStop(.62,pal[1]);grad.addColorStop(1,pal[2]);g.fillStyle=grad;g.fill(path);
+ g.save();g.clip(path);for(let i=1;i<n;i++)local(p,i,()=>{
+ const shade=g.createRadialGradient(-.16,-.22,0,-.13,-.14,.65);shade.addColorStop(0,'#fff4cc33');shade.addColorStop(1,'#fff4cc00');ellipse(g,0,0,.57,.56,shade);
+ if(p.id===4){ellipse(g,.23,-.31,.30,.29,i%2?'#594d48':'#d79551',-.6)}
+ else if(p.id!==1)for(let j=0;j<2;j++)curve(pal[2]+'88',.052,[[.16+j*.14,-.46],[.27+j*.12,-.35],[.29+j*.1,-.30],[.24+j*.12,-.20]])});
+ g.strokeStyle='#583b3725';g.lineWidth=.08;g.stroke(path);g.restore();
+ // Hind paws extend beyond the rump and the curled tail rests on top of it.
+ local(p,n-1,()=>{for(const side of [-1,1]){ellipse(g,side*.24,.31,.138,.20,pal[1],side*-.27);for(let j=0;j<2;j++)line(g,[[side*.24+j*.043-.018,.43],[side*.24+j*.043-.022,.483]],pal[2],.018)}
+ if(n>1){const pts=[[.31,.13],[.17,.36],[-.39,.28],[-.26,-.06]];curve(pal[2],.155,pts);curve(pal[0],.105,pts)}});
+ local(p,0,()=>{for(const s of [-1,1]){g.save();g.scale(s,1);const ear=new Path2D();ear.moveTo(.12,-.24);ear.quadraticCurveTo(.25,-.64,.33,-.48);ear.lineTo(.41,-.18);ear.closePath();g.fillStyle=p.id===4?'#514c4b':pal[1];g.fill(ear);line(g,[[.23,-.31],[.29,-.43],[.33,-.28]],'#cb928b',.043);g.restore()}
+ const head=g.createRadialGradient(-.12,-.2,.03,0,-.02,.48);head.addColorStop(0,pal[0]);head.addColorStop(.82,pal[1]);head.addColorStop(1,pal[2]);ellipse(g,0,-.03,.449,.356,head);
+ if(p.id===4)ellipse(g,.19,-.165,.145,.182,'#685850',-.45);
+ if(p.id===0||p.id===2)for(let j=-1;j<=1;j++)ellipse(g,j*.094,-.306,.029,.078,pal[2],j*.28);
+ const open=held||(t+p.id*1.72)%6>4.1;for(const s of [-1,1]){
+ if(open){ellipse(g,s*.17,-.065,.094,.114,p.id===1?'#ebcd79':'#f8e9bc');ellipse(g,s*.166,-.065,.054,.092,'#383438');ellipse(g,s*.166-.016,-.10,.018,.024,'#fff9e6')}
+ else curve(p.id===1?'#d6bd88':'#504344',.032,[[s*.085,-.08],[s*.15,-.012],[s*.19,-.012],[s*.252,-.085]]);
+ ellipse(g,s*.071,.09,.105,.075,p.id===1?'#a09288':'#f5e0bf');for(let j=0;j<2;j++)line(g,[[s*.28,.054+j*.064],[s*.47,.005+j*.11]],p.id===1?'#c7b8aa':'#866e63',.017)}
+ ellipse(g,0,.046,.060,.037,'#c28a80');line(g,[[0,.076],[0,.12]],'#775b56',.018)});
+ if(held||p.warning>t){g.strokeStyle=p.warning>t?'#ae4f4a':'#fff4dacc';g.lineWidth=.035;g.stroke(path)}g.restore()}
+function drawBoard(){const l=levels[lv],w=l.map[0].length,h=l.map.length,[x,y]=board;
+ const ex=land?1.08:.57,ey=.53,rx=x-ex,ry=y-ey,rw=w+2*ex,rh=h+2*ey;
+ box(g,rx+.07,ry+.13,rw,rh,.4,'#98624555');box(g,rx,ry+.055,rw,rh,.40,'#b97279');box(g,rx,ry,rw,rh,.39,'#e99b9f');g.save();g.clip();
+ for(let i=rx-rh;i<rx+rw;i+=.99)line(g,[[i,ry],[i+rh*.31,ry+rh*.5],[i,ry+rh]],'#ffcac554',.41);g.restore();
+ g.lineWidth=.024;g.strokeStyle='#fff4dfdf';for(let j=0;j<h;j++)for(let i=0;i<w;i++){g.beginPath();g.roundRect(x+i+.025,y+j+.025,.95,.95,.042);g.stroke()}
+ if(l.sun)symbol(x+l.sun[0]+.5,y+l.sun[1]+.5,'☀','#9d7143',.49);
+ if(hold?.moved&&isNear(hold.x,hold.y)){const p=hold.p,spot=snap();const valid=fits(p,spot);g.fillStyle=valid?'#edf8ce77':'#c5676270';for(const [u,v] of oriented(p)){const a=spot[0]+u,b=spot[1]+v;if(a>=0&&a<w&&b>=0&&b<h)g.fillRect(x+a+.05,y+b+.05,.9,.9)}}
+}
+function symbol(x,y,char,color,size){g.save();g.translate(x,y);g.scale(1/unit,1/unit);g.font='bold '+size*unit+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(char,0,0);g.restore()}
+function bubble(p,txt){let pt=p.nodes[0],x=pt.x+.41,y=pt.y-.52;box(g,x-.28,y-.21,.56,.4,.18,'#fff2de');symbol(x,y,txt,'#a97153',.34)}
+function draw(t){const d=canvas.width/cw;g.setTransform(d*unit,0,0,d*unit,d*cam[0],d*cam[1]);g.clearRect(-cw/unit,-ch/unit,2*cw/unit,2*ch/unit);drawBoard();const l=levels[lv];
+ for(const p of cats)if(p!==hold?.p)cat(p,t);if(hold)cat(hold.p,t);
+ if(!finish){if(l.sun&&!sunOK())bubble(cats[0],'☀');if(l.apart){let [a,b]=l.apart.map(i=>cats[i]);if(collideNeighbours()||!a.pos||!b.pos){bubble(a,'⚡');bubble(b,'⚡')}}}
+ else{const a=Math.min(1,(clock-finish)*3);g.globalAlpha=a;for(let i=0;i<5;i++)symbol((i-2)*.53,board[1]-.28-a*(.27+(i%2)*.16),'♥','#c37474',.24);g.globalAlpha=1}}
+function snap(){return [Math.round(hold.x-board[0]),Math.round(hold.y-board[1])]}
+function isNear(x,y){return x>=board[0]-.7&&y>=board[1]-.7&&x< -board[0]&&y< -board[1]}
+function tiles(p,pos=p.pos){return oriented(p).map(([x,y])=>[pos[0]+x,pos[1]+y])}
+function fits(p,pos){const occupied=new Set(cats.filter(c=>c!==p&&c.pos).flatMap(c=>tiles(c).map(v=>v.join())));const l=levels[lv];
+ return tiles(p,pos).every(([x,y])=>x>=0&&y>=0&&x<l.map[0].length&&y<l.map.length&&!occupied.has([x,y].join()))}
+function sunOK(){let sun=levels[lv].sun;return !sun||cats[0].pos&&tiles(cats[0]).some(v=>v.join()===sun.join())}
+function collideNeighbours(){const pair=levels[lv].apart;if(!pair)return false;const [a,b]=pair.map(k=>cats[k]);return a.pos&&b.pos&&tiles(a).some(([x,y])=>tiles(b).some(([u,v])=>Math.abs(x-u)+Math.abs(y-v)===1))}
+function check(){if(!cats.every(p=>p.pos))return;if(!sunOK()){cats[0].warning=clock+1;return}if(collideNeighbours()){for(const i of levels[lv].apart)cats[i].warning=clock+1;return}finish=clock||.001;el('state').textContent='拼好了'}
+function point(e){return [(e.clientX-cam[0])/unit,(e.clientY-cam[1])/unit]}
+function grab(e){if(hold||finish)return;const [x,y]=point(e);let best=null,dist=.59;
+ for(const p of [...cats].reverse())p.nodes.forEach((n,i)=>{let d=Math.hypot(x-n.x,y-n.y)/Math.max(.68,p.scale);if(d<dist){best={p,index:i};dist=d}});
+ if(!best)return;const {p,index}=best,a=oriented(p)[index],node=p.nodes[index];hold={p,index,id:e.pointerId,sx:x,sy:y,moved:false,ax:a[0]+.5+(x-node.x)/p.scale,ay:a[1]+.5+(y-node.y)/p.scale};canvas.setPointerCapture(e.pointerId)}
+function move(e){if(hold?.id!==e.pointerId)return;let [x,y]=point(e);if(!hold.moved&&Math.hypot(x-hold.sx,y-hold.sy)<.065)return;hold.moved=true;hold.x=x-hold.ax;hold.y=y-hold.ay}
+function release(e){if(hold?.id!==e.pointerId)return;move(e);const p=hold.p;
+ if(!hold.moved){const old=p.rot;p.rot=(p.rot+1)%4;if(p.pos&&!fits(p,p.pos)){p.rot=old;p.warning=clock+.4}}
+ else if(isNear(hold.x,hold.y)){const cell=snap();if(fits(p,cell))p.pos=cell;else p.warning=clock+.4}
+ else{p.pos=null}
+ hold=null;p.impact=1;check()}
+canvas.onpointerdown=grab;canvas.onpointermove=move;canvas.onpointerup=release;canvas.onpointercancel=()=>{hold=null};
+function resizeScene(){hold=null;layout();for(const p of cats){p.slot=slots[p.id];resetNodes(p)}}
+window.addEventListener('resize',resizeScene);load(0);
+function animate(ms){const t=ms/1000,dt=Math.min(.04,t-dtLast||.016);dtLast=t;clock=t;
+ for(let k=0;k<4;k++)for(const p of cats)physics(p,dt/4);
+ if(finish&&t-finish>1.6)load((lv+1)%levels.length);draw(t);requestAnimationFrame(animate)}requestAnimationFrame(animate);
 </script></html>
