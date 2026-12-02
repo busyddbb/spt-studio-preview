@@ -1,5 +1,5 @@
 {
-  "latest": "spt-record-room-v03",
+  "latest": "spt-record-room-v04",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -12,9 +12,9 @@
       "preview": "templates/spt-editorial-v06/"
     },
     "record-room": {
-      "id": "spt-record-room-v03",
-      "title": "无字 DVD 放映机",
-      "preview": "templates/spt-record-room-v03/"
+      "id": "spt-record-room-v04",
+      "title": "透明光盘盒",
+      "preview": "templates/spt-record-room-v04/"
     }
   }
 }

@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090b"><title>SPT Studio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="library.css"><script defer src="vendor/three.min.js"></script><script defer src="works.js"></script><script defer src="library.js"></script></head>
+<body><main><div id="stage" tabindex="0" role="region" aria-label="选片"></div></main>
+<dialog id="player" aria-label="影片放映"><video playsinline preload="none" disablepictureinpicture></video>
+<button id="back" class="icon" aria-label="返回选盘"><i></i></button>
+<div class="transport"><button id="toggle" class="icon" aria-label="暂停"><i></i></button><input id="seek" aria-label="播放进度" type="range" min="0" max="1000" step="1" value="0"><button id="sound" class="icon" aria-label="静音"><i></i></button></div>
+<button id="retry" class="icon" aria-label="重新播放" hidden><i></i></button></dialog></body></html>

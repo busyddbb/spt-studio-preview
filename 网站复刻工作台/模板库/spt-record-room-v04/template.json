@@ -1,0 +1,29 @@
+{
+  "id": "spt-record-room-v04",
+  "title": "透明光盘盒",
+  "version": "v04",
+  "origin": "spt-jewel-film-library-v01",
+  "status": "原版透明斜排、无字点播",
+  "entry": "site/index.html",
+  "usage": "静态服务打开 site/index.html。site/works.js 与 site/covers 保存片目及封面。",
+  "limits": "正片需要网络。三维使用 WebGL，可降级为平面盒。",
+  "directories": [],
+  "files": {
+    "site/covers/267.webp": "38067385be5cc1486516aa5c190acee3d9babaa8f8e234b85820287cf9c6a315",
+    "site/covers/268.webp": "08b81ef524861f49138e420c71844bbd9e244d60341e17af8f93838d596cefb2",
+    "site/covers/269.webp": "7a69969b6040bede7be8edc775f7f00751bf62b8839bcf4468b224aad32d1531",
+    "site/covers/270.webp": "d8c024e2249428c429fb35744e2e5241267a9aceb99d840760a0a4a117b76ab5",
+    "site/covers/271.webp": "3993fd2a19da6ab98fe40021d3519cb968cee8a47e07a358e0ef51e48ae9ef51",
+    "site/covers/272.webp": "0ffe291683e0171af416f35aec005a84360c1c7e098c449e8d276c1d8111bfff",
+    "site/covers/282.webp": "6670207c5f81745116ae3f6ebe8ddfe053c2e246a8f12ee9cd3f25ec659419cd",
+    "site/covers/343.webp": "6d9532773f0ecfc192a532fc337e6e586a0ddd61d491984f17f8972db16c45f8",
+    "site/index.html": "7097730e57564c7f96e11d12bcb64756cdd235641582e89cc3582633e5ed8423",
+    "site/library.css": "185e690d4a941486ea5ec6f9b3f9698ca49cb2cec15bc44755f3e1c02d7381e4",
+    "site/library.js": "c9bb4baf87af3e5d6222ddc198747de0d27b0fa6da3218029de5d45ce5d30d73",
+    "site/vendor/LICENSE": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "site/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+    "site/works.js": "54bb816f0264c31608e5f3a53fe28b51923d2e9f151a7ae9d6587839ad607420",
+    "使用说明.md": "df9127d8b3f7fd749ae9a2575c0339276c99f6ac6ad547c80dd2af5d89e11cd4",
+    "验收/浏览器.mjs": "5cf072d580c395632af2d85bd1d7dc643290e0d0fad96e2c030f93b3e029bea8"
+  }
+}
