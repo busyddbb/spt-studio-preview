@@ -7,7 +7,7 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 黑底动态影像作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/) | [spt-noir-motion-v03](网站复刻工作台/模板库/spt-noir-motion-v03) |
+| 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v04/) | [spt-cinema-cut-v04](网站复刻工作台/模板库/spt-cinema-cut-v04) |
 | SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
 <!-- curated:end -->
 
@@ -21,7 +21,7 @@
 
 ```sh
 node .agents/skills/ben-site-template/scripts/catalog.mjs list
-node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-noir-motion-v03 my-site
+node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-cinema-cut-v04 my-site
 node my-site/制作.mjs
 ```
 

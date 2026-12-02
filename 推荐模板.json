@@ -1,10 +1,10 @@
 {
-  "latest": "spt-noir-motion-v03",
+  "latest": "spt-cinema-cut-v04",
   "styles": {
     "noir-motion": {
-      "id": "spt-noir-motion-v03",
-      "title": "黑底动态影像作品集",
-      "preview": "templates/spt-noir-motion-v03/"
+      "id": "spt-cinema-cut-v04",
+      "title": "宽银幕剪辑作品集",
+      "preview": "templates/spt-cinema-cut-v04/"
     },
     "editorial": {
       "id": "spt-editorial-v05",
