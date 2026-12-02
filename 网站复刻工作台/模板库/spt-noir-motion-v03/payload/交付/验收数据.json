@@ -1,0 +1,44 @@
+{
+  "version": "Chrome/158.0.8127.89",
+  "pages": 14,
+  "viewports": {
+    "390": {
+      ".hero": 90,
+      ".lead": 850,
+      "#work": 1069,
+      "#about": 3714,
+      ".method": 4993,
+      ".motivation": 6651,
+      "#services": 7356,
+      ".experience-list": 8745,
+      ".quotes": 10391,
+      "#faq": 11336,
+      "#contact": 12127,
+      "footer": 12826
+    },
+    "1440": {
+      ".hero": 66,
+      ".lead": 824,
+      "#work": 1576,
+      "#about": 4329,
+      ".method": 5675,
+      ".motivation": 8392,
+      "#services": 9163,
+      ".experience-list": 11849,
+      ".quotes": 13906,
+      "#faq": 15716,
+      "#contact": 16965,
+      "footer": 17853
+    }
+  },
+  "interactions": [
+    "six case routes",
+    "sticky image forward and reverse",
+    "service and FAQ accordions",
+    "dialog Escape",
+    "reduced motion",
+    "wheel",
+    "touch",
+    "download contents"
+  ]
+}

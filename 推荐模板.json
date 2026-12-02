@@ -1,10 +1,10 @@
 {
-  "latest": "spt-portz-v02",
+  "latest": "spt-noir-motion-v03",
   "styles": {
-    "portz": {
-      "id": "spt-portz-v02",
-      "title": "SPT Studio · 黑底影像工作室与概念习作",
-      "preview": "templates/spt-portz-v02/"
+    "noir-motion": {
+      "id": "spt-noir-motion-v03",
+      "title": "黑底动态影像作品集",
+      "preview": "templates/spt-noir-motion-v03/"
     },
     "editorial": {
       "id": "spt-editorial-v05",

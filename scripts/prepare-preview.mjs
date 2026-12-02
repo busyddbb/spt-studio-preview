@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const id=process.argv[2];
 if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id??'')) throw Error('请提供有效的模板 ID');
 const family=process.argv[3];
-if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(family??'')) throw Error('请提供风格 ID，例如 portz');
+if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(family??'')) throw Error('请提供风格 ID，例如 noir-motion');
 const catalogFile=path.join(root,'推荐模板.json');
 const recommendations=JSON.parse(fs.readFileSync(catalogFile,'utf8'));
 const readmeFile=path.join(root,'README.md');

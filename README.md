@@ -7,7 +7,7 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| SPT Studio · 黑底影像工作室与概念习作 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-portz-v02/) | [spt-portz-v02](网站复刻工作台/模板库/spt-portz-v02) |
+| 黑底动态影像作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/) | [spt-noir-motion-v03](网站复刻工作台/模板库/spt-noir-motion-v03) |
 | SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
 <!-- curated:end -->
 
@@ -17,11 +17,11 @@
 
 ## 本地使用
 
-下载或克隆完整仓库，在该目录打开 Codex。`$ben-site-replica` 用来对照参考网站制作和验收；`$ben-site-template` 用来保存模板、列库或新建独立项目。已有 Node.js 时也可直接执行以下命令。
+下载或克隆完整仓库，在该目录打开 Codex。`$spt-site-replica` 统一调用布局采样、滚动动效、交互验收和模板归档工具；`$ben-site-template` 用来保存模板、列库或新建独立项目。已有 Node.js 时也可直接执行以下命令。
 
 ```sh
 node .agents/skills/ben-site-template/scripts/catalog.mjs list
-node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-portz-v02 my-site
+node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-noir-motion-v03 my-site
 node my-site/制作.mjs
 ```
 
@@ -29,4 +29,4 @@ node my-site/制作.mjs
 
 [复刻 SOP](网站复刻工作台/网站复刻SOP.md) · [项目技能](.agents/skills) · [第三方许可](licenses)
 
-复刻工作流整合了 [JCodesMore 的 clone-website](https://github.com/JCodesMore/ai-website-cloner-template) 和 [Jakub Krehel 的界面设计技能](https://github.com/jakubkrehel/skills)。Lenis 许可随对应模板保存。摄影出处见 [SPT Portz 素材说明](网站复刻工作台/模板库/spt-portz-v02/payload/制作/来源.md)。
+复刻工作流整合了 [JCodesMore 的 clone-website](https://github.com/JCodesMore/ai-website-cloner-template) 和 [Jakub Krehel 的界面设计技能](https://github.com/jakubkrehel/skills)。Lenis 许可随对应模板保存。摄影出处见 [影像作品集素材记录](网站复刻工作台/模板库/spt-noir-motion-v03/payload/制作/来源.md)。
