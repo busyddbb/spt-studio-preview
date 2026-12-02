@@ -2,11 +2,11 @@
 
 **[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
 
-## 透明光盘盒
+## 透明盒电视放映室
 
-八部 SPT 作品装在原版透明盒中，沿对角线陈列。滑动选片，点哪个盒子就播哪部，退出回到同一位置。
+滑动原版透明光盘盒挑片。点盒后盒盖打开、光盘滑入 DVD 托盘，显像管电视亮起并播放选中的作品。
 
-[打开透明光盘盒](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v04/) · [手机操作演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-record-room-v04.mp4)
+[打开电视放映室](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v05/) · [观看手机动效演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-record-room-v05.mp4)
 
 ## 独立模块 · 光盘影像库
 
@@ -21,7 +21,7 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 透明光盘盒 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v04/) | [spt-record-room-v04](网站复刻工作台/模板库/spt-record-room-v04) |
+| 透明盒电视放映室 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-record-room-v05/) | [spt-record-room-v05](网站复刻工作台/模板库/spt-record-room-v05) |
 | 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
 | SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-editorial-v06/) | [spt-editorial-v06](网站复刻工作台/模板库/spt-editorial-v06) |
 <!-- curated:end -->
