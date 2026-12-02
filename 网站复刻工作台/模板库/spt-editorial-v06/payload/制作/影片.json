@@ -1,0 +1,82 @@
+[
+  {
+    "id": 270,
+    "name": "从渔火到世界之城",
+    "category": "城市影像",
+    "kind": "深圳城市形象片",
+    "intro": "从渔村到国际港口，影片用城市面貌的变化讲述深圳的发展。",
+    "note": "历史场景与现代航拍交替出现，人物、工业建设和港口把不同时代串在一起。",
+    "source": "https://square.aigcsdm.com/works/270",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/270.mp4"
+  },
+  {
+    "id": 269,
+    "name": "聊斋志异 · 巧娘",
+    "category": "动画",
+    "kind": "国风剧情动画",
+    "intro": "《巧娘》把聊斋故事放进古风庭院，以人物对话推动悬疑情节。",
+    "note": "人物神态与建筑空间交替出现。近景交代情绪，庭院的距离和遮挡延缓信息揭示。",
+    "source": "https://square.aigcsdm.com/works/269",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/269.mp4"
+  },
+  {
+    "id": 282,
+    "name": "新中式女装",
+    "category": "商业广告",
+    "kind": "服装时尚片",
+    "intro": "AI 模特穿行于园林和古典建筑之间，依次展示多套新中式服饰。",
+    "note": "全身镜头交代版型，较近的镜头展示衣料与细节，走动和转身让服装在运动中被看见。",
+    "source": "https://square.aigcsdm.com/works/282",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/282.mp4"
+  },
+  {
+    "id": 272,
+    "name": "致敬经典名场面",
+    "category": "商业广告",
+    "kind": "港式喜剧广告",
+    "intro": "影片借用港式喜剧的对话节奏，在剧情转折处引出砂锅产品。",
+    "note": "两人对戏、夸张表情和最终的产品亮相构成短片结构。",
+    "source": "https://square.aigcsdm.com/works/272",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/272.mp4"
+  },
+  {
+    "id": 271,
+    "name": "管道品牌古装喜剧",
+    "category": "商业广告",
+    "kind": "剧情与三维特效",
+    "intro": "古装人物在生活化的喜剧情境中遇到问题，故事随后转入管道产品展示。",
+    "note": "人物表演和管件的三维结构镜头承担不同任务，水流效果把产品功能具体化。",
+    "source": "https://square.aigcsdm.com/works/271",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/271.mp4"
+  },
+  {
+    "id": 268,
+    "name": "日丰安全卫士",
+    "category": "动画",
+    "kind": "品牌 IP 动画",
+    "intro": "日丰安全卫士化身 Q 版角色，用舞步和多人齐舞呈现品牌 IP。",
+    "note": "重复的动作与节拍剪辑让观众在短时间内记住人物造型。",
+    "source": "https://square.aigcsdm.com/works/268",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/268.mp4"
+  },
+  {
+    "id": 267,
+    "name": "母女的淋浴时光",
+    "category": "商业广告",
+    "kind": "卫浴产品广告",
+    "intro": "从母女相伴的日常切入，呈现暗装淋浴系统在家中的使用情境。",
+    "note": "情感镜头与水流、花洒结构的特写交替出现，让产品细节进入故事。",
+    "source": "https://square.aigcsdm.com/works/267",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/267.mp4"
+  },
+  {
+    "id": 343,
+    "name": "聊斋志异 · 巧娘（下集）",
+    "category": "动画",
+    "kind": "国风剧情动画",
+    "intro": "下集延续《巧娘》的志怪叙事，在庭院中展开多个人物之间的冲突。",
+    "note": "对话通过人物近景与反应镜头衔接，镜头切换跟随场中关系的变化。",
+    "source": "https://square.aigcsdm.com/works/343",
+    "video": "https://busyddbb.github.io/spt-studio-preview/film-library/films/343.mp4"
+  }
+]

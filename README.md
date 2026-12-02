@@ -15,8 +15,8 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v05/) | [spt-cinema-cut-v05](网站复刻工作台/模板库/spt-cinema-cut-v05) |
-| SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
+| 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
+| SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-editorial-v06/) | [spt-editorial-v06](网站复刻工作台/模板库/spt-editorial-v06) |
 <!-- curated:end -->
 
 [完整模板库（含历史快照）](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
@@ -29,7 +29,7 @@
 
 ```sh
 node .agents/skills/ben-site-template/scripts/catalog.mjs list
-node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-cinema-cut-v05 my-site
+node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-cinema-cut-v07 my-site
 node my-site/制作.mjs
 ```
 
