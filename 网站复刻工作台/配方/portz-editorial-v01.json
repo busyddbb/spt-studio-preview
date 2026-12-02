@@ -1,0 +1,32 @@
+{
+  "id": "portz-editorial-v01",
+  "title": "黑底设计师作品集 · Portz 视频复刻",
+  "version": "v01",
+  "origin": "Portz视频复刻_v01 / 独立品牌 Arden Vale",
+  "status": "本地浏览器已验收",
+  "entry": "site/index.html",
+  "usage": "编辑制作.mjs中的内容和案例数组，运行 node 制作.mjs。site/media 为可替换的本地素材。",
+  "reference": "https://portz.framer.website/",
+  "limits": "七页静态作品集；项目简报在本机保存。",
+  "directories": [
+    "交付"
+  ],
+  "include": [
+    {
+      "from": "网站复刻工作台/模板库/portz-editorial-v01/payload/site",
+      "to": "site"
+    },
+    {
+      "from": "网站复刻工作台/模板库/portz-editorial-v01/payload/制作.mjs",
+      "to": "制作.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/portz-editorial-v01/payload/验证/站点验收.mjs",
+      "to": "验证/站点验收.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/portz-editorial-v01/payload/交付/复刻说明.md",
+      "to": "交付/复刻说明.md"
+    }
+  ]
+}

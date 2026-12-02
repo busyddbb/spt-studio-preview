@@ -1,0 +1,15 @@
+{
+  "latest": "spt-portz-v02",
+  "styles": {
+    "portz": {
+      "id": "spt-portz-v02",
+      "title": "SPT Studio · 黑底影像工作室与概念习作",
+      "preview": "templates/spt-portz-v02/"
+    },
+    "editorial": {
+      "id": "spt-editorial-v05",
+      "title": "SPT Studio 杂志式滚动官网",
+      "preview": "v05/"
+    }
+  }
+}

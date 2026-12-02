@@ -1,0 +1,32 @@
+# SPT Studio · 网站复刻技能与模板
+
+**[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
+
+## 当前推荐模板
+
+<!-- curated:start -->
+| 模板 | 在线预览 | 可编辑快照 |
+| --- | --- | --- |
+| SPT Studio · 黑底影像工作室与概念习作 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-portz-v02/) | [spt-portz-v02](网站复刻工作台/模板库/spt-portz-v02) |
+| SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
+<!-- curated:end -->
+
+[完整模板库（含历史快照）](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
+
+每个风格只列当前通过验收的推荐版。后续新版本发布后接替同风格的旧链接；首页的手机收藏地址保持固定。
+
+## 本地使用
+
+下载或克隆完整仓库，在该目录打开 Codex。`$ben-site-replica` 用来对照参考网站制作和验收；`$ben-site-template` 用来保存模板、列库或新建独立项目。已有 Node.js 时也可直接执行以下命令。
+
+```sh
+node .agents/skills/ben-site-template/scripts/catalog.mjs list
+node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-portz-v02 my-site
+node my-site/制作.mjs
+```
+
+打开 `my-site/site/index.html` 查看。每个模板的入口、使用方法和 SHA-256 清单都在相应的 template.json 中。维护新版本时，先用 catalog.mjs add 登记新配方并独立试建，再用 `node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成版本预览并切换根入口。将审核过的更改提交到 main，同步至 Pages 发布分支 gh-pages，确认根入口和详情页上线。
+
+[复刻 SOP](网站复刻工作台/网站复刻SOP.md) · [项目技能](.agents/skills) · [第三方许可](licenses)
+
+复刻工作流整合了 [JCodesMore 的 clone-website](https://github.com/JCodesMore/ai-website-cloner-template) 和 [Jakub Krehel 的界面设计技能](https://github.com/jakubkrehel/skills)。Lenis 许可随对应模板保存。摄影出处见 [SPT Portz 素材说明](网站复刻工作台/模板库/spt-portz-v02/payload/制作/来源.md)。

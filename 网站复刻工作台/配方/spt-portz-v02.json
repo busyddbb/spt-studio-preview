@@ -1,0 +1,32 @@
+{
+  "id": "spt-portz-v02",
+  "title": "SPT Studio · 黑底影像工作室与概念习作",
+  "version": "v02",
+  "origin": "Portz复刻_SPT_v02",
+  "status": "本地桌面与模拟手机已验收",
+  "entry": "site/index.html",
+  "usage": "SPT Studio 中文内容版本；编辑制作.mjs并运行 node 制作.mjs 重建。",
+  "reference": "https://portz.framer.website/",
+  "limits": "七页静态官网；六组图片为网站概念习作；简报在本机下载。",
+  "directories": [
+    "交付"
+  ],
+  "include": [
+    {
+      "from": "网站复刻工作台/模板库/spt-portz-v02/payload/site",
+      "to": "site"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-portz-v02/payload/制作.mjs",
+      "to": "制作.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-portz-v02/payload/制作",
+      "to": "制作"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-portz-v02/payload/验证/站点验收.mjs",
+      "to": "验证/站点验收.mjs"
+    }
+  ]
+}

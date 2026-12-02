@@ -1,0 +1,45 @@
+{
+  "id": "spt-editorial-v05",
+  "title": "杂志式工作室 · 滚动文字墙与作品显影",
+  "version": "v05.1（模板版）",
+  "origin": "Ben / SPT官网设计_v05 · 0dc71d25e5ffeeb3e77eb41bed4669718619845c",
+  "status": "来源站已发布；模板为本地可编辑版本",
+  "entry": "site/index.html",
+  "usage": "适用于视觉工作室、摄影或作品集。先改制作/品牌.json，再用 node 制作/生成网站.mjs 生成。模块、原创习作和动效的编辑位置见 SOP。",
+  "reference": "https://chromatica-design.com/",
+  "preview": "https://busyddbb.github.io/spt-studio-preview/v05/",
+  "limits": "44 页静态网站；简报在本地生成。初始示例图文沿用 SPT v05。包含 MIT 许可的 Lenis。",
+  "directories": [
+    "交付"
+  ],
+  "include": [
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/site",
+      "to": "site"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/制作/build.mjs",
+      "to": "制作/build.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/制作/MOTION.md",
+      "to": "制作/MOTION.md"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/验证/站点验收.mjs",
+      "to": "验证/站点验收.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/验证/滚动验收.mjs",
+      "to": "验证/滚动验收.mjs"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/制作/品牌.json",
+      "to": "制作/品牌.json"
+    },
+    {
+      "from": "网站复刻工作台/模板库/spt-editorial-v05/payload/制作/生成网站.mjs",
+      "to": "制作/生成网站.mjs"
+    }
+  ]
+}
