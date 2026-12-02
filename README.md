@@ -2,6 +2,14 @@
 
 **[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
 
+## 独立模块 · 光盘影像库
+
+[![打开光盘影像库，浏览 SPT Studio 的八部影片](previews/film-library-cover.webp)](https://busyddbb.github.io/spt-studio-preview/film-library/)
+
+八部已发布影片装进可翻转、开盖的 3D 光盘盒。可切换斜列、波浪、书架和弧形四种陈列。
+
+**[打开光盘影像库](https://busyddbb.github.io/spt-studio-preview/film-library/)** · [看手机操作演示](https://busyddbb.github.io/spt-studio-preview/previews/spt-jewel-film-library-v01.mp4) · [查看可编辑快照](网站复刻工作台/模板库/spt-jewel-film-library-v01)
+
 ## 当前推荐模板
 
 <!-- curated:start -->
@@ -14,10 +22,6 @@
 [完整模板库（含历史快照）](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
 
 每个风格只列当前通过验收的推荐版。后续新版本发布后接替同风格的旧链接；首页的手机收藏地址保持固定。
-
-## 视频库模块
-
-[手机打开光盘影像库](https://busyddbb.github.io/spt-studio-preview/film-library/) · [查看可编辑快照](网站复刻工作台/模板库/spt-jewel-film-library-v01)
 
 ## 本地使用
 
