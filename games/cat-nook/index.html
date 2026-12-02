@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5b67e"><title>猫咪拼窝 · 午后猫屋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#543c30;font-family:"Trebuchet MS","Microsoft YaHei",sans-serif;background:#e9ba83}#floor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{position:relative;width:min(880px,96vw);margin:auto;padding:clamp(16px,5vh,56px) 0 26px}header{display:flex;justify-content:space-between;align-items:center;padding:0 3%}.wordmark{font-size:clamp(26px,4vw,42px);font-weight:950;letter-spacing:-.07em;text-shadow:0 2px #fff1cc}.paw{font-size:.72em;margin-right:8px}button{cursor:pointer;border:1px solid #815e45;background:#fff2d4;color:#583e31;font:inherit;font-weight:700;border-radius:16px;padding:9px 14px;box-shadow:0 3px #aa7856}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible{outline:3px solid #237e72}#sound{font-size:14px}section{text-align:center;margin:18px 0 2px}small{font:bold 12px/1.4 monospace;letter-spacing:.13em}h1{font-size:clamp(21px,3.2vw,30px);margin:4px 0;letter-spacing:.08em}#rule{font-size:14px;margin:5px 0 0;font-weight:600}#play{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}nav{display:flex;justify-content:center;gap:10px}#message{min-height:1.6em;text-align:center;font-size:14px;font-weight:600;margin:0 8px 14px}dialog{background:#fff3d7;color:#51382d;border:2px solid #906b52;text-align:center;border-radius:26px;padding:30px;box-shadow:0 10px 0 #764d3444}dialog::backdrop{background:#55332145;backdrop-filter:blur(3px)}dialog h2{margin:12px 0}dialog p{margin-bottom:24px}.medal{font-size:40px} @media(max-width:580px){main{width:100%;padding:16px 0}header{padding:0 18px}section{margin-top:12px}nav{gap:7px}button{font-size:14px;padding:9px 13px}}
+</style>
+<canvas id="floor" aria-hidden="true"></canvas><main><header><div class="wordmark"><span class="paw">🐾</span>猫咪拼窝</div><button id="sound" aria-pressed="false">声音 · 关</button></header>
+<section><small id="chapter"></small><h1 id="title"></h1><p id="rule"></p></section>
+<canvas id="play" aria-label="猫咪拼图。拖动猫咪到方格，也可以先点猫再点它的落点。"></canvas><p id="message" role="status"></p>
+<nav><button id="rotate">↻ 转身</button><button id="hint">✧ 提示</button><button id="reset">重新摆放</button></nav></main>
+<dialog id="win"><div class="medal">🐾</div><h2>都找到好位置了</h2><p id="summary"></p><button id="next"></button></dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), canvas=el('play'), ctx=canvas.getContext('2d');
+const cats=[
+ ['蜜糖','#e9a14c','#a65c31','#ffe3a4'],['乌米','#534e53','#302c31','#edd39b'],['奶盖','#f8e8d5','#9d806e','#fff4df'],['芋圆','#a39ab1','#726a81','#ded3e5'],['豆包','#cd927c','#975f50','#f5c6aa']
+];
+const levels=[
+ {name:'窗边的午睡',map:['AAB','CAB','CCB'],desc:'让三只猫一起睡满九格。'},
+ {name:'给蜜糖留束光',map:['AAAB','CCAB','CDBB','CDDD'],sun:[2,0],desc:'蜜糖喜欢晒太阳，身体要盖住 ☀。'},
+ {name:'安静的邻居',map:['AABB','ACCB','DCCB','DDDE','EEEE'],apart:[0,4],desc:'蜜糖怕吵，别让它和豆包上下左右相邻。'},
+ {name:'午后大团圆',map:['AABBB','ACCDB','ECCDD','EEEED'],sun:[0,1],apart:[1,4],desc:'蜜糖要晒太阳，乌米和豆包要分开睡。'}
+];
+let level=0,pieces=[],selected=null,drag=null,ghost=null,hint=null,turns=0,W,H,cell,ox,oy,homes=[],audio=null,muted=true,compact=false;
+const tau=Math.PI*2;
+function ellipse(g,x,y,rx,ry,fill,angle=0){g.beginPath();g.ellipse(x,y,rx,ry,angle,0,tau);g.fillStyle=fill;g.fill()}
+function line(g,pts,color,width){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineWidth=width;g.strokeStyle=color;g.lineCap='round';g.lineJoin='round';g.stroke()}
+function box(g,x,y,w,h,r,fill){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()}
+function floorArt(){
+ const c=el('floor'),g=c.getContext('2d'),w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;g.scale(d,d);
+ const colors=['#e6b581','#eabd8a','#edc393','#e5b381','#eabe8e'];let seed=57;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let i=0;i<w/94+1;i++){for(let y=-rand()*200;y<h;y+=246){g.fillStyle=colors[Math.floor(rand()*5)];g.fillRect(i*94,y,94,246);g.strokeStyle='#bd855845';g.strokeRect(i*94,y,94,246);for(let k=0;k<5;k++){let x=i*94+rand()*90,t=y+rand()*200;g.beginPath();g.moveTo(x,t);g.bezierCurveTo(x+4,t+25,x-1,t+25,x+1,t+42);g.strokeStyle='#986b481e';g.stroke()}}}
+ g.save();g.transform(1,0,-.46,1,w*.55,-40);for(let a=0;a<3;a++)for(let b=0;b<2;b++){g.fillStyle='#fff2ad54';g.fillRect(a*100,b*160,88,147)}g.restore();
+ function plant(x,y,s){g.save();g.translate(x,y);g.scale(s,s);ellipse(g,7,9,50,49,'#865c3940');ellipse(g,0,0,48,46,'#aa6f55');ellipse(g,0,0,41,39,'#6a523e');for(let i=0;i<13;i++){g.save();g.rotate(i*2.4);const len=48+i%4*9;g.beginPath();g.moveTo(0,3);g.quadraticCurveTo(-25,-len*.5,0,-len);g.quadraticCurveTo(23,-len*.55,0,3);g.fillStyle=['#708762','#526e53','#91a47a'][i%3];g.fill();line(g,[[0,0],[0,-len*.84]],'#a7b582',1.4);g.restore()}g.restore()}
+ plant(w+5,Math.min(h*.61,490),w<600?.48:1.35);plant(-16,h*.82,w<600?.52:1.2);
+}
+function loadLevel(i){level=i;const l=levels[i],groups=[];l.map.forEach((row,y)=>[...row].forEach((ch,x)=>{let n=ch.charCodeAt(0)-65;(groups[n]??=[]).push([x,y])}));
+ pieces=groups.map((coords,id)=>{let x=Math.min(...coords.map(a=>a[0])),y=Math.min(...coords.map(a=>a[1]));return {id,base:coords.map(([a,b])=>[a-x,b-y]),home:[x,y],rot:(id+i)%4,pos:null,bounce:0}});
+ selected=null;drag=null;ghost=null;hint=null;turns=0;el('title').textContent=l.name;el('chapter').textContent='午后猫屋  /  '+String(i+1).padStart(2,'0')+' OF 04';el('rule').textContent=l.desc;msg('把猫拖进方格，点一下猫咪再按「转身」。');resize()}
+function msg(s){el('message').textContent=s}
+function shape(p,r=p.rot){let a=p.base;for(let k=0;k<r;k++){let h=Math.max(...a.map(v=>v[1]));a=a.map(([x,y])=>[h-y,x])}return a}
+function size(a){return [1+Math.max(...a.map(v=>v[0])),1+Math.max(...a.map(v=>v[1]))]}
+function resize(){floorArt();compact=canvas.clientWidth<581;W=compact?400:800;H=compact?470:380;let width=canvas.clientWidth;canvas.style.height=width*H/W+'px';let d=Math.min(devicePixelRatio,2);canvas.width=Math.round(width*d);canvas.height=Math.round(width*H/W*d);
+ const l=levels[level];cell=Math.min(compact?59:62,(compact?270:315)/l.map[0].length,(compact?245:280)/l.map.length);ox=(W-cell*l.map[0].length)/2;oy=(compact?150:190)-cell*l.map.length/2;
+ homes=pieces.map((p,i)=>compact?[((i%3+.5)*W/(i<3?Math.min(3,pieces.length):pieces.length-3)),pieces.length>3?(i<3?319:414):357]:[i%2?W-82:82, (Math.floor(i/2)+.5)*H/(i%2?Math.floor(pieces.length/2):Math.ceil(pieces.length/2))]);draw()}
+// Trace the outside of each polyomino, rounding the bends into a single soft silhouette.
+function outline(a){const has=(x,y)=>a.some(v=>v[0]===x&&v[1]===y),edges=new Map();
+ for(const [x,y] of a){if(!has(x,y-1))edges.set([x,y].join(),[x+1,y]);if(!has(x+1,y))edges.set([x+1,y].join(),[x+1,y+1]);if(!has(x,y+1))edges.set([x+1,y+1].join(),[x,y+1]);if(!has(x-1,y))edges.set([x,y+1].join(),[x,y])}
+ const pts=[],first=edges.keys().next().value;let key=first;do{pts.push(key.split(',').map(Number));key=edges.get(key).join()}while(key!==first&&pts.length<=edges.size);
+ const path=new Path2D();pts.forEach(([x,y],i)=>{let prev=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length],r=.28;const bx=x+(prev[0]-x)*r,by=y+(prev[1]-y)*r;if(!i)path.moveTo(bx,by);else path.lineTo(bx,by);path.quadraticCurveTo(x,y,x+(next[0]-x)*r,y+(next[1]-y)*r)});path.closePath();return path}
+function pose(p){let a=shape(p),[w,h]=size(a);if(drag&&drag.p===p&&drag.moved)return [drag.x,drag.y,cell];if(p.pos)return [ox+p.pos[0]*cell,oy+p.pos[1]*cell,cell];let [cx,cy]=homes[p.id],s=Math.min(compact?32:42,(compact?78:98)/Math.max(w,h));return [cx-w*s/2,cy-h*s/2,s]}
+function cat(p,t){let [x,y,s]=pose(p),a=shape(p),[w,h]=size(a),[,fur,mark,light]=cats[p.id],g=ctx;
+ g.save();g.translate(x,y);g.scale(s,s);let pop=Math.max(0,1-(t-p.bounce)/360);if(pop&&p.bounce){let wob=.075*Math.sin(pop*Math.PI*2)*pop;g.translate(w/2,h);g.scale(1+wob,1-wob);g.translate(-w/2,-h)}
+ const path=outline(a);g.shadowColor='#72463266';g.shadowBlur=s*.11;g.shadowOffsetY=s*.10;g.fillStyle=fur;g.fill(path);g.shadowColor='transparent';let grad=g.createLinearGradient(0,0,w*.65,h);grad.addColorStop(0,light);grad.addColorStop(.38,fur);grad.addColorStop(.84,fur);grad.addColorStop(1,mark);g.fillStyle=grad;g.fill(path);g.lineWidth=.047;g.strokeStyle=p===selected?'#fff9df':mark;g.stroke(path);
+ g.save();g.clip(path);for(let i=1;i<a.length;i++){let [u,v]=a[i];for(let j=0;j<2;j++){ellipse(g,u+.25+j*.23,v+.04,.078,.22,mark,-.4)}}g.restore();
+ let [hx,hy]=a[0];g.save();g.translate(hx+.5,hy+.52);
+ for(let dir of [-1,1]){g.save();g.scale(dir,1);g.beginPath();g.moveTo(.12,-.2);g.quadraticCurveTo(.22,-.62,.31,-.51);g.lineTo(.44,-.17);g.closePath();g.fillStyle=mark;g.fill();line(g,[[.24,-.31],[.29,-.41],[.33,-.28]],'#dfad9f',.055);g.restore()}
+ ellipse(g,0,-.02,.444,.34,fur);let blink=(t/1000+p.id*1.2)%4.4>.19;let ink=p.id===1?'#f7d680':'#503d36';
+ for(let side of [-1,1]){if(blink&&p.id!==2){ellipse(g,.184*side,-.055,.055,.079,ink);ellipse(g,.184*side-.013,-.08,.014,.021,'#fff4d7')}else line(g,[[side*.11,-.03],[side*.18,.006],[side*.245,-.045]],ink,.035);
+ ellipse(g,side*.29,.08,.065,.035,'#dfaa93');for(let j=0;j<2;j++)line(g,[[side*.27,.06+j*.06],[side*.46,.02+j*.10]],mark,.022)}
+ ellipse(g,0,.055,.057,.04,'#b97870');line(g,[[0,.09],[0,.14],[-.05,.17]],ink,.023);line(g,[[0,.14],[.055,.166]],ink,.023);g.restore();
+ let [tx,ty]=a.at(-1);g.beginPath();g.moveTo(tx+.23,ty+.69);g.bezierCurveTo(tx+.84,ty+1.04,tx+.94,ty+.32,tx+.58,ty+.46);g.lineCap='round';g.strokeStyle=mark;g.lineWidth=.13;g.stroke();g.restore();
+ if(!p.pos&&!(drag?.p===p&&drag.moved)){let [cx]=homes[p.id];g.textAlign='center';g.font='bold 13px "Microsoft YaHei",sans-serif';g.fillStyle='#5b4234';g.fillText(cats[p.id][0],cx,y+h*s+16)}}
+function draw(t=performance.now()){const g=ctx;g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);g.clearRect(0,0,W,H);let l=levels[level],bw=l.map[0].length*cell,bh=l.map.length*cell,rx=ox-27,ry=oy-20,rw=bw+54,rh=bh+40;
+ box(g,rx+2,ry+6,rw,rh,24,'#8b5c4b55');box(g,rx,ry+3,rw,rh,24,'#bb7478');box(g,rx,ry,rw,rh,24,'#e99b9e');g.save();g.clip();for(let i=rx-rh;i<rx+rw;i+=44){line(g,[[i,ry],[i+rh/2,ry+rh/2],[i,ry+rh]],'#f8beb770',17)}g.restore();
+ g.strokeStyle='#ffead5';g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.roundRect(rx+6,ry+6,rw-12,rh-12,18);g.stroke();g.setLineDash([]);
+ for(let y=0;y<l.map.length;y++)for(let x=0;x<l.map[0].length;x++){let u=ox+x*cell+1,v=oy+y*cell+1;box(g,u,v,cell-2,cell-2,4,'#ffdfce44');g.strokeStyle='#fff1dd';g.lineWidth=2;g.stroke();if(l.sun?.join()=== [x,y].join()){g.fillStyle='#916029';g.textAlign='center';g.font='26px serif';g.fillText('☀',u+cell/2,v+cell*.64)}}
+ if(hint){for(const [x,y] of hint.base){box(g,ox+(x+hint.home[0])*cell+2,oy+(y+hint.home[1])*cell+2,cell-4,cell-4,5,'#fff5bacc')}}
+ if(ghost){for(const [x,y] of shape(drag.p)){let xx=x+ghost.x,yy=y+ghost.y;if(xx>=0&&yy>=0&&xx<l.map[0].length&&yy<l.map.length)box(g,ox+xx*cell+2,oy+yy*cell+2,cell-4,cell-4,4,ghost.ok?'#9db888bb':'#b15d64aa')}}
+ for(const p of pieces.filter(p=>p!==selected))cat(p,t);if(selected)cat(selected,t)}
+function occupied(p,pos=p.pos,r=p.rot){return shape(p,r).map(([x,y])=>[x+pos[0],y+pos[1]])}
+function fits(p,pos,r=p.rot){let l=levels[level],others=new Set(pieces.filter(q=>q!==p&&q.pos).flatMap(q=>occupied(q).map(v=>v.join())));return occupied(p,pos,r).every(([x,y])=>x>=0&&y>=0&&y<l.map.length&&x<l.map[0].length&&!others.has([x,y].join()))}
+function chirp(id){if(muted)return;try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(410+id*55,t);o.frequency.exponentialRampToValueAtTime(710+id*38,t+.07);o.frequency.exponentialRampToValueAtTime(340+id*22,t+.24);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.27);o.connect(g).connect(audio.destination);o.start();o.stop(t+.28)}catch{}}
+function check(){const l=levels[level],n=pieces.filter(p=>p.pos).length;let problem='';
+ if(l.sun&&pieces[0].pos&&!occupied(pieces[0]).some(v=>v.join()===l.sun.join()))problem='蜜糖想晒太阳，把它移到 ☀ 上。';
+ if(l.apart){let [a,b]=l.apart.map(i=>pieces[i]);if(a.pos&&b.pos&&occupied(a).some(([x,y])=>occupied(b).some(([u,v])=>Math.abs(x-u)+Math.abs(y-v)===1)))problem=cats[a.id][0]+'和'+cats[b.id][0]+'挨太近了，给它们隔开一格。'}
+ if(problem){msg(problem);return}if(n<pieces.length){msg('已安顿 '+n+' / '+pieces.length+' 只猫咪');return}el('summary').textContent='这一窝的 '+n+' 只猫，都可以安心打盹了。';el('next').textContent=level===levels.length-1?'从第一窝再玩':'去下一窝 →';el('win').showModal()}
+function place(p,pos){if(!fits(p,pos)){msg('这里放不下，换个位置或让它转身。');return}p.pos=pos;p.bounce=performance.now();hint=null;turns++;chirp(p.id);check()}
+function point(e){const b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+function pick(x,y){return [...pieces.filter(p=>p!==selected),...(selected?[selected]:[])].reverse().find(p=>{let [a,b,s]=pose(p);return shape(p).some(([u,v])=>x>=a+s*u&&x<a+s*(u+1)&&y>=b+s*v&&y<b+s*(v+1))})}
+canvas.onpointerdown=e=>{if(drag)return;let [x,y]=point(e),p=pick(x,y);if(!p){if(selected&&x>=ox&&y>=oy&&x<ox+levels[level].map[0].length*cell&&y<oy+levels[level].map.length*cell)place(selected,[Math.floor((x-ox)/cell),Math.floor((y-oy)/cell)]);return}
+ let [u,v,s]=pose(p);selected=p;hint=null;drag={p,id:e.pointerId,sx:x,sy:y,ax:(x-u)/s,ay:(y-v)/s,moved:false};canvas.setPointerCapture(e.pointerId);msg('选中了'+cats[p.id][0]+' · 拖动摆放，或点「转身」。')};
+function move(e){if(!drag||drag.id!==e.pointerId)return;let [x,y]=point(e);if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<4)return;drag.moved=true;drag.x=x-drag.ax*cell;drag.y=y-drag.ay*cell;let a=Math.round((drag.x-ox)/cell),b=Math.round((drag.y-oy)/cell);ghost={x:a,y:b,ok:fits(drag.p,[a,b])}}
+canvas.onpointermove=move;canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;move(e);let p=drag.p,g=ghost;drag=null;ghost=null;if(g){let [x,y]=point(e);const l=levels[level];if(x<ox-20||y<oy-20||x>ox+l.map[0].length*cell+20||y>oy+l.map.length*cell+20){p.pos=null;check()}else place(p,[g.x,g.y])}draw()};canvas.onpointercancel=()=>{drag=null;ghost=null;draw()};
+el('rotate').onclick=()=>{if(drag)return;if(!selected){msg('先点一下要转身的猫咪。');return}let p=selected,r=(p.rot+1)%4;if(p.pos&&!fits(p,p.pos,r)){msg('转身空间不够，把它拖出猫垫再转。');return}p.rot=r;p.bounce=performance.now();hint=null;chirp(p.id);check()};
+el('hint').onclick=()=>{let p=pieces.find(p=>!p.pos||occupied(p).map(v=>v.join()).sort().join('|')!==occupied(p,p.home,0).map(v=>v.join()).sort().join('|'));if(!p)return;hint=p;selected=p;msg('浅黄色是'+cats[p.id][0]+'的一种睡法，对准轮廓摆放。')};
+el('reset').onclick=()=>loadLevel(level);el('next').onclick=()=>{el('win').close();loadLevel((level+1)%levels.length)};el('win').oncancel=e=>e.preventDefault();
+el('sound').onclick=()=>{muted=!muted;el('sound').textContent='声音 · '+(muted?'关':'开');el('sound').setAttribute('aria-pressed',String(!muted));chirp(0)};
+window.addEventListener('resize',resize);loadLevel(0);let last=0;function frame(t){if(t-last>32){draw(t);last=t}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
