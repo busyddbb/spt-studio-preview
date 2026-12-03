@@ -1,5 +1,5 @@
 软猫琴房 · 音效来源
-五个角色使用不同片段。素材经过剪辑、淡入淡出、响度调整、MP3 编码，游戏中会微调播放速度。
+八只猫使用五段猫叫。奶茶、团团和小麦分别复用栗子、蜜糖和芋圆的录音，并调整音高和时长。素材经过剪辑、淡入淡出、响度调整、MP3 编码，游戏中会微调播放速度。
 ginger — Meow.ogg, Dan Crosby (Dcrosby), CC BY-SA 3.0
 https://commons.wikimedia.org/wiki/File:Meow.ogg
 black / silver / brown / calico — Felis silvestris catus meows.ogg, Tobias Puderer, CC BY-SA 3.0
