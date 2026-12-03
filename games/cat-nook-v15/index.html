@@ -37,7 +37,7 @@ main{position:relative;inset:auto;flex:1;min-height:0;overflow:hidden}
 </style>
 <div id="ambient" aria-hidden="true"></div><main><canvas tabindex="-1" aria-label="猫咪拼窝，拖动猫咪，轻点转身，长按摸猫。"></canvas><output aria-live="polite"></output></main><footer id="steps" aria-label="本关状态"><div class="threadbar"><div class="instructions"><span id="chapter"></span><span id="rule" role="status"></span></div>
  <div class="counter" role="status"><span id="stepText"></span><small id="chainText"></small></div>
- <button id="hint" type="button">提示</button>
+ <button id="hint" type="button" disabled>提示</button>
  <button id="music" type="button" aria-label="配乐"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17V6l11-3v12M8 9l11-3"/><ellipse cx="5.5" cy="18" rx="2.8" ry="2" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="2.8" ry="2" fill="currentColor"/><path class="slash" d="m3 3 18 18" stroke="#a25450"/></svg></button>
  <button id="audio" type="button" aria-label="猫声"><canvas width="60" height="60" aria-hidden="true"></canvas></button>
 </div></footer>
@@ -821,8 +821,11 @@ let accumulator=0;
 function frame(ms){now=ms/1000;accumulator+=limit(now-previous,0,.055);previous=now;petIfHeld();if(finished&&now>=endAt)setStage((level+1)%stages.length);
  for(const p of pieces)if(p.purrAt&&now>=p.purrAt){if(!p.cell||finished||now-p.purrAt>3)p.purrAt=0;else if(p.sleep&&!drag&&!voice){p.purrAt=0;playEvent('purr',p)}}
  while(accumulator>=1/120){for(const p of pieces)physics(p,1/120);accumulator-=1/120}render();requestAnimationFrame(frame)}
-async function init(){layout();[room,portraitRoom]=await Promise.all([readImage(media.room),readImage(media.portrait)]);
- library=await Promise.all(media.cats.map(async spec=>{
+async function init(){
+ layout();
+ const scene=Promise.all([readImage(media.room),readImage(media.portrait)]);
+ const tokens=Promise.all(Object.entries(media.tokens).map(async ([kind,url])=>tokenArt.set(kind,await readImage(url))));
+ const cats=Promise.all(media.cats.map(async spec=>{
   const open=await readImage(spec.images[0]);
   const blink=await Promise.all(spec.images.slice(1).map(async ([url,x,y])=>{
    const patch=await readImage(url),c=document.createElement('canvas');
@@ -832,14 +835,14 @@ async function init(){layout();[room,portraitRoom]=await Promise.all([readImage(
   const frames=[open,...blink];
   const p=makePiece(spec,frames[0]);p.facesPaint=frames;buildMesh(p);prepareSkin(p);preparePlacements(p);return p
  }));
+ [[room,portraitRoom],library]=await Promise.all([scene,cats,tokens]);
  pieces=library.slice();
- await Promise.all(Object.entries(media.tokens).map(async ([kind,url])=>tokenArt.set(kind,await readImage(url))));
  try{paint=gl?setupGPU():strips}catch{paint=strips}
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();paint=strips});
  let start=0,resume=null;try{const saved=JSON.parse(localStorage.getItem(saveKey));
  if(Number.isInteger(saved?.level)&&saved.level>=0&&saved.level<stages.length){start=saved.level;stageBest=Object.fromEntries(Object.entries(saved.best??{}).filter(([k,v])=>Number.isInteger(+k)&&+k>=0&&+k<stages.length&&Number.isSafeInteger(v)&&v>=0));resume=saved.round}
  else{const old=JSON.parse(localStorage.getItem('cat-nook-music-6a'));if(Number.isInteger(old?.level)&&old.level>=0&&old.level<6){start=old.level*2;for(const [k,v] of Object.entries(old.best||{}))stageBest[Number(k)*2]=v}}}catch{}
- setStage(start,resume);render();requestAnimationFrame(frame)}init();
+ setStage(start,resume);hintButton.disabled=false;render();requestAnimationFrame(frame)}init();
 </script><!-- Font license
 Copyright 2020-2024 LXGW (https://github.com/lxgw/kose-font)
 Copyright 2014 Nozomi Seto (https://ja.osdn.net/projects/setofont/)
