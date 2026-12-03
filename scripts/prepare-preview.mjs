@@ -35,7 +35,10 @@ for(const [name] of files){
   if(!fs.existsSync(dest)) fs.copyFileSync(path.join(library,'payload',name),dest,fs.constants.COPYFILE_EXCL);
 }
 const url='./templates/'+id+'/';
-const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPT Studio</title><meta http-equiv="refresh" content="0;url='+url+'"><a href="'+url+'">进入 SPT Studio 最新官网</a></html>\n';
+const site='https://busyddbb.github.io/spt-studio-preview/';
+const attr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const desc=attr('SPT Studio 最新官网：'+template.title);
+const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07080a"><style>html{background:#07080a}</style><title>SPT Studio</title><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="SPT Studio"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+site+'"><meta name="twitter:card" content="summary"><meta http-equiv="refresh" content="0;url='+url+'"></head><body><a href="'+url+'">进入 SPT Studio 最新官网</a></body></html>\n';
 fs.writeFileSync(path.join(root,'index.html'),html);
 recommendations.latest=id;
 recommendations.styles[family]={id,title:template.title,preview:'templates/'+id+'/'};

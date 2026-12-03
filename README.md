@@ -32,7 +32,7 @@
 
 ## 本地使用
 
-下载或克隆完整仓库，在该目录打开 Codex。`$spt-site-replica` 统一调用布局采样、滚动动效、交互验收和模板归档工具；`$ben-site-template` 用来保存模板、列库或新建独立项目。已有 Node.js 时也可直接执行以下命令。
+下载或克隆完整仓库，在该目录打开 Codex。`$spt-site-replica` 统一调用布局采样、滚动动效、交互验收和模板归档工具；`$ben-site-template` 用来保存模板、列库或新建独立项目。`$design-patterns` 给版面已对、细节普通的页面补字、色、质感和动效，也管海报和封面。已有 Node.js 时也可直接执行以下命令。
 
 ```sh
 node .agents/skills/ben-site-template/scripts/catalog.mjs list
