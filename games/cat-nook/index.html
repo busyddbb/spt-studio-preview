@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#44352e"><title>猫咪拼窝 · 雨窗琴房</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#44352e"><title>猫咪拼窝 · 阳光琴房</title>
 <meta name="description" content="拖动猫咪入格，轻点转身。"><link rel="license" href="audio-credits.txt"><!-- 软猫琴房 · 音效来源
 八只猫使用五段猫叫。奶茶、团团和小麦分别复用栗子、蜜糖和芋圆的录音，并调整音高和时长。素材经过剪辑、淡入淡出、响度调整、MP3 编码，游戏中会微调播放速度。
 ginger — Meow.ogg, Dan Crosby (Dcrosby), CC BY-SA 3.0
@@ -13,7 +13,7 @@ https://commons.wikimedia.org/wiki/File:Cat_purring.ogg
 https://creativecommons.org/licenses/by-sa/3.0/
 https://creativecommons.org/licenses/by-sa/4.0/
  -->
-<meta name="theme" content="雨窗琴房">
+<meta name="theme" content="阳光琴房">
 <style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#4d382b}#ambient{position:fixed;inset:-30px;background-position:center;background-size:cover;filter:blur(28px) brightness(.76)}main{position:absolute;inset:0;display:grid;place-items:center}canvas{display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}canvas:active{cursor:grabbing}output{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}@font-face{font-family:NookWax;src:url('art-rain-v1/room-pencil.woff') format('woff');font-display:swap}
 :root{--strip:72px;--safe:env(safe-area-inset-bottom,0px);--ink:#423d43}
 main{bottom:calc(var(--strip) + var(--safe))}
@@ -33,7 +33,7 @@ main{bottom:calc(var(--strip) + var(--safe))}
  <button id="music" type="button" aria-label="配乐"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17V6l11-3v12M8 9l11-3"/><ellipse cx="5.5" cy="18" rx="2.8" ry="2" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="2.8" ry="2" fill="currentColor"/><path class="slash" d="m3 3 18 18" stroke="#a25450"/></svg></button>
  <button id="audio" type="button" aria-label="猫声"><canvas width="60" height="60" aria-hidden="true"></canvas></button>
 </div></footer>
-<script id="assets" type="application/json">{"room": "art-rain-v1/studio.webp", "portrait": "art-rain-v1/rain.webp", "cats": [{"name": "ginger", "cells": [[0, 0]], "anchor": [248, 376], "rect": [201.0, 329.0, 295.0, 423.0], "src": "art-rain-v1/ginger.webp"}, {"name": "black", "cells": [[0, 0], [0, 1], [0, 2], [0, 3]], "anchor": [719, 150], "rect": [672.0, 103.0, 766.0, 440.0], "src": "art-rain-v1/black.webp"}, {"name": "silver", "cells": [[1, 0], [1, 1], [0, 1]], "anchor": [176, 151], "rect": [129.0, 104.0, 304.0, 279.0], "src": "art-rain-v1/silver.webp"}, {"name": "brown", "cells": [[0, 0], [0, 1], [0, 2], [1, 2]], "anchor": [434, 235], "rect": [387.0, 188.0, 562.0, 444.0], "src": "art-rain-v1/brown.webp"}, {"name": "calico", "cells": [[0, 0], [0, 1], [1, 1], [1, 2]], "anchor": [515, 235], "rect": [468.0, 188.0, 643.0, 444.0], "src": "art-rain-v1/calico.webp"}, {"name": "seal", "anchor": [370, 160], "rect": [323, 113, 417, 288], "cells": [[0, 0], [0, 1]], "voice": "brown", "src": "art-rain-v1/seal.webp"}, {"name": "bob", "anchor": [370, 160], "rect": [323, 113, 498, 288], "cells": [[0, 0], [0, 1], [1, 1], [1, 0]], "voice": "ginger", "src": "art-rain-v1/bob.webp"}, {"name": "mackerel", "anchor": [370, 160], "rect": [323, 113, 417, 369], "cells": [[0, 0], [0, 1], [0, 2]], "voice": "silver", "src": "art-rain-v1/mackerel.webp"}], "music": "art-rain-v1/rain-waltz.mp3"}</script>
+<script id="assets" type="application/json">{"music":"art-rain-v1/rain-waltz.mp3","room": "art-jelly-v1/workshop.webp", "portrait": "art-jelly-v1/window.webp", "cats": [{"name": "ginger", "cells": [[0, 0]], "anchor": [248, 376], "rect": [201.0, 329.0, 295.0, 423.0], "src": "art-jelly-v1/ginger.webp"}, {"name": "black", "cells": [[0, 0], [0, 1], [0, 2], [0, 3]], "anchor": [719, 150], "rect": [672.0, 103.0, 766.0, 440.0], "src": "art-jelly-v1/black.webp"}, {"name": "silver", "cells": [[1, 0], [1, 1], [0, 1]], "anchor": [176, 151], "rect": [129.0, 104.0, 304.0, 279.0], "src": "art-jelly-v1/silver.webp"}, {"name": "brown", "cells": [[0, 0], [0, 1], [0, 2], [1, 2]], "anchor": [434, 235], "rect": [387.0, 188.0, 562.0, 444.0], "src": "art-jelly-v1/brown.webp"}, {"name": "calico", "cells": [[0, 0], [0, 1], [1, 1], [1, 2]], "anchor": [515, 235], "rect": [468.0, 188.0, 643.0, 444.0], "src": "art-jelly-v1/calico.webp"}]}</script>
 <script>
 'use strict';
 const media=JSON.parse(document.querySelector('#assets').textContent);
@@ -149,7 +149,7 @@ const stages=[
  {title:'鱼和日光',wishes:[[4,0,0,'fish'],[0,2,3,'sun']],poses:[[2,3,0],[3,3,2],[1,2,1],[2,2,2],[1,2,2]]},
  {title:'琴房最后一窝',wishes:[[0,1,3,'sun'],[4,2,2,'fish']],poses:[[1,3,0],[0,3,2],[2,2,0],[3,0,1],[1,2,3]]}
 ];
-const extra=[{"title": "挤一挤", "poses": [[1, 0, 0], [0, 0, 0], [2, 2, 0], null, null, [3, 0, 0], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[1, 3], [2, 0]], "patch": [], "bond": [1, 6, 1]}, {"title": "栗子的安静角", "poses": [[3, 3, 0], null, null, [0, 0, 0], [3, 0, 1], [3, 2, 1], null, [2, 3, 1]], "roam": [0, 5, 7], "block": [[1, 0], [3, 1]], "patch": [], "bond": [0, 3, 0]}, {"title": "双鱼花毯", "poses": [null, [0, 0, 0], [2, 0, 1], null, null, [3, 0, 1], [1, 2, 0], [3, 1, 0]], "roam": [2, 5, 1], "block": [], "patch": [[0, 0], [0, 3]], "bond": null}, {"title": "短尾的搭档", "poses": [[2, 0, 0], [3, 0, 0], [1, 1, 2], null, null, [1, 3, 1], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[0, 2], [2, 3]], "patch": [[3, 0], [3, 3]], "bond": [5, 6, 1]}, {"title": "给奶茶留点空", "poses": [[2, 3, 0], [3, 0, 0], null, [2, 0, 1], null, [1, 3, 1], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[0, 2]], "patch": [[3, 0], [3, 2]], "bond": [3, 5, 0]}, {"title": "雨窗琴房", "poses": [[3, 2, 0], null, [1, 1, 2], null, [3, 0, 1], [2, 2, 0], [0, 2, 0], null], "roam": [0, 2, 6], "block": [[3, 1], [3, 3]], "patch": [[0, 3], [1, 2]], "bond": [4, 6, 1]}];
+const extra=[{"title": "挤一挤", "poses": [[1, 0, 0], [0, 0, 0], [2, 2, 0], null, null, [3, 0, 0], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[1, 3], [2, 0]], "patch": [], "bond": [1, 6, 1]}, {"title": "栗子的安静角", "poses": [[3, 3, 0], null, null, [0, 0, 0], [3, 0, 1], [3, 2, 1], null, [2, 3, 1]], "roam": [0, 5, 7], "block": [[1, 0], [3, 1]], "patch": [], "bond": [0, 3, 0]}, {"title": "双鱼花毯", "poses": [null, [0, 0, 0], [2, 0, 1], null, null, [3, 0, 1], [1, 2, 0], [3, 1, 0]], "roam": [2, 5, 1], "block": [], "patch": [[0, 0], [0, 3]], "bond": null}, {"title": "短尾的搭档", "poses": [[2, 0, 0], [3, 0, 0], [1, 1, 2], null, null, [1, 3, 1], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[0, 2], [2, 3]], "patch": [[3, 0], [3, 3]], "bond": [5, 6, 1]}, {"title": "给奶茶留点空", "poses": [[2, 3, 0], [3, 0, 0], null, [2, 0, 1], null, [1, 3, 1], [1, 1, 0], null], "roam": [0, 5, 1], "block": [[0, 2]], "patch": [[3, 0], [3, 2]], "bond": [3, 5, 0]}, {"title": "阳光琴房", "poses": [[3, 2, 0], null, [1, 1, 2], null, [3, 0, 1], [2, 2, 0], [0, 2, 0], null], "roam": [0, 2, 6], "block": [[3, 1], [3, 3]], "patch": [[0, 3], [1, 2]], "bond": [4, 6, 1]}];
 const originals=stages.slice();stages.splice(0,stages.length,...originals.flatMap((s,i)=>[s,extra[i]]));
 let library=[],level=0,moves=0,endAt=0,obstacles=[],toastUntil=0,stageBest={},wrongUntil=0;
 const saveKey='cat-nook-music-12b';
@@ -465,19 +465,87 @@ function physics(p,dt){
  }
  if(!held&&error<.16&&Math.abs(gap)<.002)resetSkin(p)
 }
+// Keep faces and paws at their drawn proportions when fitting a different length of cat.
+// Transfer pigment while keeping the original drawing's local values, outline and translucent cast shadow.
+function pigment(pixels,id,width,height){
+ const a=pixels.data;
+ const smooth=(a,b,n)=>{const t=limit((n-a)/(b-a),0,1);return t*t*(3-2*t)};
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const k=(y*width+x)*4,alpha=a[k+3]/255;if(alpha<.04)continue;
+  const u=x/width,v=y/height,r=a[k],g=a[k+1],b=a[k+2];
+  const opacity=smooth(.52,.95,alpha);
+  if(id==='bob'){
+   const warm=smooth(7,40,r-g)*smooth(4,27,g-b)*opacity;
+   const coat=.78+.22*Math.cos(u*3.2-.4);
+   a[k]=r+warm*((246*.7+r*.3)*coat-r);
+   a[k+1]=g+warm*((218*.68+g*.32)*coat-g);
+   a[k+2]=b+warm*((177*.72+b*.28)*coat-b);
+   continue
+  }
+  const ay=y*94/width;
+  // Recolour the iris separately so highlights, pupils and the surrounding pink nose survive.
+  const inEye=ay>33&&ay<61&&((u-.33)**2/.021+(ay-47)**2/178<1||(u-.67)**2/.021+(ay-47)**2/178<1);
+  if(inEye&&r>g&&g-b>22){
+   const amount=smooth(16,62,g-b)*opacity;
+   const colour=id==='seal'?[r*.55,g*1.01,b*.52+137]:[r*.79,g*1.01,b*.59+64];
+   for(let i=0;i<3;i++)a[k+i]+=(colour[i]-a[k+i])*amount;
+   continue
+  }
+  const l=.27*r+.54*g+.19*b;
+  const fur=opacity*(1-smooth(87,157,l))*(1-smooth(12,46,Math.max(r,g,b)-Math.min(r,g,b)))*smooth(7,28,l);
+  if(!fur)continue;
+  const side=Math.abs(u-.50)*2,light=limit((l-16)/75,0,1),t=limit((ay-55)/Math.max(1,height*94/width-84),0,1);
+  let tone;
+  if(id==='seal'){
+   const point=(1-smooth(25,91,ay))*.88+.35*smooth(.78,.99,t);
+   const body=(1-limit(point,0,1))*(1-.22*side*side);
+   tone=[85+135*body,63+124*body,59+94*body]
+  }else{
+   const stripe=smooth(.18,.87,Math.cos(t*43+side*3.3+.85*Math.sin(t*13)))*smooth(.16,.86,side)*smooth(49,85,ay);
+   const brow=(1-smooth(33,48,ay))*smooth(19,30,ay)*smooth(.1,.9,Math.cos((u-.50)*42+ay*.035));
+   const ink=limit(stripe*.6+brow*.37,0,.72);
+   tone=[171-81*ink,132-68*ink,96-44*ink]
+  }
+  const value=.70+.42*light;
+  for(let i=0;i<3;i++)a[k+i]+=(tone[i]*value-a[k+i])*fur
+ }
+}
+
+function coatVariant(id,source,width,height){
+ const c=document.createElement('canvas'),ratio=source.im.width/source.width;
+ c.width=Math.round(width*ratio);c.height=Math.round(height*ratio);
+ const ctx=c.getContext('2d',{willReadFrequently:true}),im=source.im;
+ if(id==='bob')ctx.drawImage(im,0,0,c.width,c.height);
+ else{
+  const cap=Math.round(72*ratio),toe=Math.round(37*ratio);
+  ctx.drawImage(im,0,0,im.width,cap,0,0,c.width,cap);
+  ctx.drawImage(im,0,cap,im.width,im.height-cap-toe,0,cap,c.width,c.height-cap-toe);
+  ctx.drawImage(im,0,im.height-toe,im.width,toe,0,c.height-toe,c.width,toe)
+ }
+ const image=ctx.getImageData(0,0,c.width,c.height);pigment(image,id,c.width,c.height);
+ ctx.putImageData(image,0,0);return c
+}
+function newCat(c,base){
+ const width=94+CELL*Math.max(...c.cells.map(v=>v[0])),height=94+CELL*Math.max(...c.cells.map(v=>v[1]));
+ const im=coatVariant(c.id,base,width,height);
+ return makePiece({name:c.id,voice:c.voice,anchor:[370,160],rect:[323,113,323+width,113+height],cells:c.cells},im)
+}
+// Landmarks are in sprite-space game units; the original paintings supply all coat and face detail.
 const acting={
- ginger:{eyes:[[35,32,3,3],[55,31,3,3]],ears:[[27,12],[65,13]],paws:[[40,63],[53,63]],bend:.18,weight:.82,breath:.32},
- black:{eyes:[[34,50,4,5],[60,50,4,5]],ears:[[22,18],[67,17]],paws:[[39,94],[57,94]],bend:1.18,weight:1.18,breath:.24},
- silver:{eyes:[[120,41,4,4],[144,39,4,4]],ears:[[103,19],[150,15]],paws:[[118,162],[138,162]],bend:.87,weight:1.06,breath:.27},
- brown:{eyes:[[38,57,4,5],[59,55,4,5]],ears:[[22,25],[70,19]],paws:[[31,240],[51,240]],bend:.97,weight:1.11,breath:.22},
- calico:{eyes:[[28,49,6,2],[69,49,6,2]],ears:[[18,16],[76,13]],paws:[[25,101],[48,101]],bend:.92,weight:.98,breath:.30},
- seal:{eyes:[[37,57,4,6],[60,57,4,6]],ears:[[24,16],[69,17]],paws:[[38,162],[58,162]],bend:.65,weight:.91,breath:.31},
- bob:{eyes:[[40,50,4,5],[67,53,5,5]],ears:[[27,17],[82,21]],paws:[[36,160],[58,160]],bend:.26,weight:1.26,breath:.205},
- mackerel:{eyes:[[37,53,4,5],[58,53,4,5]],ears:[[24,20],[65,17]],paws:[[37,241],[54,241]],bend:1.05,weight:.96,breath:.26}
+ ginger:{eyes:[[33,52,11,11],[61,52,11,11]],ears:[[26,19],[69,19]],paws:[[34,78],[59,78]],bend:.18,weight:.82,breath:.32},
+ black:{eyes:[[31,47,11.5,12.5],[63,47,11.5,12.5]],ears:[[26,19],[67,19]],paws:[[30,313],[62,313]],bend:1.18,weight:1.18,breath:.24},
+ silver:{eyes:[[108,48,12.5,13],[142,48,12.5,13]],ears:[[105,19],[147,19]],paws:[[119,93],[150,93]],bend:.87,weight:1.06,breath:.27},
+ brown:{eyes:[[44,53,15.3,11.6],[82,51,12.1,10.9]],ears:[[32,20],[76,20]],paws:[[29,233],[60,233]],bend:.97,weight:1.11,breath:.22},
+ calico:{eyes:[],ears:[[35,19],[76,19]],paws:[[38,103],[59,110]],bend:.92,weight:.98,breath:.30},
+ seal:{base:'black',bend:.65,weight:.91,breath:.31},
+ bob:{base:'ginger',bend:.26,weight:1.26,breath:.205},
+ mackerel:{base:'black',bend:1.05,weight:.96,breath:.26}
 };
 function catLandmarks(p){
- const spec=acting[p.name],offset=points=>points.map(([x,y])=>[x+p.rect[0]-p.anchor[0],y+p.rect[1]-p.anchor[1]]);
- return {...spec,ears:offset(spec.ears),paws:offset(spec.paws)}
+ const spec=acting[p.name],art=acting[spec.base]||spec;
+ const sx=p.name==='bob'?p.width/94:1,sy=p.name==='bob'?p.height/94:1;
+ const coords=list=>list.map(([x,y])=>[x*sx+(p.rect[0]-p.anchor[0]),(spec.base==='black'&&y>200?p.height-(337-y):y*sy)+(p.rect[1]-p.anchor[1])]);
+ return {...spec,eyes:art.eyes.map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]),ears:coords(art.ears),paws:coords(art.paws)}
 }
 // Close the eyes by warping the actual painted eyelids locally; adjacent nose, whiskers and coat stay in place.
 function eyelids(p,aperture){
@@ -557,7 +625,7 @@ function hangingPose(p){
 }
 
 function prepareSkin(p){
-
+ atelierCoat(p);
  prepActing(p);
  p.softShadow=shadowImage(p);resetSwing(p);p.profile=cast.find(c=>c.id===p.name);
  p.skin=p.mesh.map(v=>({x:v.x,y:v.y,u:v.u,v:v.v,light:0}));
@@ -776,6 +844,56 @@ function drawPatch(p,im,shadow){
 function nearBoard(p){const [a,b]=candidate(p);return tileCoordinates(p,[a,b]).some(([x,y])=>x>=0&&y>=0&&x<4&&y<4)}
 function highlight(p){return drag?.p===p?(drag.moved&&nearBoard(p)&&!legality(p,candidate(p))?2:1):0}
 const linens=new Map();
+// Paint on the existing alpha silhouette so whiskers, grip masks and eyelid anchors still line up.
+function atelierCoat(p){
+ const c=document.createElement('canvas');c.width=p.im.width;c.height=p.im.height;
+ const m=c.getContext('2d'),scale=c.width/p.width;const tint={ginger:'sepia(.12) hue-rotate(-9deg)',black:'sepia(.22) hue-rotate(292deg)',silver:'sepia(.24) hue-rotate(321deg)',brown:'sepia(.15) saturate(1.15)',calico:'saturate(.86) hue-rotate(-10deg)',seal:'sepia(.12)',bob:'sepia(.16) hue-rotate(-16deg)',mackerel:'sepia(.16) hue-rotate(6deg)'};
+ m.filter=tint[p.name];m.drawImage(p.im,0,0);m.filter='none';m.scale(scale,scale);m.globalCompositeOperation='source-atop';
+ function stripe(x,y,w,h,turn,ink){
+  m.save();m.translate(x,y);m.rotate(turn);m.fillStyle=ink;m.beginPath();m.moveTo(-w/2,0);
+  m.bezierCurveTo(-w*.3,-h*.64,w*.17,-h*.43,w*.5,0);m.bezierCurveTo(w*.12,-h*.16,-w*.22,h*.57,-w*.5,0);m.fill();m.restore()
+ }
+ function flecks(x,y,ink){for(const [dx,dy,r] of [[0,0,1.6],[4,-3,1.25],[6,2,1.05],[-3,4,1.1]]){
+  m.fillStyle=ink;m.beginPath();m.ellipse(x+dx,y+dy,r*1.32,r,-.5,0,TAU);m.fill()}}
+ const n=p.name;
+ if(n==='ginger'||n==='bob'){
+  m.scale(p.width/94,p.height/94);
+  for(let i=-1;i<=1;i++)stripe(47+i*8,28+Math.abs(i)*1.7,15,8,Math.PI*.49+i*.16,n==='bob'?'#ab8d638f':'#ad622b8a');
+  flecks(20,63,'#bd7f468c');flecks(68,61,'#c28a508c');
+  stripe(18,69,10,5,.42,'#fff1cdaf');stripe(76,68,9,5,-.40,'#fff1cdaf')
+ }else if(['black','seal','mackerel'].includes(n)){
+  const dark=n==='black',ink=dark?'#77748069':n==='seal'?'#926e586b':'#70554a98';
+  const side=n==='seal'?75:19;
+  for(let i=0;i<4;i++)stripe(side+(i%2)*2,98+i*(p.height-129)/5,22-i,13,-.34+(side>40?1.1:0),ink);
+  for(let i=0;i<3;i++)stripe(45+i*5,p.height-56+i*2,13,5,-.84,dark?'#bbb0a08c':'#e9ccaa9c');
+  flecks(side+2,p.height-69,dark?'#a79a8e9c':'#866d598f')
+ }else if(n==='silver'){
+  for(let i=0;i<3;i++)stripe(151-i*5,121+i*8,24,10,-.69,'#6373848a');
+  flecks(99,57,'#59637d90');
+  for(let i=0;i<3;i++)stripe(35+i*9,119-i*2,12,6,-.76,'#e6d8c6b0')
+ }else if(n==='brown'){
+  for(let i=0;i<4;i++)stripe(22+i*.9,99+i*21,26,12,-.43,'#a47a5d82');
+  flecks(125,205,'#c89e7399');
+  stripe(45,148,18,11,-.65,'#cc9b7d77');stripe(51,158,12,6,-.7,'#dab59680')
+ }else{
+  stripe(140,141,42,22,.65,'#bf7d4799');flecks(133,146,'#995f389e');
+  for(let i=0;i<3;i++)stripe(45+i*4,89+i*.7,6,3,.58,'#308893b0')
+ }
+ p.im=c
+}
+function instrumentCorner(){
+ const x=view.portrait?642:842,y=view.portrait?576:420;
+ g.save();g.translate(x,y);g.rotate(.13);g.scale(.8,.8);
+ g.fillStyle='#694b3726';g.beginPath();g.ellipse(5,21,40,10,.1,0,TAU);g.fill();
+ g.fillStyle='#98674c';g.beginPath();g.roundRect(-30,-17,60,38,7);g.fill();
+ const wood=g.createLinearGradient(-30,-17,22,18);wood.addColorStop(0,'#dfb882');wood.addColorStop(1,'#b98c5e');
+ g.fillStyle=wood;g.beginPath();g.roundRect(-30,-20,60,35,7);g.fill();
+ g.strokeStyle='#8c624b';g.lineWidth=1;g.strokeRect(-23,-14,46,23);
+ g.fillStyle='#68847d';g.fillRect(-15,-8,30,12);g.lineWidth=1.4;
+ for(let i=0;i<9;i++){g.strokeStyle=i%3?'#d4bd91':'#fff0bb';g.beginPath();g.moveTo(-13+i*3.2,-7);g.lineTo(-13+i*3.2,1+3*Math.cos(i));g.stroke()}
+ g.strokeStyle='#916c4d';g.lineWidth=2.5;g.beginPath();g.moveTo(29,-3);g.lineTo(37,-3);g.lineTo(37,-9);g.lineTo(43,-9);g.stroke();
+ g.fillStyle='#5f8178';g.beginPath();g.ellipse(45,-9,4,2.8,0,0,TAU);g.fill();g.restore()
+}
 function hemNotes(m,w,h){
  m.save();m.strokeStyle='#9072529c';m.lineWidth=1.15;m.lineCap='round';m.fillStyle='#967657';
  for(const x of [w*.18,w*.82]){m.save();m.translate(x,h-7);
@@ -790,10 +908,10 @@ function makeLinen(w,h,margin){
  function round(x,y,width,height,r){m.beginPath();m.roundRect(x,y,width,height,r)}
  round(1,3,w-2,h-4,36);m.fillStyle='#a77561';m.fill();
  round(1,0,w-2,h-5,35);const binding=m.createLinearGradient(0,0,w*.65,h);
- binding.addColorStop(0,'#e2bda9');binding.addColorStop(.5,'#c6a395');binding.addColorStop(1,'#b99484');
+ binding.addColorStop(0,'#edd3ae');binding.addColorStop(.5,'#d6ac88');binding.addColorStop(1,'#cfa184');
  m.fillStyle=binding;m.fill();
  round(6,5,w-12,h-16,29);m.save();m.clip();
- const cloth=m.createLinearGradient(0,0,w,h);cloth.addColorStop(0,'#f1e7cd');cloth.addColorStop(.56,'#e8dabe');cloth.addColorStop(1,'#dfbd99');m.fillStyle=cloth;m.fillRect(0,0,w,h);
+ const cloth=m.createLinearGradient(0,0,w,h);cloth.addColorStop(0,'#f2dec0');cloth.addColorStop(.56,'#e6c9a8');cloth.addColorStop(1,'#dfbd99');m.fillStyle=cloth;m.fillRect(0,0,w,h);
  // Woven warp, weft and occasional slubs, painted once at double resolution.
  m.lineWidth=.58;
  for(let y=0;y<h;y+=2.7){m.strokeStyle=y%5.4<1?'#fff5dc38':'#78553711';m.beginPath();m.moveTo(0,y);m.lineTo(w,y+.3);m.stroke()}
@@ -811,7 +929,7 @@ function makeLinen(w,h,margin){
  // A small woven sprig marks the hem on each side, outside the playable squares.
  for(const dir of [-1,1]){
   m.save();m.translate(dir<0?margin:w-margin,h*.50);m.scale(dir,1);
-  m.strokeStyle='#637d709c';m.lineWidth=1.15;m.beginPath();m.moveTo(0,-19);m.quadraticCurveTo(4,0,0,19);m.stroke();
+  m.strokeStyle='#9e75589c';m.lineWidth=1.15;m.beginPath();m.moveTo(0,-19);m.quadraticCurveTo(4,0,0,19);m.stroke();
   for(let j=0;j<5;j++){const yy=-12+j*6;m.beginPath();m.moveTo(2,yy+2);m.quadraticCurveTo(-4,yy,-6,yy-5);m.quadraticCurveTo(-1,yy-5,2,yy+2);m.fillStyle=j%2?'#b18e69b0':'#9e8064b0';m.fill()}
   m.restore()
  }
@@ -882,7 +1000,7 @@ function render(){const d=canvas.width/view.width,scale=view.scale*d;g.setTransf
    band(top,bottom,sc.y+top,bottom-top);
    band(bottom,sc.h,sc.y+bottom,end-sc.y-bottom)
  }else g.drawImage(view.portrait?portraitRoom:room,sc.x,sc.y,sc.w,sc.h);
- drawQuilt();hintTiles();floorTokens();for(const [x,y] of stages[level].patch||[])flower(grid[0]+x*CELL,grid[1]+y*CELL);for(const p of pieces)breathe(p,now);
+ instrumentCorner();drawQuilt();hintTiles();floorTokens();for(const [x,y] of stages[level].patch||[])flower(grid[0]+x*CELL,grid[1]+y*CELL);for(const p of pieces)breathe(p,now);
  
  const order=front?[...pieces.filter(p=>p!==front),front]:pieces;
  
@@ -920,7 +1038,7 @@ function frame(ms){now=ms/1000;accumulator+=limit(now-previous,0,.055);previous=
  while(accumulator>=1/120){for(const p of pieces)physics(p,1/120);accumulator-=1/120}render();requestAnimationFrame(frame)}
 async function init(){layout();[room,portraitRoom]=await Promise.all([readImage(media.room),readImage(media.portrait)]);
  const assets=await Promise.all(media.cats.map(async v=>makePiece(v,await readImage(v.src))));
-
+ for(const c of cast.slice(5))assets.push(newCat(c,assets[c.id==='bob'?0:1]));
  pieces=assets;library=assets.slice();for(const p of assets){buildMesh(p);prepareSkin(p)}
  try{paint=gl?setupGPU():strips}catch{paint=strips}
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();paint=strips});
