@@ -1,0 +1,12 @@
+软猫琴房 · 音效来源
+八只猫使用五段猫叫。奶茶、团团和小麦分别复用栗子、蜜糖和芋圆的录音，并调整音高和时长。素材经过剪辑、淡入淡出、响度调整、MP3 编码，游戏中会微调播放速度。
+ginger — Meow.ogg, Dan Crosby (Dcrosby), CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Meow.ogg
+black / silver / brown / calico — Felis silvestris catus meows.ogg, Tobias Puderer, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg
+purr — Cat purring.ogg, Peter Hull, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Cat_purring.ogg
+以上各处理后录音沿用其对应许可。
+https://creativecommons.org/licenses/by-sa/3.0/
+https://creativecommons.org/licenses/by-sa/4.0/
+背景配乐《雨停以后》为猫咪拼窝编写与合成。
