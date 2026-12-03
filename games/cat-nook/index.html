@@ -116,7 +116,7 @@ function setStage(index){
    p.cell=[x,y];p.tx=grid[0]+x*CELL;p.ty=grid[1]+y*CELL;p.angle=r*Math.PI/2;resetSkin(p)
   }}if(!p.cell){const [x,y,r]=st.poses[4];p.cell=[x,y];p.rot=r;p.tx=grid[0]+x*CELL;p.ty=grid[1]+y*CELL;p.angle=r*Math.PI/2;resetSkin(p)}
  }
- for(const p of pieces)poseSkin(p);
+ for(const p of pieces){resetSwing(p);poseSkin(p)}
  statusText.textContent=st.title+' '+stageRequest();toastUntil=performance.now()/1000+2;remember()
 }
 function trayPose(p){
@@ -217,7 +217,19 @@ function world(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.le
 function rotate(x,y,angle){let c=Math.cos(angle),s=Math.sin(angle);return [x*c-y*s,x*s+y*c]}
 function baseCells(p){return p.cells.map(([x,y])=>rotate(x,y,p.rot*Math.PI/2).map(Math.round))}
 function tileCoordinates(p,cell){return baseCells(p).map(([x,y])=>[x+cell[0],y+cell[1]])}
-function candidate(p){return [Math.round((p.tx-grid[0])/CELL),Math.round((p.ty-grid[1])/CELL)]}
+function candidate(p){
+ const x=(p.tx-grid[0])/CELL,y=(p.ty-grid[1])/CELL,rounded=[Math.round(x),Math.round(y)];
+ // Give a narrow shared edge to the legal neighbour while the pointer is dragging.
+ if(drag?.p!==p||!drag.moved||legality(p,rounded))return rounded;
+ let best=null,distance=Infinity;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const a=rounded[0]+dx,b=rounded[1]+dy,sx=x-a,sy=y-b;
+  if(Math.abs(sx)>.59||Math.abs(sy)>.59||!legality(p,[a,b]))continue;
+  const d=sx*sx+sy*sy;if(d<distance){best=[a,b];distance=d}
+ }
+ return best||rounded
+}
+
 function legality(p,cell){const placed=new Set(pieces.filter(q=>q!==p&&q.cell).flatMap(q=>tileCoordinates(q,q.cell).map(v=>v.join())));
  return tileCoordinates(p,cell).every(([x,y])=>x>=0&&x<4&&y>=0&&y<4&&!placed.has([x,y].join())&&!obstacles.some(([a,b])=>a===x&&b===y))}
 function makePiece(v,im){
@@ -332,7 +344,7 @@ function newCat(c,base){
  return makePiece({name:c.id,voice:c.voice,anchor:[370,160],rect:[323,113,323+width,113+height],cells:c.cells},im)
 }
 function prepareSkin(p){
- p.profile=cast.find(c=>c.id===p.name);
+ p.softShadow=shadowImage(p);resetSwing(p);p.profile=cast.find(c=>c.id===p.name);
  p.skin=p.mesh.map(v=>({x:v.x,y:v.y,u:v.u,v:v.v,light:0}));
  p.lift=0;p.lastPose=now;p.dropTime=-20;
  const head=p.cells[0],chest=p.cells[Math.min(1,p.cells.length-1)];
@@ -346,33 +358,52 @@ function prepareSkin(p){
  }
 }
 function poseSkin(p){
- const held=drag?.p===p&&drag.moved,dt=limit(now-p.lastPose,.001,.055);
- p.lift+=((held?1:0)-p.lift)*(1-Math.exp(-dt*(held?13:17)));p.lastPose=now;
- const elapsed=now-p.dropTime;
- const landing=elapsed>=0&&elapsed<.55?Math.exp(-elapsed*12)*Math.sin(elapsed*21):0;
- const cos=Math.cos(p.angle),sin=Math.sin(p.angle),stride=p.nc+1;
+ const held=drag?.p===p&&drag.moved,dt=limit(now-p.lastPose,0,.055);
+ const cos=Math.cos(p.angle),sin=Math.sin(p.angle);
+ const head=p.cells[0],tail=p.cells.at(-1),ax=tail[0]-head[0],ay=tail[1]-head[1];
+ const span=Math.hypot(ax,ay),nx=span?ax/span:0,ny=span?ay/span:1;
+ const alongX=nx*cos-ny*sin,alongY=nx*sin+ny*cos;
+ if(held){p.grabAlong=(drag.a*nx+drag.b*ny)/CELL}
+ const sideways=dt>0?((p.tx-p.handX)*alongY-(p.ty-p.handY)*alongX)/dt:0;
+ const target=held?limit(sideways/680,-1,1):0;
+ // A damped spring carries the free end past a direction change, then settles at rest.
+ const w=held?14:18,decay=Math.exp(-w*dt),displacement=p.swing-target;
+ const speed=p.swingSpeed+w*displacement;
+ p.swing=target+(displacement+speed*dt)*decay;
+ p.swingSpeed=(p.swingSpeed-w*speed*dt)*decay;
+ p.handX=p.tx;p.handY=p.ty;p.lastPose=now;
+ p.lift+=((held?1:0)-p.lift)*(1-Math.exp(-dt*(held?13:17)));
+ const elapsed=now-p.dropTime,landing=elapsed>=0&&elapsed<.55?Math.exp(-elapsed*12)*Math.sin(elapsed*21):0;
+ const petTime=now-(p.petUntil-2.8);
+ p.petPose=p.petUntil>0&&!held&&petTime>=0&&petTime<1.1;
+ const nuzzle=p.petPose?Math.sin(Math.PI*petTime/1.1)**2:0;
+ const tilt=nuzzle*.105,twitch=nuzzle*Math.sin(petTime*22)*2.6;
+ const stride=p.nc+1;
  for(let i=0;i<p.mesh.length;i++){
   const v=p.mesh[i],q=p.skin[i],free=1-(v.grip||0);
+  const u=limit(((v.dx*nx+v.dy*ny)/CELL-p.grabAlong)/Math.max(1,span),-1,1);
+  const flex=p.swing*free*limit(span/1.6,0,1);
+  const bend=19*flex*u*u,shorten=4*flex*flex*u*u*u;
   const widen=landing*2.6*v.chestWeight*limit(v.dx/(CELL*.38),-1,1);
-  q.x=v.x+cos*widen;
-  q.y=v.y+sin*widen+p.lift*5.2*free*(1-.48*v.faceWeight)+landing*2.2*v.chestWeight;
+  q.x=v.x+cos*widen-alongY*bend-alongX*shorten;
+  q.y=v.y+sin*widen+alongX*bend-alongY*shorten+p.lift*5.2*free*(1-.48*v.faceWeight)+landing*2.2*v.chestWeight;
+  q.height=p.lift*(.32+.68/(1+5*u*u));
+  if(p.petPose){
+   const dx=v.dx-head[0]*CELL,dy=v.dy-head[1]*CELL;
+   const influence=v.faceWeight*v.faceWeight*(3-2*v.faceWeight);
+   const rx=-dy*tilt*influence,ry=(dx*tilt-1.8*nuzzle)*influence;
+   const ear=limit((-dy/CELL-.12)*3.4,0,1)*limit(Math.abs(dx)/CELL*3.6,0,1)*influence;
+   q.x+=cos*(rx+twitch*ear)-sin*ry;q.y+=sin*(rx+twitch*ear)+cos*ry
+  }
   const edge=p.mesh[i%stride===p.nc?i-1:i+1],sign=i%stride===p.nc?-1:1;
-  q.light=limit(((edge.y-v.y)*sign/(p.width/p.nc)-sin)*.13,-.065,.07)*p.lift*(1-.72*v.faceWeight)
+  q.light=limit(((edge.y-v.y)*sign/(p.width/p.nc)-sin)*.13+flex*u*.032,-.065,.07)*p.lift*(1-.72*v.faceWeight)
  }
 }
-function castShadow(p){
- const lift=p.lift;g.save();g.fillStyle='#493126';
- // Cast softly along the deformed spine, leaving ears and whiskers crisp in the original art.
- for(let i=0;i<p.nodes.length;i++){
-  const n=p.nodes[i],prev=p.nodes[i-1]||n,steps=i?2:1;
-  for(let j=1;j<=steps;j++){
-   const t=j/steps,x=prev.x+(n.x-prev.x)*t,y=prev.y+(n.y-prev.y)*t;
-   g.save();g.translate(x+2+4*lift,y+5+10*lift);g.scale(35+lift*5,32+lift*3);
-   const grad=g.createRadialGradient(0,0,.32,0,0,1.25);grad.addColorStop(0,'rgba(67,40,34,'+(.21-lift*.045)+')');grad.addColorStop(1,'rgba(67,40,34,0)');
-   g.fillStyle=grad;g.fillRect(-1.25,-1.25,2.5,2.5);g.restore()
-  }
- }
- g.restore()
+function resetSwing(p){p.handX=p.tx;p.handY=p.ty;p.swing=0;p.swingSpeed=0;p.grabAlong=0}
+function shadowImage(p){
+ const c=document.createElement('canvas');c.width=p.im.width;c.height=p.im.height;
+ const ctx=c.getContext('2d');ctx.filter='blur('+Math.max(1,2*c.width/p.width)+'px)';
+ ctx.drawImage(p.shade,0,0);return c
 }
 
 function hit(p,x,y){
@@ -396,38 +427,119 @@ function hit(p,x,y){
 const surface=document.createElement('canvas');const gl=surface.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:false});
 let paint;
 function setupGPU(){
- function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec4 data;attribute float shade;varying float l;uniform vec4 camera;varying vec2 uv;void main(){gl_Position=vec4((data.x-camera.x)*camera.y-1.,1.-(data.y-camera.w)*camera.z,0.,1.);uv=data.zw;l=shade;}'));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying float l;uniform sampler2D tex;uniform vec2 pixel;uniform float active;varying vec2 uv;void main(){vec4 c=texture2D(tex,uv);if(active>.5){float a=max(max(texture2D(tex,uv+vec2(pixel.x,0.)).a,texture2D(tex,uv-vec2(pixel.x,0.)).a),max(texture2D(tex,uv+vec2(0.,pixel.y)).a,texture2D(tex,uv-vec2(0.,pixel.y)).a));vec3 border=active>1.5?vec3(.83,.20,.28):vec3(1.,.97,.89);if(active>1.5)c.rgb=mix(c.rgb,vec3(.71,.32,.22)*c.a,.09);c+=vec4(border,1.)*max(0.,a-c.a);}c.rgb*=1.+l;gl_FragColor=c;}'));
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('shader link');gl.useProgram(prog);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
- const attr=gl.getAttribLocation(prog,'data');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,4,gl.FLOAT,false,20,0);
- const shade=gl.getAttribLocation(prog,'shade');gl.enableVertexAttribArray(shade);gl.vertexAttribPointer(shade,1,gl.FLOAT,false,20,16);
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
- const cam=gl.getUniformLocation(prog,'camera'),active=gl.getUniformLocation(prog,'active'),pix=gl.getUniformLocation(prog,'pixel');
- for(const p of pieces){p.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,p.tex);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,p.im);p.vertices=new Float32Array(p.nr*p.nc*30)}
- return list=>{if(surface.width!==canvas.width||surface.height!==canvas.height){surface.width=canvas.width;surface.height=canvas.height}
- gl.viewport(0,0,surface.width,surface.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(cam,view.left,2*view.scale/view.width,2*view.scale/view.height,view.top);
- for(const p of list){let k=0;for(let y=0;y<p.nr;y++)for(let x=0;x<p.nc;x++){const i=y*(p.nc+1)+x;
- for(const [col,row] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]]){const v=p.skin[i+col+row*(p.nc+1)];p.vertices[k++]=v.x;p.vertices[k++]=v.y;p.vertices[k++]=(x+col)/p.nc;p.vertices[k++]=(y+row)/p.nr;p.vertices[k++]=v.light}}
- gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.uniform2f(pix,1.65/p.width,1.65/p.height);gl.uniform1f(active,highlight(p));gl.bufferData(gl.ARRAY_BUFFER,p.vertices,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,k/5)}
- g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(surface,0,0);g.restore()}
+ function attach(type,source){
+  const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(prog,shader)
+ }
+ attach(gl.VERTEX_SHADER,`
+  attribute vec4 data;
+  attribute vec2 surfaceInfo;
+  uniform vec4 camera;
+  uniform mediump float shadow;
+  varying mediump vec2 uv;
+  varying mediump float light;
+  varying mediump float elevation;
+  void main(){
+   elevation=surfaceInfo.y;
+   vec2 offset=shadow*(vec2(1.7,2.8)+vec2(5.,11.)*elevation);
+   vec2 position=data.xy+offset;
+   gl_Position=vec4((position.x-camera.x)*camera.y-1.,1.-(position.y-camera.w)*camera.z,0.,1.);
+   uv=data.zw;light=surfaceInfo.x;
+  }`);
+ attach(gl.FRAGMENT_SHADER,`
+  precision mediump float;
+  uniform sampler2D tex;
+  uniform mediump float shadow;
+  uniform vec2 pixel;
+  uniform float active;
+  varying mediump vec2 uv;
+  varying mediump float light;
+  varying mediump float elevation;
+  void main(){
+   vec4 c=texture2D(tex,uv);
+   if(shadow>.5){gl_FragColor=c*(.29-.085*elevation);return;}
+   if(active>.5){
+    float a=max(max(texture2D(tex,uv+vec2(pixel.x,0.)).a,texture2D(tex,uv-vec2(pixel.x,0.)).a),
+                max(texture2D(tex,uv+vec2(0.,pixel.y)).a,texture2D(tex,uv-vec2(0.,pixel.y)).a));
+    vec3 border=active>1.5?vec3(.83,.20,.28):vec3(1.,.97,.89);
+    if(active>1.5)c.rgb=mix(c.rgb,vec3(.71,.32,.22)*c.a,.09);
+    c+=vec4(border,1.)*max(0.,a-c.a);
+   }
+   c.rgb*=1.+light;gl_FragColor=c;
+  }`);
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ const data=gl.getAttribLocation(prog,'data'),info=gl.getAttribLocation(prog,'surfaceInfo');
+ gl.enableVertexAttribArray(data);gl.enableVertexAttribArray(info);
+ const cam=gl.getUniformLocation(prog,'camera'),shadow=gl.getUniformLocation(prog,'shadow');
+ const active=gl.getUniformLocation(prog,'active'),pix=gl.getUniformLocation(prog,'pixel');
+ function texture(image){
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);return t
+ }
+ for(const p of library){
+  p.tex=texture(p.im);p.shadowTex=texture(p.softShadow);
+  p.vertices=new Float32Array(p.skin.length*6);
+  for(let i=0;i<p.skin.length;i++){p.vertices[i*6+2]=p.skin[i].u;p.vertices[i*6+3]=p.skin[i].v}
+  p.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p.vbo);gl.bufferData(gl.ARRAY_BUFFER,p.vertices.byteLength,gl.DYNAMIC_DRAW);
+  const indices=new Uint16Array(p.nc*p.nr*6),stride=p.nc+1;let k=0;
+  for(let j=0;j<p.nr;j++)for(let i=0;i<p.nc;i++){
+   const a=j*stride+i;indices.set([a,a+1,a+stride,a+1,a+stride+1,a+stride],k);k+=6
+  }
+  p.ebo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ebo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW)
+ }
+ return list=>{
+  if(surface.width!==canvas.width||surface.height!==canvas.height){surface.width=canvas.width;surface.height=canvas.height}
+  gl.viewport(0,0,surface.width,surface.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(cam,view.left,2*view.scale/view.width,2*view.scale/view.height,view.top);
+  for(const p of list){
+   for(let i=0;i<p.skin.length;i++){const q=p.skin[i],k=i*6;p.vertices[k]=q.x;p.vertices[k+1]=q.y;p.vertices[k+4]=q.light;p.vertices[k+5]=q.height}
+   gl.bindBuffer(gl.ARRAY_BUFFER,p.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.vertices)
+  }
+  for(const cast of [true,false]){
+   gl.uniform1f(shadow,cast?1:0);
+   for(const p of list){
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.vbo);gl.vertexAttribPointer(data,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(info,2,gl.FLOAT,false,24,16);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ebo);gl.bindTexture(gl.TEXTURE_2D,cast?p.shadowTex:p.tex);
+    gl.uniform2f(pix,1.65/p.width,1.65/p.height);gl.uniform1f(active,cast?0:highlight(p));gl.drawElements(gl.TRIANGLES,p.nr*p.nc*6,gl.UNSIGNED_SHORT,0)
+   }
+  }
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(surface,0,0);g.restore()
+ }
 }
+
 function warnImage(p,type){
  const c=document.createElement('canvas');c.width=p.im.width;c.height=p.im.height;const m=c.getContext('2d');
  m.shadowColor=type===2?'#bc344b':'#fff8ec';m.shadowBlur=3;m.drawImage(p.im,0,0);
  if(type===2){m.globalCompositeOperation='source-atop';m.strokeStyle='#b8183c99';m.lineWidth=8;for(let x=-c.height;x<c.width;x+=25){m.beginPath();m.moveTo(x,c.height);m.lineTo(x+c.height*.68,0);m.stroke()}}
  return c
 }
-function strips(list){for(const p of list){const type=highlight(p);p.feedback??=[];const im=type?(p.feedback[type]??=warnImage(p,type)):p.im;
- if(p.sleep){g.save();g.translate(p.tx,p.ty);g.rotate(p.angle);const pulse=Math.pow(Math.sin(Math.PI*((now*.29+p.phase)%1)),3);g.scale(1+.009*pulse,1+.003*pulse);g.drawImage(im,p.rect[0]-p.anchor[0],p.rect[1]-p.anchor[1],p.width,p.height);g.restore();continue}
+function strips(list){
+ for(const p of list){
+  if(!p.sleep||p.petPose){
+   p.shadowSkin??=p.skin.map(()=>({x:0,y:0}));
+   for(let i=0;i<p.skin.length;i++){const q=p.skin[i],v=p.shadowSkin[i];v.x=q.x+1.7+5*q.height;v.y=q.y+2.8+11*q.height}
+  }
+  g.save();g.globalAlpha=.29-.065*p.lift;drawPatch(p,p.softShadow,true);g.restore()
+ }
+ for(const p of list){const type=highlight(p);p.feedback??=[];
+  drawPatch(p,type?(p.feedback[type]??=warnImage(p,type)):p.im,false)}
+}
+function drawPatch(p,im,shadow){
+ if(p.sleep&&!p.petPose){g.save();g.translate(p.tx+(shadow?1.7:0),p.ty+(shadow?2.8:0));g.rotate(p.angle);const pulse=Math.pow(Math.sin(Math.PI*((now*.29+p.phase)%1)),3);g.scale(1+.009*pulse,1+.003*pulse);g.drawImage(im,p.rect[0]-p.anchor[0],p.rect[1]-p.anchor[1],p.width,p.height);g.restore();return}
+ const skin=shadow?p.shadowSkin:p.skin;
  const sw=im.width/p.nc,sh=im.height/p.nr,stride=p.nc+1;
  for(let j=0;j<p.nr;j++)for(let i=0;i<p.nc;i++){const k=j*stride+i;
- for(let tri=0;tri<2;tri++){const a=p.skin[tri?k+stride+1:k],b=p.skin[tri?k+stride:k+1],c=p.skin[tri?k+1:k+stride],sign=tri?-1:1;
+ for(let tri=0;tri<2;tri++){const a=skin[tri?k+stride+1:k],b=skin[tri?k+stride:k+1],c=skin[tri?k+1:k+stride],sign=tri?-1:1;
  g.save();g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.closePath();g.clip();
  g.transform((b.x-a.x)/(sign*sw),(b.y-a.y)/(sign*sw),(c.x-a.x)/(sign*sh),(c.y-a.y)/(sign*sh),a.x,a.y);
- g.drawImage(im,i*sw,j*sh,sw,sh,tri?-sw:0,tri?-sh:0,sw,sh);g.restore()}}}}
+ g.drawImage(im,i*sw,j*sh,sw,sh,tri?-sw:0,tri?-sh:0,sw,sh);g.restore()}}}
+
 function nearBoard(p){const [a,b]=candidate(p);return tileCoordinates(p,[a,b]).some(([x,y])=>x>=0&&y>=0&&x<4&&y<4)}
 function highlight(p){return drag?.p===p?(drag.moved&&nearBoard(p)&&!legality(p,candidate(p))?2:1):0}
 function drawQuilt(){
@@ -455,7 +567,7 @@ function render(){const d=canvas.width/view.width,scale=view.scale*d;g.setTransf
  
  const order=front?[...pieces.filter(p=>p!==front),front]:pieces;
  
- for(const p of order){poseSkin(p);castShadow(p)}paint(order);gameHud();catCues()}
+ for(const p of order)poseSkin(p);paint(order);gameHud();catCues()}
 function pick(x,y){return [front,...pieces.slice().reverse()].find(p=>p&&hit(p,x,y))}
 function down(e){if(drag||finished)return;unlock();const [x,y]=world(e),p=pick(x,y);if(!p)return;
  const [a,b]=hit(p,x,y);drag={p,id:e.pointerId,x,y,a,b,moved:false,began:performance.now()/1000,petted:false,origin:[p.tx,p.ty],rot:p.rot};front=p;p.purrAt=0;playEvent('pick',p);
