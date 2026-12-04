@@ -36,4 +36,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory 新官网_v01/site
 
 ## 发布
 
-技能、模板和预览发布在本仓库的 GitHub Pages。新模板验收后，用 `node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成独立预览、更新推荐目录并把固定首页指向它；手机视窗打开首页、作品页和资源都核对过才写「已发布」。推荐目录每个风格只留一个当前版本，被接替的旧版本删掉。品牌、命名和去掉参考作者信息的规矩见 [AGENTS.md](../AGENTS.md)。
+技能、模板和预览发布在本仓库的 GitHub Pages。新模板验收后，用 `node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成独立预览、更新推荐目录并把固定首页指向它；手机视窗打开首页、作品页和资源都核对过才写「已发布」。推荐目录每个风格只留一个当前版本，旧版本留在完整模板库。品牌、命名和去掉参考作者信息的规矩见 [AGENTS.md](../AGENTS.md)。
