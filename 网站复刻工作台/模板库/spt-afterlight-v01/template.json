@@ -1,0 +1,23 @@
+{
+  "id": "spt-afterlight-v01",
+  "title": "光影手记 · 余光",
+  "version": "v01",
+  "origin": "SPT Studio 原创概念设计 · design-patterns",
+  "status": "影像工作室官网",
+  "entry": "site/index.html",
+  "usage": "静态服务打开 site/index.html，图片位于 site/img。",
+  "limits": "合作入口用于下载简报和访问工作室发布主页。",
+  "directories": [],
+  "files": {
+    "site/brief.txt": "76a25e8f0618e9494322e6bbdd71d0bd8e8c18b8ba30431bb1a5f27f44aebaec",
+    "site/img/blocks.webp": "596971d4246b97597c408d012202ef5ba45f14d3875084ad5e966ccc2d3b3b8c",
+    "site/img/coast.webp": "16f95022f472365a4340ac3484fc7ba3eb6bf3c2698f5b1ed061646ae61ddc24",
+    "site/img/form.webp": "1f6ef38385069a9faef047bcc630923096752527c71e46d9e86e09d72c713e9f",
+    "site/img/passage.webp": "93cae27d724c525b6167ba20c03770cb7d43f80c38988617e673ea16c7884310",
+    "site/index.html": "3223605b76e4a79b258aceb35eb9faecf40e4e80aa5173946e0dd0d8fbc8557e",
+    "site/main.js": "d46bdbbe53f5e06f0cb584ed0e1197458f7c359f076e2a993f7e0ee81007c546",
+    "site/style.css": "da208fbd7ccfd77ba4441a683e87cfe7e39a2fdf6579e0c5f47b925a942db787",
+    "使用说明.md": "1aabceb18def802b05b0e0d2cd4cf1e8e36b3af58a3695097afa7322c8427127",
+    "验收/浏览器.mjs": "e9576bc13332dd99db21493884aea9e85ff3009586ba6d1e9676862d8b3bcdc8"
+  }
+}

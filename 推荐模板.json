@@ -1,5 +1,5 @@
 {
-  "latest": "spt-record-room-v05",
+  "latest": "spt-afterlight-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -11,10 +11,10 @@
       "title": "SPT Studio 杂志式滚动官网",
       "preview": "templates/spt-editorial-v06/"
     },
-    "record-room": {
-      "id": "spt-record-room-v05",
-      "title": "透明盒电视放映室",
-      "preview": "templates/spt-record-room-v05/"
+    "light-journal": {
+      "id": "spt-afterlight-v01",
+      "title": "光影手记 · 余光",
+      "preview": "templates/spt-afterlight-v01/"
     }
   }
 }
