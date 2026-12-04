@@ -1,7 +1,8 @@
-// 像不像：node 像不像.mjs <参考网址或目录> <复刻网址或目录> [--宽 1440,390] [--高 900] [--等 3000] [--出 结果目录] [--静]
+// 像不像：node 像不像.mjs <参考网址或目录> <复刻网址或目录> [--宽 1440,390] [--高 900] [--等 3000] [--到 结果目录] [--静]
 // 用本机 Chrome 无头截首屏，PNG 自己解，缩到 1/4 灰度逐像素比，打相似分（0–100）并出差异图（不同处标红）。
 // 只用于「先用原内容 1:1 复刻」那一步；换了内容的模板不拿它打分。截图前两边都定格：片子回第一帧、循环动画停在起点、进场动画到终态。
 // --静 让两边都按系统「减少动态」出图；--等 是载完后再等几毫秒（默认 3000）。
+// 结果默认放系统临时目录 像不像/<时间>/，--到 可指定上一级目录；每次运行一个新目录，旧结果不删。
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,10 +12,11 @@ import {spawn} from 'node:child_process';
 
 const 参 = process.argv.slice(2);
 const 取 = (名, 默认) => { const i = 参.indexOf(名); return i >= 0 ? 参[i + 1] : 默认; };
-const 位置 = 参.filter((x, i) => !x.startsWith('--') && !['--宽', '--高', '--出', '--等'].includes(参[i - 1]));
-if (位置.length !== 2) { console.error('用法：node 像不像.mjs <参考网址或目录> <复刻网址或目录> [--宽 1440,390] [--高 900] [--出 结果目录] [--静]'); process.exit(2); }
+const 位置 = 参.filter((x, i) => !x.startsWith('--') && !['--宽', '--高', '--出', '--到', '--等'].includes(参[i - 1]));
+if (位置.length !== 2) { console.error('用法：node 像不像.mjs <参考网址或目录> <复刻网址或目录> [--宽 1440,390] [--高 900] [--等 3000] [--到 结果目录] [--静]'); process.exit(2); }
 const 宽们 = 取('--宽', '1440,390').split(',').map(Number);
-const 出 = path.resolve(取('--出', '像不像结果'));
+const 时间 = new Date().toLocaleString('sv-SE').replace(/[: ]/g, '-');
+const 上级 = path.resolve(取('--到', 取('--出', path.join(os.tmpdir(), '像不像'))));
 const 静 = 参.includes('--静');
 const 门槛 = 24; // 灰度差在 24 以内算一样
 
@@ -54,7 +56,7 @@ function 开浏览器(路径) {
   const 资料 = fs.mkdtempSync(path.join(os.tmpdir(), '像不像-'));
   const 子 = spawn(路径, ['--headless=new', '--remote-debugging-pipe', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${资料}`, 'about:blank'], {stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe']});
   const 等回 = new Map(), 等事 = new Map();
-  let 号 = 0, 缓 = Buffer.alloc(0), 会话;
+  let 号 = 0, 缓 = Buffer.alloc(0), 会话, 主文档;
   子.stdio[4].on('data', 块 => {
     缓 = Buffer.concat([缓, 块]);
     let i;
@@ -62,6 +64,7 @@ function 开浏览器(路径) {
       const 信 = JSON.parse(缓.subarray(0, i).toString('utf8'));
       缓 = 缓.subarray(i + 1);
       if (信.id && 等回.has(信.id)) { const [好, 坏] = 等回.get(信.id); 等回.delete(信.id); 信.error ? 坏(Error(信.error.message)) : 好(信.result); }
+      else if (信.method === 'Network.responseReceived' && 信.params?.type === 'Document') 主文档 = 信.params.response;
       else if (信.method && 等事.has(信.method)) { 等事.get(信.method)(); 等事.delete(信.method); }
     }
   });
@@ -77,14 +80,20 @@ function 开浏览器(路径) {
       const {targetInfos} = await 发('Target.getTargets', {}, false);
       会话 = (await 发('Target.attachToTarget', {targetId: targetInfos.find(t => t.type === 'page').targetId, flatten: true}, false)).sessionId;
       await 发('Page.enable');
+      await 发('Network.enable');
     },
     async 截(网址, 宽, 高, 文件) {
       await 发('Emulation.setDeviceMetricsOverride', {width: 宽, height: 高, deviceScaleFactor: 1, mobile: 宽 < 600});
       await 发('Emulation.setTouchEmulationEnabled', {enabled: 宽 < 600});
       await 发('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 静 ? 'reduce' : 'no-preference'}]});
       const 载完 = 等('Page.loadEventFired');
-      await 发('Page.navigate', {url: 网址});
+      主文档 = null;
+      const 去 = await 发('Page.navigate', {url: 网址});
+      if (去.errorText) throw Error(`${网址} 打不开（${去.errorText}），不打分`);
       await Promise.race([载完, 歇(30000)]);
+      if (主文档 && 主文档.status !== 200) throw Error(`${网址} 返回 ${主文档.status}，不打分`);
+      const 有东西 = (await 发('Runtime.evaluate', {returnByValue: true, expression: `!!document.body && (document.body.innerText.trim().length > 0 || document.querySelector('img,video,canvas,svg') !== null)`})).result.value;
+      if (!有东西) throw Error(`${网址} 是空白页，不打分`);
       await 发('Runtime.evaluate', {expression: 'document.fonts ? document.fonts.ready.then(() => 1) : 1', awaitPromise: true});
       await 歇(Number(取('--等', 3000)));
       // 定格：两边的片子都回到第一帧、循环动画停在起点、进场动画直接到终态，比的是版面不是播到哪一帧。
@@ -167,7 +176,8 @@ function 比(甲, 乙, 差图) {
   return Math.round(同 / (宽 * 高) * 尺寸罚 * 1000) / 10;
 }
 
-fs.mkdirSync(出, {recursive: true});
+fs.mkdirSync(上级, {recursive: true});
+const 出 = fs.mkdtempSync(path.join(上级, 时间 + '-'));
 const [参考, 复刻] = [await 地址(位置[0]), await 地址(位置[1])];
 const 浏览器 = 开浏览器(找浏览器());
 const 分们 = [];
@@ -176,12 +186,14 @@ try {
   for (const 宽 of 宽们) {
     const 高 = Number(取('--高', 宽 < 600 ? 844 : 900));
     const 甲 = path.join(出, `参考-${宽}.png`), 乙 = path.join(出, `复刻-${宽}.png`);
-    for (const f of [甲, 乙]) fs.rmSync(f, {force: true});
     await 浏览器.截(参考.网址, 宽, 高, 甲);
     await 浏览器.截(复刻.网址, 宽, 高, 乙);
     const 分 = 比(缩(解PNG(甲)), 缩(解PNG(乙)), path.join(出, `差异-${宽}.png`));
     分们.push(分);
     console.log(`${宽}×${高}  相似 ${分} 分  差异图 ${path.join(出, `差异-${宽}.png`)}`);
   }
+} catch (错) {
+  console.error(错.message);
+  process.exitCode = 1;
 } finally { await 浏览器.关(); 参考.服?.close(); 复刻.服?.close(); }
-console.log(`平均 ${Math.round(分们.reduce((a, b) => a + b, 0) / 分们.length * 10) / 10} 分（100 = 首屏逐像素一样；红处是不一样的地方）`);
+if (!process.exitCode) console.log(`平均 ${Math.round(分们.reduce((a, b) => a + b, 0) / 分们.length * 10) / 10} 分（100 = 首屏逐像素一样；红处是不一样的地方）`);

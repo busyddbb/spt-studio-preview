@@ -20,9 +20,12 @@ export function 检查(目标, 选项 = {}) {
   let 模板根, 站;
   if (fs.existsSync(path.join(根, 'payload', 'site'))) { 模板根 = 根; 站 = path.join(根, 'payload', 'site'); }
   else if (fs.existsSync(path.join(根, 'site', 'index.html'))) { 模板根 = 根; 站 = path.join(根, 'site'); }
-  else if (fs.existsSync(path.join(根, 'index.html'))) { 站 = 根; 模板根 = path.dirname(根); }
+  else if (fs.existsSync(path.join(根, 'index.html'))) {
+    站 = 根; 模板根 = path.dirname(根);
+    if (path.basename(模板根) === 'payload' && fs.existsSync(path.join(模板根, '..', 'template.json'))) 模板根 = path.dirname(模板根);
+  }
   else return [`[目录] ${目标} 里找不到 site/index.html。给模板目录、项目目录或 site 目录`];
-  const 读 = f => fs.readFileSync(f, 'utf8').replace(/^﻿/, '');
+  const 读 = f => fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); // 换行归一，CRLF 不误报
   const 有 = f => fs.existsSync(f);
 
   // 一、文件齐
@@ -64,7 +67,7 @@ export function 检查(目标, 选项 = {}) {
     for (const 签 of html.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
       const 属 = 签[2];
       for (const m of 属.matchAll(/\bdata-(字|图|片|链|列表)=["']([^"']*)["']/g))
-        得.push({类: m[1], 名: m[2], 签: 签[1].toLowerCase(), 属, 撑满: /\bdata-撑满\b/.test(属)});
+        得.push({类: m[1], 名: m[2], 签: 签[1].toLowerCase(), 属, 撑满: /(^|\s)data-撑满(?=[\s=/]|$)/.test(属)});
     }
     return 得;
   };

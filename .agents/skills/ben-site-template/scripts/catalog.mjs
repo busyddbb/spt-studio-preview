@@ -34,12 +34,25 @@ const json = file => JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'
 const digest = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 function filesAt(relative, at = local) {
   const file = at(relative);
-  if (fs.statSync(file).isFile()) return [relative];
+  const stat = fs.lstatSync(file);
+  if (stat.isSymbolicLink()) throw Error('不收符号链接 '+relative+'：链接可能把源目录外的文件带进公开模板，换成真文件');
+  if (stat.isFile()) return [relative];
+  if (!stat.isDirectory()) throw Error('不是普通文件 '+relative);
   return fs.readdirSync(file).sort().filter(name=>name!=='.DS_Store').flatMap(name=>filesAt(relative+'/'+name, at));
 }
-// --源 <本机目录>：配方里的 from 从这个目录算（复刻项目在仓库外时用，本机路径不写进配方）
+// --源 <本机目录>：配方里的 from 从这个目录算（复刻项目在仓库外时用，本机路径不写进配方）。
+// 路径上每一层都不许是符号链接，真实路径必须落在源目录里。
 function under(base) {
-  return value => path.join(base, ...relativeName(value).split('/'));
+  const real = fs.realpathSync(base);
+  return value => {
+    let result = real;
+    for (const part of relativeName(value).split('/')) {
+      result = path.join(result, part);
+      if (fs.lstatSync(result,{throwIfNoEntry:false})?.isSymbolicLink()) throw Error('不收符号链接 '+value+'：换成真文件');
+    }
+    if (fs.existsSync(result) && !fs.realpathSync(result).startsWith(real+path.sep)) throw Error('文件不在源目录里 '+value);
+    return result;
+  };
 }
 function newDirectory(location, fill) {
   if (fs.existsSync(location)) throw Error('目标已存在，请使用新目录或新版本 ' + location);
