@@ -40,4 +40,4 @@ node .agents/skills/ben-site-template/scripts/模板检查.mjs ~/Desktop/新官�
 
 ## 旧格式模板
 
-2026-12 之前入库的模板（spt-editorial-v05、spt-cinema-cut-* 等）不是 v2：入口各不同，读各自 template.json 的 usage。它们照旧能 `create`，新模板一律 v2。
+旧模板只留两个：蓝底大字的 spt-editorial-v05、光盘影像库 spt-jewel-film-library-v01。它们不是 v2：入口各不同，读各自 template.json 的 usage。它们照旧能 `create`，新模板一律 v2。
