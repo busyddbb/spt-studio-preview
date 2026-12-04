@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3f1e9"><meta name="description" content="SPT Studio 影像创意工作室。观看城市影像、品牌广告和叙事动画，了解制作服务并发起项目合作。">
+  <title>SPT Studio — 影像创意工作室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff673f'/%3E%3Cpath d='M10 8l15 8-15 8z' fill='%23191817'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="img/river.webp"><link rel="stylesheet" href="studio.css"><script defer src="studio.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳至内容</a>
+<header><div class="bar">
+  <a class="wordmark" href="#top" aria-label="SPT Studio 首页"><i aria-hidden="true"></i> SPT</a>
+  <nav aria-label="主导航"><a href="#works">精选作品</a><a href="#studio">工作室</a><a class="contact-link" href="#contact">项目合作 <b>↗</b></a></nav>
+</div></header>
+<main id="main">
+  <section class="intro wrap" aria-labelledby="brand">
+    <div class="mast"><h1 id="brand">SPT <em>Studio</em></h1></div>
+    <div class="intro-note"><span class="kicker">MOTION PICTURE STUDIO</span><p>用影像讲述品牌、<br>城市与人的故事。</p></div>
+  </section>
+  <section class="feature wrap" aria-label="本期放映">
+    <div class="stage">
+      <img class="hero-img" src="img/river.webp" alt="《巧娘》剧照，两人乘木船经过城楼" width="1500" height="844" fetchpriority="high">
+      <div class="glass"></div><span class="screen-tag"><i></i> 本期放映</span>
+      <div class="feature-meta" aria-live="polite"><small id="kind">叙事动画　/　02:12</small><h2 id="film-name">聊斋志异 · 巧娘</h2></div>
+      <button id="hero-play" class="play" aria-label="播放精选影片"><i></i></button>
+    </div>
+    <div class="strip"><span class="kicker">STUDIO SCREENING</span><div class="position"><span id="number">01</span><div class="meters" aria-hidden="true"><i></i><i></i><i></i></div><span>03</span></div><div class="paging"><button id="prev" aria-label="上一部精选影片">←</button><button id="next" aria-label="下一部精选影片">→</button></div></div>
+  </section>
+  <section id="works" class="works wrap">
+    <div class="sectionhead"><div><p class="kicker">SELECTED WORK</p><h2>精选作品<span>.</span></h2></div><a class="underline" href="https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/">进入影像库 ↗</a></div>
+    <div class="cards">
+      <article><button class="poster port" data-film="1" aria-label="播放《从渔火到世界之城》"><img loading="lazy" src="img/harbour.webp" width="1400" height="544" alt="渔村岸边的小路"><span>▶</span></button><div class="caption"><div><small>城市影像</small><h3>从渔火到世界之城</h3></div><time>01:54</time></div></article>
+      <article><button class="poster fashion" data-film="2" aria-label="播放《新中式女装》"><img loading="lazy" src="img/fashion.webp" width="648" height="1152" alt="《新中式女装》服饰造型"><span>▶</span></button><div class="caption"><div><small>时尚广告</small><h3>新中式女装</h3></div><time>00:28</time></div></article>
+    </div>
+  </section>
+  <section class="studio" id="studio"><div class="wrap inside">
+    <div class="sectionhead"><div><p class="kicker">THE STUDIO</p><h2>工作室<span>.</span></h2></div></div>
+    <div class="services"><p class="lead">从一座城的变迁，到一件衣服的纹理。我们为每个故事找到合适的镜头。</p>
+    <details open><summary>品牌与产品影像</summary><p>围绕产品的使用场景组织镜头，用造型、动作与剪辑呈现品牌个性。</p></details>
+    <details><summary>城市与人文叙事</summary><p>从人物和地点出发，将城市的历史、日常与当下连成一条叙事线。</p></details>
+    <details><summary>动画与角色短片</summary><p>从角色设定到分镜节奏，用动画讲述剧情，或让品牌 IP 走进具体的故事。</p></details></div>
+  </div></section>
+  <section class="contact wrap" id="contact"><p class="kicker">START A PROJECT</p><div class="contact-row"><h2>一起拍点什么<span>？</span></h2><button class="brief-open">准备合作简报 <b>↗</b></button></div><a class="underline" href="https://square.aigcsdm.com/user/930">访问工作室公开主页 ↗</a></section>
+</main>
+<footer class="wrap"><span>SPT Studio</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="player" aria-labelledby="now"><div class="dialog-head"><span id="now"></span><button class="dismiss" aria-label="关闭影片">×</button></div><video controls playsinline preload="none"></video><a class="source" href="https://square.aigcsdm.com/user/930">查看影片原发布页 ↗</a></dialog>
+<dialog id="brief" aria-labelledby="brief-title"><div class="dialog-head"><h2 id="brief-title">准备合作简报</h2><button class="dismiss" aria-label="关闭简报">×</button></div><p>填写后下载文本，方便与制作团队沟通。</p><form><label>项目名称<input name="project" required maxlength="100" placeholder="例如：秋季品牌短片"></label><label>制作方向<select name="type"><option>品牌与产品影像</option><option>城市与人文叙事</option><option>动画与角色短片</option></select></label><label>项目需求<textarea name="needs" rows="3" required placeholder="用途、时长、交付时间和参考作品"></textarea></label><button class="brief-open" type="submit">下载项目简报 ↓</button><output aria-live="polite"></output></form></dialog>
+</body></html>

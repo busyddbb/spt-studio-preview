@@ -1,5 +1,5 @@
 {
-  "latest": "spt-frame-screen-v01",
+  "latest": "spt-studio-masthead-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -20,6 +20,11 @@
       "id": "spt-frame-screen-v01",
       "title": "逐格放映",
       "preview": "templates/spt-frame-screen-v01/"
+    },
+    "studio-home": {
+      "id": "spt-studio-masthead-v01",
+      "title": "影像工作室 · 大字刊头官网",
+      "preview": "templates/spt-studio-masthead-v01/"
     }
   }
 }
