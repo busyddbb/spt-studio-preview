@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {promises as fs} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+const target=process.argv[2]||'candidate';
+if(target==='ref'&&!process.env.REF_URL){console.error('参考站地址只记在本机，不在仓库里：采参考那一端用 REF_URL=参考站网址 node 验证/双端动效采样.mjs ref；不带参数默认只采复刻这一端。');process.exit(2)}
 const root=fileURLToPath(new URL('../site/',import.meta.url));
 const out=fileURLToPath(new URL('../交付/',import.meta.url));
 const profile=await fs.mkdtemp(path.join(path.dirname(path.resolve(root)),'浏览器验收临时数据-'));
@@ -40,9 +42,9 @@ try {
 const version=(await call('Browser.getVersion')).product;
 const {targetInfos}=await call('Target.getTargets');session=(await call('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true})).sessionId;
 await call('Page.enable');await call('Page.bringToFront');await call('Network.enable');await call('Network.setCacheDisabled',{cacheDisabled:true});
-const target=process.argv[2]||'ref';const ref=target==='ref';const report={};
+const ref=target==='ref';const report={};
 for(const [w,h] of [[1440,900],[390,844]]){
- await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await dims(w,h);await call('Emulation.setTouchEmulationEnabled',{enabled:w<500});await call('Page.navigate',{url:ref?'https://portz.framer.website/':(target==='baseline'?new URL(process.argv[3]).href:target==='live'?'https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/':base)});
+ await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await dims(w,h);await call('Emulation.setTouchEmulationEnabled',{enabled:w<500});await call('Page.navigate',{url:ref?new URL(process.env.REF_URL).href:(target==='baseline'?new URL(process.argv[3]).href:target==='live'?'https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/':base)});
  for(let i=0;i<90;i++){await delay(240);if(await js("!!document.querySelector('h1') && document.readyState==='complete'"))break}
  assert(await js("!!document.querySelector('h1')"));await delay(1400);
  const visible=s=>`[...document.querySelectorAll('${s}')].find(e=>e.getBoundingClientRect().width>0)`;

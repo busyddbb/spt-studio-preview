@@ -1,1 +1,10 @@
+# 网页和脚本以 LF 检出；模板快照 payload 保持原字节（清单里有哈希），旧的 CRLF 文件原样不动
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+games/** -text
+推荐模板.json -text
+网站复刻工作台/配方/*.json -text
 **/payload/** -text
