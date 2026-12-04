@@ -16,13 +16,12 @@
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
 | 光盘影像库 | [查看](https://busyddbb.github.io/spt-studio-preview/film-library/) | [spt-jewel-film-library-v01](网站复刻工作台/模板库/spt-jewel-film-library-v01) |
-| 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
-| 逐格放映 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/) | [spt-frame-screen-v01](网站复刻工作台/模板库/spt-frame-screen-v01) |
+| 逐帧放映 · 蓝底大字 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
 <!-- curated:end -->
 
-[完整模板库（含历史快照）](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
+[完整模板库](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
 
-每个风格只列当前通过验收的推荐版。后续新版本发布后接替同风格的旧链接；首页的手机收藏地址保持固定。
+旧模板只留这两个，新模板一律照[模板格式](.agents/skills/ben-site-template/模板格式.md)做。首页的手机收藏地址保持固定。
 
 ## 本地使用
 
