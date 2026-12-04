@@ -1,12 +1,12 @@
 {
-  "id": "portz-editorial-v01",
-  "title": "黑底设计师作品集 · Portz 视频复刻",
+  "id": "editorial-grid-v01",
+  "title": "黑底设计师作品集 · 视频复刻练习",
   "version": "v01",
-  "origin": "Portz视频复刻_v01 / 独立品牌 Arden Vale",
+  "origin": "复刻练习 · 虚构品牌 Arden Vale",
   "status": "本地浏览器已验收",
   "entry": "site/index.html",
   "usage": "编辑制作.mjs中的内容和案例数组，运行 node 制作.mjs。site/media 为可替换的本地素材。",
-  "reference": "https://portz.framer.website/",
+  "reference": "复刻练习（参考站只记在本机）",
   "limits": "七页静态作品集；项目简报在本机保存。",
   "directories": [
     "交付"
@@ -35,6 +35,6 @@
     "site/tide.html": "faf3af25f398d040398ec4a482cdd5416a011ffb4fff579cd5f6fd7bd56471a0",
     "制作.mjs": "68fcd94f196df65a54b66d475dba208a17eb5bef4f555fb8b1e606468e3c5a8a",
     "验证/站点验收.mjs": "7b4b7da1f644291574bf22920b4fb8f2025eb927f23028637901fa54d70bc330",
-    "交付/复刻说明.md": "4b40222ca16bc57542831abb1ba7e555b41d1919bb55ddb41720adcf41489ae4"
+    "交付/复刻说明.md": "5787d8fe9463bf09af65ac8b5f90213849e8f5b82fab14a2cf8db85dac7f7ef4"
   }
 }

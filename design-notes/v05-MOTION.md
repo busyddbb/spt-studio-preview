@@ -1,20 +1,19 @@
 # SPT Studio v05 首页滚动复刻记录
 
-基于 Chromatica 首页 2026-12-02 的公开页面及运行时，在 v04 的独立副本制作。范围为首页、首页打开的控件和从这些控件进入既有页面的入口。原创中文文案、概念习作和既有详情页继续使用。生产入口为 /v05/，原版用于比对。
+基于一个参考站首页 2026-12-02 的公开页面及运行时（参考站只记在本机），在 v04 的独立副本制作。范围为首页、首页打开的控件和从这些控件进入既有页面的入口。原创中文文案、概念习作和既有详情页继续使用。生产入口为 /v05/，原版用于比对。
 
 ## 技能搭配与使用方法
 
-主流程选 JCodesMore 的 clone-website（14085f8），配合 Jakub Krehel 的 better-motion（672ae44）及 Ben 现有的 make-interfaces-feel-better。前两项只安装在 Ben/.agents/skills。帖中其余项目按以下用途筛选。
+主流程选 clone-website，配合 better-motion 和 make-interfaces-feel-better，三项都在本仓库 .agents/skills。其余候选按以下用途筛选。
 
 |候选|这次的取舍|
 |---|---|
 |clone-website|用其检查指南按桌面和手机采集区块、状态和真实输入，分别核对滚动联动、首次入场、悬停和点击。|
-|Jakub 的界面技能|better-motion 负责频率、时长、中断和静态反馈；Ben 本地 make-interfaces-feel-better 负责键盘、点击状态、十分之一速检查。|
+|better-motion 与 make-interfaces-feel-better|better-motion 负责频率、时长、中断和静态反馈；make-interfaces-feel-better 负责键盘、点击状态、十分之一速检查。|
 |Scroll World|适合将滚动进度映射为连续的虚拟摄像机穿越。本页有可逆擦除、一次性显影和独立循环三种时钟，采用各自的触发机制。|
 |UI UX Pro Max、Taste Skill、Hallmark|面向方案生成和风格设计。既定参考已明确，本轮用实测几何和时间参数决定视觉。|
 |Archify、Diagram Design、Frontend Slides、Stitch Skills|分别服务于图解、图解风格、幻灯片和 Stitch 工作流。当前交付是可运行的静态官网。|
 
-[技能清单原帖](https://x.com/BenjaminUIX/status/2127296828081357196) · [Clone Website](https://github.com/JCodesMore/ai-website-cloner-template/tree/14085f8ba2a15b5e7f509c78dfc4017dbbfced6d/.agents/skills/clone-website) · [Better Motion](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-motion) · [Scroll World](https://github.com/oso95/scroll-world)
 
 ## 区块与交互对照
 
@@ -31,7 +30,7 @@
 |contact 的分批贴纸落位|贴纸静止|两枚可操作贴纸依次压入画面，间隔 160 ms；仍直达简报和作品目录。|
 |footer 的 sticky 揭幕、深色遮罩与缩放|普通文档流页脚|前景联系区移开时露出满屏页脚；曝光、品牌字缩放跟随滚动进度；矮屏和关闭动效时回到正常文档流。|
 
-参考依据：[首页](https://chromatica-design.com/) · [首页样式](https://chromatica-design.com/styles/top.css) · [站点动效样式](https://chromatica-design.com/styles/site.css) · [当次公开运行脚本](https://chromatica-design.com/_astro/Layout.astro_astro_type_script_index_0_lang.8itYIzBG.js)
+参考依据（首页、首页样式、站点动效样式、当次公开运行脚本）只记在本机。
 
 ## 文件与复验
 

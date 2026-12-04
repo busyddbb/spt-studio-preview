@@ -16,6 +16,7 @@ const table=/<!-- curated:start -->[\s\S]*?<!-- curated:end -->/;
 if(!table.test(readme)) throw Error('README 缺少推荐目录');
 const library=path.join(root,'网站复刻工作台','模板库',id);
 const template=JSON.parse(fs.readFileSync(path.join(library,'template.json'),'utf8'));
+template.entry??=template.入口;template.title??=template.名称; // 模板格式 v2 用中文字段
 if(template.id!==id || template.entry!=='site/index.html') throw Error('网页入口应为 site/index.html');
 const target=path.join(root,'templates',id);
 const digest=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');

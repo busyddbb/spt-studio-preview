@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN" data-搭配="暗房">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黑底影像作品集 · 格式样例</title>
+<meta name="description" content="模板格式 v2 样例：换图、换字、换内容、换搭配。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="搭配.css">
+<link rel="stylesheet" href="样式.css">
+</head>
+<body>
+<header class="顶">
+  <a class="字标" href="#" data-字="品牌">SPT Studio</a>
+  <nav class="导航 小字"><a href="#作品" data-字="导航作品">作品</a><a href="#联系" data-字="导航联系">联系</a></nav>
+</header>
+
+<main>
+  <section class="首屏" aria-label="首屏">
+    <video class="首屏片" data-片="首屏片" data-图="首屏定帧" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <p class="行 眉题 小字" style="--行:0" data-字="眉题"></p>
+    <div class="行" style="--行:1"><span class="大字" data-字="大字" data-撑满></span></div>
+    <div class="行 标题行" style="--行:2">
+      <h1 class="标题" data-字="标题"></h1>
+      <p class="副题" data-字="副题"></p>
+    </div>
+  </section>
+
+  <section class="作品" id="作品">
+    <div class="段头" data-进场>
+      <span class="小字" data-字="作品眉题"></span>
+      <h2 class="段标题" data-字="作品标题"></h2>
+    </div>
+    <ol class="片单">
+      <template data-列表="作品">
+        <li class="片" data-进场>
+          <button class="片头" type="button" aria-expanded="false">
+            <span class="序 小字" data-字="序"></span>
+            <span class="封框"><img class="封" data-图="封面" alt="" width="600" height="600" loading="lazy"></span>
+            <span class="名" data-字="名"></span>
+            <span class="类 小字" data-字="类"></span>
+            <span class="长 小字" data-字="时长"></span>
+            <span class="加" aria-hidden="true"></span>
+          </button>
+          <div class="详"><div><p data-字="介绍"></p></div></div>
+        </li>
+      </template>
+    </ol>
+  </section>
+
+  <section class="联系" id="联系">
+    <div class="联系字" data-进场>
+      <span class="小字" data-字="联系眉题"></span>
+      <div class="撑"><h2 class="联系标题" data-字="联系标题" data-撑满="260"></h2></div>
+      <p class="联系文" data-字="联系文"></p>
+      <a class="按钮" href="#" data-链="联系"></a>
+    </div>
+    <figure class="联系图" data-进场><img data-图="联系图" alt="" width="480" height="600" loading="lazy"></figure>
+  </section>
+</main>
+
+<footer class="底栏">
+  <span class="字标" data-字="品牌"></span>
+  <span class="小字" data-字="版权"></span>
+</footer>
+
+<script src="内容.js"></script>
+<script src="填.js"></script>
+<script src="动效.js"></script>
+</body>
+</html>

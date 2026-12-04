@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {检查} from './模板检查.mjs';
 
 const root = fs.realpathSync(fileURLToPath(new URL('../../../../', import.meta.url)));
 const library = '网站复刻工作台/模板库';
 
 function relativeName(value) {
-  if (typeof value !== 'string' || !value) throw Error('需要 Ben 内的相对路径');
+  if (typeof value !== 'string' || !value) throw Error('需要仓库内的相对路径');
   const parts = value.replaceAll('\\','/').split('/');
   for (const part of parts) {
     if (!part || part === '.' || part === '..' || /[<>:"|?*\x00-\x1f]/u.test(part) ||
@@ -31,10 +32,14 @@ function validId(value) {
 }
 const json = file => JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
 const digest = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-function filesAt(relative) {
-  const file = local(relative);
+function filesAt(relative, at = local) {
+  const file = at(relative);
   if (fs.statSync(file).isFile()) return [relative];
-  return fs.readdirSync(file).sort().flatMap(name=>filesAt(relative+'/'+name));
+  return fs.readdirSync(file).sort().filter(name=>name!=='.DS_Store').flatMap(name=>filesAt(relative+'/'+name, at));
+}
+// --源 <本机目录>：配方里的 from 从这个目录算（复刻项目在仓库外时用，本机路径不写进配方）
+function under(base) {
+  return value => path.join(base, ...relativeName(value).split('/'));
 }
 function newDirectory(location, fill) {
   if (fs.existsSync(location)) throw Error('目标已存在，请使用新目录或新版本 ' + location);
@@ -46,33 +51,38 @@ function newDirectory(location, fill) {
     if (fs.existsSync(location)) throw Error('目标已存在 ' + location);
     fs.renameSync(stage,location);
   } catch (error) {
-    throw Error(error.message+'；未完成的工作目录 '+stage);
+    throw Error(error.message+(fs.existsSync(stage) ? '；未完成的工作目录 '+stage : ''));
   }
 }
 function copy(source,dest) {
   fs.mkdirSync(path.dirname(dest),{recursive:true});
   fs.copyFileSync(source,dest,fs.constants.COPYFILE_EXCL);
 }
-function collect(recipe) {
+function collect(recipe, at = local) {
   const result = new Map();
   for (const item of recipe.include) {
     const from = relativeName(item.from), to = relativeName(item.to);
-    for (const file of filesAt(from)) {
+    for (const file of filesAt(from, at)) {
       const destination = to+file.slice(from.length);
       const key = destination.toLowerCase();
       if (result.has(key)) throw Error('模板路径重复 '+destination);
-      result.set(key,{destination,source:local(file)});
+      result.set(key,{destination,source:at(file)});
     }
   }
   return [...result.values()];
 }
-function register(recipeName) {
+const isV2 = m => m.槽位表 !== undefined;
+function register(recipeName, base) {
   const recipe = json(local(recipeName));
   const id = validId(recipe.id);
-  for (const field of ['title','version','origin','status','entry','usage'])
+  const v2 = isV2(recipe);
+  if (!v2) throw Error('新模板要用模板格式 v2：配方里写 名称、适用、入口、搭配列表、默认搭配、槽位表，见 ben-site-template/模板格式.md');
+  for (const field of ['名称','适用','入口','默认搭配'])
     if (typeof recipe[field] !== 'string' || !recipe[field].trim()) throw Error('配方缺少 '+field);
-  const entry = relativeName(recipe.entry);
-  const files = collect(recipe);
+  if (!Array.isArray(recipe.搭配列表)) throw Error('配方缺少 搭配列表');
+  const entry = relativeName(recipe.入口);
+  const files = collect(recipe, base ? under(path.resolve(base)) : local);
+  if (!files.some(f=>f.destination==='动效清单.json')) throw Error('配方没有包含 动效清单.json；没有动效清单不能入库');
   if (!files.some(f=>f.destination===entry)) throw Error('配方没有包含入口 '+entry);
   const directories = (recipe.directories ?? []).map(relativeName);
   const dest = local(library+'/'+id);
@@ -83,7 +93,15 @@ function register(recipeName) {
       copy(f.source,file);hashes[f.destination]=digest(file);
     }
     const {include,...metadata} = recipe;
-    fs.writeFileSync(path.join(stage,'template.json'),JSON.stringify({...metadata,directories,files:hashes},null,2)+'\n');
+    const manifest = {...metadata,directories,files:hashes};
+    fs.writeFileSync(path.join(stage,'template.json'),JSON.stringify(manifest,null,2)+'\n');
+    const errors = 检查(stage);
+    if (errors.length) {
+      fs.rmSync(stage,{recursive:true,force:true});
+      throw Error('模板检查没过，不收：\n'+errors.join('\n'));
+    }
+    manifest.检查记录 = [...(metadata.检查记录 ?? []), {日期: new Date().toLocaleDateString('sv-SE'), 结果: '模板检查全过（入库时自动跑）'}];
+    fs.writeFileSync(path.join(stage,'template.json'),JSON.stringify(manifest,null,2)+'\n');
   });
   console.log('已入库',id,files.length,'个文件');
 }
@@ -92,9 +110,15 @@ function instantiate(id, target) {
   const slot = library+'/'+id;
   const metadata = json(local(slot+'/template.json'));
   if(metadata.id!==id) throw Error('清单 ID 不符');
-  const dest = local(target);
-  const normalized = relativeName(target).toLowerCase();
-  if (normalized.startsWith('.agents/') || normalized.startsWith(library.toLowerCase()+'/')) throw Error('请选择独立的项目目录');
+  let dest;
+  if (path.isAbsolute(target)) {
+    dest = path.resolve(target);
+    if (dest.startsWith(root+path.sep)) throw Error('仓库里的目录请写相对路径');
+  } else {
+    dest = local(target);
+    const normalized = relativeName(target).toLowerCase();
+    if (normalized.startsWith('.agents/') || normalized.startsWith(library.toLowerCase()+'/')) throw Error('请选择独立的项目目录');
+  }
   const entries = Object.entries(metadata.files).map(([key,sha])=>{
     const name=relativeName(key);
     const source=local(slot+'/payload/'+name);
@@ -108,18 +132,19 @@ function instantiate(id, target) {
       copy(source,out);
       if(digest(out)!==sha) throw Error('输出文件校验失败 '+name);
     }
+    if (isV2(metadata)) fs.copyFileSync(local(slot+'/template.json'),path.join(stage,'template.json'));
   });
-  console.log('已生成',path.join(dest,relativeName(metadata.entry)));
+  console.log('已生成',path.join(dest,relativeName(metadata.入口 ?? metadata.entry)));
 }
 try {
   const [cmd,...args] = process.argv.slice(2);
   if (cmd==='list' && !args.length) {
     for (const item of fs.readdirSync(local(library),{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.'))) {
       const m=json(local(library+'/'+validId(item.name)+'/template.json'));
-      console.log(m.id+' | '+m.title+' | '+m.version+' | '+m.status);
+      console.log([m.id, m.名称 ?? m.title, m.版本 ?? m.version, m.状态 ?? m.status, isV2(m) ? '格式 v2' : '旧格式'].join(' | '));
     }
-  } else if(cmd==='add' && args.length===1) register(args[0]);
+  } else if(cmd==='add' && (args.length===1 || (args.length===3 && args[1]==='--源'))) register(args[0], args[2]);
   else if(cmd==='create' && args.length===2) instantiate(...args);
-  else throw Error('用法：list | add <Ben内配方.json> | create <模板ID> <Ben内新目录>');
+  else throw Error('用法：list | add <配方.json> [--源 本机项目目录] | create <模板ID> <新目录（仓库内相对路径或本机绝对路径）>');
 } catch(error) { console.error(error.message); process.exitCode=1 }
 

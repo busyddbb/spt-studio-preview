@@ -26,16 +26,16 @@
 
 ## 本地使用
 
-下载或克隆完整仓库，在该目录打开 Codex。`$spt-site-replica` 统一调用布局采样、滚动动效、交互验收和模板归档工具；`$ben-site-template` 用来保存模板、列库或新建独立项目。`$design-patterns` 给版面已对、细节普通的页面补字、色、质感和动效，也管海报和封面。已有 Node.js 时也可直接执行以下命令。
+下载或克隆完整仓库，在该目录打开 Codex 或 Claude。`$spt-site-replica` 管从参考站 1:1 复刻到「像不像」过关；`$ben-site-template` 管把网站做成能换图、换字、换内容、换搭配的模板，列库、新建项目、模板检查和入库。`$design-patterns` 给版面已对、细节普通的页面补字、色、质感和动效，也管海报和封面。已有 Node.js 时也可直接执行以下命令。
 
 ```sh
 node .agents/skills/ben-site-template/scripts/catalog.mjs list
-node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-cinema-cut-v07 my-site
-node my-site/制作.mjs
+node .agents/skills/ben-site-template/scripts/catalog.mjs create spt-format-sample-v01 my-site
+node .agents/skills/ben-site-template/scripts/模板检查.mjs my-site
 ```
 
-打开 `my-site/site/index.html` 查看。每个模板的入口、使用方法和 SHA-256 清单都在相应的 template.json 中。维护新版本时，先用 catalog.mjs add 登记新配方并独立试建，再用 `node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成版本预览并切换根入口。将审核过的更改提交到 main，同步至 Pages 发布分支 gh-pages，确认根入口和详情页上线。
+打开 `my-site/site/index.html` 查看，改 `my-site/site/内容.js` 换字、换图、换搭配。新模板的格式见[模板格式](.agents/skills/ben-site-template/模板格式.md)；旧模板的入口和用法在各自 template.json 的 usage 里。维护新版本时，先用 catalog.mjs add 登记新配方并独立试建，再用 `node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成版本预览并切换根入口。将审核过的更改提交到 main，同步至 Pages 发布分支 gh-pages，确认根入口和详情页上线。
 
 [复刻 SOP](网站复刻工作台/网站复刻SOP.md) · [项目技能](.agents/skills) · [第三方许可](licenses)
 
-复刻工作流整合了 [JCodesMore 的 clone-website](https://github.com/JCodesMore/ai-website-cloner-template) 和 [Jakub Krehel 的界面设计技能](https://github.com/jakubkrehel/skills)。Lenis 许可随对应模板保存。摄影出处见 [影像作品集素材记录](网站复刻工作台/模板库/spt-noir-motion-v03/payload/制作/来源.md)。
+第三方代码和技能的许可文本在 [licenses](licenses) 和对应模板的 vendor 目录；参考站和素材出处只记在本机，不进本仓库。

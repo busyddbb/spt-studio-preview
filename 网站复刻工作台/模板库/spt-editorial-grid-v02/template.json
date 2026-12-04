@@ -1,12 +1,12 @@
 {
-  "id": "spt-portz-v02",
+  "id": "spt-editorial-grid-v02",
   "title": "SPT Studio · 黑底影像工作室与概念习作",
   "version": "v02",
-  "origin": "Portz复刻_SPT_v02",
+  "origin": "SPT Studio 原创内容 · 复刻练习",
   "status": "本地桌面与模拟手机已验收",
   "entry": "site/index.html",
   "usage": "SPT Studio 中文内容版本；编辑制作.mjs并运行 node 制作.mjs 重建。",
-  "reference": "https://portz.framer.website/",
+  "reference": "复刻练习（参考站只记在本机）",
   "limits": "七页静态官网；六组图片为网站概念习作；简报在本机下载。",
   "directories": [
     "交付"
@@ -37,7 +37,7 @@
     "制作/摄影底图/coast.jpg": "3fd50f314b78a1b6a3a90d4a6a99840af759d8510a38d64a0754f85f0cac3080",
     "制作/摄影底图/form.jpg": "fde7d8f4bf4a068b27f7c4f68c5905b8732f07b8a1555afe69975333650d2513",
     "制作/摄影底图/street.jpg": "573379e649605e2829a6f7d7c1c3e53e4ef67b1940094527255da114b2103cb1",
-    "制作/来源.md": "588ac58035d108619dd280b19f68a203b641a92207fd27fa7b8bcba57a7ae5eb",
+    "制作/来源.md": "204bb0e37686bb1ac28bb5cad5f1c4d71ee738ab37e7a670d3ded5875541b419",
     "制作/画面设计.py": "bcd96694a66681425f9662589e11b9093d28f21d58e246859630ada18ec78705",
     "验证/站点验收.mjs": "b5cd422dd550cc5c8d6842d3d8ca25ff930386a97a8dd9c4e689d94330188e2e"
   }

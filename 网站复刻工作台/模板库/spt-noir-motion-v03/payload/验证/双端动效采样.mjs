@@ -42,7 +42,7 @@ const {targetInfos}=await call('Target.getTargets');session=(await call('Target.
 await call('Page.enable');await call('Page.bringToFront');await call('Network.enable');await call('Network.setCacheDisabled',{cacheDisabled:true});
 const target=process.argv[2]||'ref';const ref=target==='ref';const report={};
 for(const [w,h] of [[1440,900],[390,844]]){
- await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await dims(w,h);await call('Emulation.setTouchEmulationEnabled',{enabled:w<500});await call('Page.navigate',{url:ref?'https://portz.framer.website/':(target==='baseline'?new URL(process.argv[3]).href:target==='live'?'https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/':base)});
+ await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await dims(w,h);await call('Emulation.setTouchEmulationEnabled',{enabled:w<500});await call('Page.navigate',{url:ref?new URL(process.env.REF_URL).href:(target==='baseline'?new URL(process.argv[3]).href:target==='live'?'https://busyddbb.github.io/spt-studio-preview/templates/spt-noir-motion-v03/':base)});
  for(let i=0;i<90;i++){await delay(240);if(await js("!!document.querySelector('h1') && document.readyState==='complete'"))break}
  assert(await js("!!document.querySelector('h1')"));await delay(1400);
  const visible=s=>`[...document.querySelectorAll('${s}')].find(e=>e.getBoundingClientRect().width>0)`;
