@@ -1,5 +1,5 @@
 {
-  "latest": "spt-shotdesk-v01",
+  "latest": "spt-jewel-film-library-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -11,10 +11,10 @@
       "title": "逐格放映",
       "preview": "templates/spt-frame-screen-v01/"
     },
-    "studio-home": {
-      "id": "spt-shotdesk-v01",
-      "title": "影像制作现场",
-      "preview": "templates/spt-shotdesk-v01/"
+    "film-library": {
+      "title": "光盘影像库",
+      "id": "spt-jewel-film-library-v01",
+      "preview": "film-library/"
     }
   }
 }
