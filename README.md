@@ -2,9 +2,9 @@
 
 **[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。根地址指向最新发布的模板版本，适合收藏。
 
-## SPT Studio 官网
+## 影像制作现场
 
-浏览工作室的精选影片、制作服务与项目合作入口。[打开官网首页](https://busyddbb.github.io/spt-studio-preview/) · [逐格放映作品库](https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/)
+进入 SPT Studio 的镜头工作台，翻看项目剧照、播放正片、了解制作服务并准备合作简报。[打开官网](https://busyddbb.github.io/spt-studio-preview/) · [独立影像库](https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/)
 
 ## 独立模块 · 光盘影像库
 
@@ -19,10 +19,8 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 影像工作室 · 大字刊头官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-studio-masthead-v01/) | [spt-studio-masthead-v01](网站复刻工作台/模板库/spt-studio-masthead-v01) |
+| 影像制作现场 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-shotdesk-v01/) | [spt-shotdesk-v01](网站复刻工作台/模板库/spt-shotdesk-v01) |
 | 宽银幕剪辑作品集 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-cinema-cut-v07/) | [spt-cinema-cut-v07](网站复刻工作台/模板库/spt-cinema-cut-v07) |
-| SPT Studio 杂志式滚动官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-editorial-v06/) | [spt-editorial-v06](网站复刻工作台/模板库/spt-editorial-v06) |
-| 光影手记 · 余光 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-afterlight-v01/) | [spt-afterlight-v01](网站复刻工作台/模板库/spt-afterlight-v01) |
 | 逐格放映 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/) | [spt-frame-screen-v01](网站复刻工作台/模板库/spt-frame-screen-v01) |
 <!-- curated:end -->
 

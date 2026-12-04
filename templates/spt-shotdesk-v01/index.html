@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09101f"><meta name="description" content="进入 SPT Studio 的影像制作现场。浏览分镜、观看完整影片、了解工作室服务并整理合作简报。">
+<title>SPT Studio | 影像制作现场</title><link rel="stylesheet" href="desk.css"><script defer src="desk.js"></script>
+</head><body>
+<a class="skip" href="#screen">跳到选片台</a>
+<main class="shell">
+<aside class="side">
+  <a class="brand" href="./" aria-label="SPT Studio 首页"><span class="aperture" aria-hidden="true"></span>SPT Studio</a>
+  <div class="identity"><h1>影像制作现场</h1><p>SPT 的影像工作台。沿着镜头，看品牌、城市和人物如何成为一部影片。</p></div>
+  <nav class="cases" aria-label="切换项目"><a data-id="270" href="#p270" aria-current="true"><span>城市影像</span><b>从渔火到世界之城</b></a><a data-id="282" href="#p282"><span>时尚广告</span><b>新中式女装</b></a><a data-id="269" href="#p269"><span>叙事动画</span><b>聊斋志异 · 巧娘</b></a></nav>
+  <div class="studio-links"><button data-open="services">工作室与制作服务</button><button class="primary" data-open="brief">洽谈项目</button></div>
+</aside>
+<section class="bench" id="screen" aria-label="项目镜头台">
+  <div class="bench-top"><span>镜头台</span><a href="https://busyddbb.github.io/spt-studio-preview/templates/spt-frame-screen-v01/">全部影片</a></div>
+  <div class="lighttable">
+    <div class="pictures"><div class="sheet" data-position="back"><img src="img/270-3.webp" alt=""><small>01:51</small></div><div class="sheet" data-position="middle"><img src="img/270-2.webp" alt=""><small>00:19</small></div><div class="sheet" data-position="front"><img src="img/270-1.webp" alt="深圳城市片中的渔港"><small>00:09</small></div></div>
+    <div class="transport" aria-label="查看镜头"><button id="back" aria-label="上一个镜头"><i class="chevron" aria-hidden="true"></i></button><output id="count" aria-live="polite">1 / 3</output><button id="forward" aria-label="下一个镜头"><i class="chevron" aria-hidden="true"></i></button></div>
+  </div>
+  <div class="film-info"><div class="film-desc" aria-live="polite"><h2 id="film">从渔火到世界之城</h2><p id="note">沿着海岸、人物和港口的变化，回看深圳的发展。</p></div><a class="watch" id="watch" href="https://busyddbb.github.io/spt-studio-preview/film-library/films/270.mp4"><i aria-hidden="true"></i>观看全片 <span id="duration">01:54</span></a></div>
+</section>
+</main>
+<footer><span>广州土司新媒体有限公司</span><a href="https://square.aigcsdm.com/user/930">工作室发布主页</a></footer>
+<dialog id="player" aria-labelledby="playing"><div class="dialog-head"><h2 id="playing">影片播放</h2><button class="close" aria-label="关闭播放">×</button></div><video poster="img/270-1.webp" controls playsinline preload="none"></video><a id="source" href="https://square.aigcsdm.com/works/270">访问影片原发布页</a></dialog>
+<dialog id="services" aria-labelledby="service-title"><div class="dialog-head"><h2 id="service-title">工作室与制作服务</h2><button class="close" aria-label="关闭服务">×</button></div><p>我们为品牌、城市和角色故事制作影像，从视觉设定、分镜到剪辑成片。</p><dl><dt>品牌与产品</dt><dd>用造型、动作与镜头设计，呈现产品的质感与使用场景。</dd><dt>城市与人文</dt><dd>围绕人物和地点组织素材，将城市的变化串成故事。</dd><dt>角色与动画</dt><dd>从角色造型走到分镜和表演，为故事找到节奏。</dd></dl><button class="primary" id="service-brief">整理合作需求</button></dialog>
+<dialog id="brief" aria-labelledby="brief-title"><div class="dialog-head"><h2 id="brief-title">项目合作简报</h2><button class="close" aria-label="关闭简报">×</button></div><p>把制作方向和参考影片整理成文本，方便与团队沟通。</p><form><label>项目名称<input required name="name" maxlength="100" autocomplete="off"></label><label>参考方向<select name="reference"><option>城市影像</option><option>时尚广告</option><option>叙事动画</option><option>其他方向</option></select></label><label>制作需求<textarea name="needs" required rows="3" placeholder="成片用途、时长和期望交付日期"></textarea></label><button class="primary" type="submit">下载简报</button><output aria-live="polite"></output></form></dialog>
+<noscript><p>您可以通过「观看全片」及「全部影片」浏览影片，并在工作室公开主页了解更多。</p></noscript>
+</body></html>

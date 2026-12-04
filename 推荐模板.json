@@ -1,20 +1,10 @@
 {
-  "latest": "spt-studio-masthead-v01",
+  "latest": "spt-shotdesk-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
       "title": "宽银幕剪辑作品集",
       "preview": "templates/spt-cinema-cut-v07/"
-    },
-    "editorial": {
-      "id": "spt-editorial-v06",
-      "title": "SPT Studio 杂志式滚动官网",
-      "preview": "templates/spt-editorial-v06/"
-    },
-    "light-journal": {
-      "id": "spt-afterlight-v01",
-      "title": "光影手记 · 余光",
-      "preview": "templates/spt-afterlight-v01/"
     },
     "frame-screen": {
       "id": "spt-frame-screen-v01",
@@ -22,9 +12,9 @@
       "preview": "templates/spt-frame-screen-v01/"
     },
     "studio-home": {
-      "id": "spt-studio-masthead-v01",
-      "title": "影像工作室 · 大字刊头官网",
-      "preview": "templates/spt-studio-masthead-v01/"
+      "id": "spt-shotdesk-v01",
+      "title": "影像制作现场",
+      "preview": "templates/spt-shotdesk-v01/"
     }
   }
 }
