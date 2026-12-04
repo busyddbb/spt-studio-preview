@@ -27,7 +27,7 @@ node .agents/skills/ben-site-template/scripts/模板检查.mjs ~/Desktop/新官�
    node .agents/skills/ben-site-template/scripts/catalog.mjs add 网站复刻工作台/配方/新模板.json --源 ~/Desktop/新官网_v01
    ```
 
-   add 会自动跑模板检查，不过不收，过了在 template.json 记一条检查记录。改版用新 ID，旧版留着。入库后 `create` 到临时目录试建一次，真换一遍内容和搭配，截 1440 和 390 两宽放进模板的 `验证/`。
+   add 会自动跑模板检查，不过不收，过了在 template.json 记一条检查记录。site/ 里没被页面用到的文件不收（要带的附件在配方 `附件` 里逐个列出），符号链接不收，include 不能落到根目录的 template.json。改版用新 ID，旧版留着。入库后 `create` 到临时目录试建一次，真换一遍内容和搭配，截 1440 和 390 两宽放进模板的 `验证/`。
 8. **发布**：`node scripts/prepare-preview.mjs <模板ID> <风格ID>` 生成预览、更新推荐目录，审过的改动提交到 main，同步 Pages，手机视窗打开固定首页和作品页核对后才算发布。推荐目录每个风格只留一个验收过的版本。
 
 ## 中文大字

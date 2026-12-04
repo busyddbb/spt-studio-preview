@@ -20,6 +20,7 @@ template.entry??=template.入口;template.title??=template.名称; // 模板格�
 if(template.id!==id || template.entry!=='site/index.html') throw Error('网页入口应为 site/index.html');
 const target=path.join(root,'templates',id);
 const digest=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const sameText=(a,b)=>{if(!/\.(html?|m?js|css|json|svg|txt|md)$/i.test(a))return false;const t=f=>fs.readFileSync(f).toString('latin1').replace(/\r\n?/g,'\n');return t(a)===t(b)}; // 重新检出改了换行不算不同
 const files=Object.entries(template.files).filter(([name])=>name.startsWith('site/'));
 if(!files.some(([name])=>name===template.entry)) throw Error('清单缺少首页');
 for(const [name,hash] of files){
@@ -28,7 +29,7 @@ for(const [name,hash] of files){
   const src=path.join(library,'payload',...parts);
   const dest=path.join(target,...parts.slice(1));
   if(digest(src)!==hash) throw Error('模板快照有变更 '+name);
-  if(fs.existsSync(dest)&&digest(dest)!==hash) throw Error('预览有不同内容，请使用新的版本 ID '+name);
+  if(fs.existsSync(dest)&&digest(dest)!==hash&&!sameText(src,dest)) throw Error('预览有不同内容，请使用新的版本 ID '+name);
 }
 for(const [name] of files){
   const dest=path.join(target,name.slice(5));

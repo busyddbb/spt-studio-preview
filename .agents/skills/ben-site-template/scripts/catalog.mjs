@@ -85,6 +85,14 @@ function collect(recipe, at = local) {
   return [...result.values()];
 }
 const isV2 = m => m.槽位表 !== undefined;
+// site/ 里每个文件都要被页面文字（html、js、css、json、svg）用到，或在配方「附件」里显式列出，免得把没用的素材、客户文件带进公开模板。
+const 文字件 = /\.(html?|m?js|css|json|svg|webmanifest)$/i;
+function 没用到(files, 附件) {
+  const 站 = files.filter(f=>f.destination.startsWith('site/'));
+  const 文 = 站.filter(f=>文字件.test(f.destination)).map(f=>({dir: path.posix.dirname(f.destination.slice(5)), text: fs.readFileSync(f.source,'utf8')}));
+  const 用到 = rel => 文.some(({dir,text}) => [rel, path.posix.relative(dir, rel), encodeURI(rel)].some(k => text.includes(k)));
+  return 站.filter(f => f.destination !== 'site/index.html' && !附件.has(f.destination) && !用到(f.destination.slice(5))).map(f=>f.destination);
+}
 function register(recipeName, base) {
   const recipe = json(local(recipeName));
   const id = validId(recipe.id);
@@ -97,6 +105,11 @@ function register(recipeName, base) {
   const files = collect(recipe, base ? under(path.resolve(base)) : local);
   if (!files.some(f=>f.destination==='动效清单.json')) throw Error('配方没有包含 动效清单.json；没有动效清单不能入库');
   if (!files.some(f=>f.destination===entry)) throw Error('配方没有包含入口 '+entry);
+  if (files.some(f=>f.destination.toLowerCase()==='template.json')) throw Error('template.json 是保留文件名：配方 include 的 to 不能落到模板根的 template.json，清单由 add 自己生成');
+  const 附件 = new Set((recipe.附件 ?? []).map(relativeName));
+  for (const a of 附件) if (!files.some(f=>f.destination===a)) throw Error('配方「附件」里的 '+a+' 不在 include 收的文件里');
+  const 多余 = 没用到(files, 附件);
+  if (多余.length) throw Error('这些文件没被页面用到，删掉或在配方「附件」里显式列出：\n'+多余.join('\n'));
   const directories = (recipe.directories ?? []).map(relativeName);
   const dest = local(library+'/'+id);
   newDirectory(dest, stage => {
@@ -132,6 +145,8 @@ function instantiate(id, target) {
     const normalized = relativeName(target).toLowerCase();
     if (normalized.startsWith('.agents/') || normalized.startsWith(library.toLowerCase()+'/')) throw Error('请选择独立的项目目录');
   }
+  if (isV2(metadata) && Object.keys(metadata.files).some(k=>k.toLowerCase()==='template.json'))
+    throw Error('模板快照根目录有 template.json，和清单冲突，不覆盖；重新入库，别把 template.json 放进 include');
   const entries = Object.entries(metadata.files).map(([key,sha])=>{
     const name=relativeName(key);
     const source=local(slot+'/payload/'+name);
@@ -145,7 +160,7 @@ function instantiate(id, target) {
       copy(source,out);
       if(digest(out)!==sha) throw Error('输出文件校验失败 '+name);
     }
-    if (isV2(metadata)) fs.copyFileSync(local(slot+'/template.json'),path.join(stage,'template.json'));
+    if (isV2(metadata)) fs.copyFileSync(local(slot+'/template.json'),path.join(stage,'template.json'),fs.constants.COPYFILE_EXCL);
   });
   console.log('已生成',path.join(dest,relativeName(metadata.入口 ?? metadata.entry)));
 }

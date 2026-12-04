@@ -116,7 +116,11 @@ export function 检查(目标, 选项 = {}) {
     if (t.类 === '链') {
       const 地址 = typeof 值 === 'object' ? 值.地址 : 值;
       if (!地址) 报(槽名, '链接是空的', '填 地址');
-      else if (/^https?:/i.test(地址) && !选项.允许外链) 报(槽名, `外链 ${地址}`, '模板里不留外部网址；自己的项目确认是自家链接后用 --允许外链 再查');
+      else if (!选项.允许外链) {
+        if (/^mailto:/i.test(地址) && !/^mailto:(\?|$)/i.test(地址)) 报(槽名, `邮件链接带了收件人 ${地址}`, '模板里只写 mailto:?subject=…，收件人留空；自己的项目用 --允许外链 再查');
+        else if (/^tel:/i.test(地址)) 报(槽名, `电话链接 ${地址}`, '模板里不留电话；自己的项目用 --允许外链 再查');
+        else if (/^\/\//.test(地址) || (/^[a-z][a-z0-9+.-]*:/i.test(地址) && !/^mailto:/i.test(地址))) 报(槽名, `站外地址 ${地址}`, '模板里只用站内相对路径、#锚点或 mailto:?subject=…；自己的项目确认是自家链接后用 --允许外链 再查');
+      }
     }
   }
   function 核比例(槽名, 宽, 高, 比例, 类, 主体) {
@@ -187,11 +191,12 @@ export function 检查(目标, 选项 = {}) {
   if (!/prefers-reduced-motion/.test(页 + 其他样式.map(x => x[1]).join('') + 样式)) 报('动效·减少动态', '样式里没有 prefers-reduced-motion', '写一段 @media (prefers-reduced-motion: reduce)：直接到终态，内容一样不少');
   let 动效;
   if (动效文件) try { 动效 = JSON.parse(读(动效文件)); } catch (e) { 报('动效清单', `不是合法 JSON：${e.message}`); }
-  if (动效) {
-    const 项 = 动效.项;
-    if (!Array.isArray(项) || !项.length) 报('动效清单', '没有「项」', '写 {"项":[{对象, 触发, 起, 止, 时长, 缓动, 容差}, …]}');
+  if (动效 !== undefined) {
+    const 项 = 动效 && typeof 动效 === 'object' && !Array.isArray(动效) ? 动效.项 : undefined;
+    if (!Array.isArray(项) || !项.length) 报('动效清单', '要是一个对象，「项」是非空数组', '写 {"项":[{对象, 触发, 起, 止, 时长, 缓动, 容差}, …]}');
     else {
       项.forEach((x, i) => {
+        if (!x || typeof x !== 'object') return 报(`动效清单·第${i + 1}项`, '不是对象', '每项写成 {对象, 触发, 起, 止, 时长, 缓动, 容差}');
         const 名 = x.名 || `第${i + 1}项`;
         for (const k of 清单字段) if (x[k] == null || String(x[k]).trim() === '') 报(`动效清单·${名}`, `缺「${k}」`, '对象、触发、起、止、时长、缓动、容差七样都写');
         if (x.时长 && /\d\s*m?s\b/.test(x.时长) && !/var\(--/.test(x.时长)) 报(`动效清单·${名}`, `时长写成了「${x.时长}」`, '写成 var(--时长-…)，具体毫秒放在搭配里');
@@ -204,11 +209,18 @@ export function 检查(目标, 选项 = {}) {
   for (const f of 列文件(站)) {
     if (!文字类.test(f) || f.includes(`${path.sep}vendor${path.sep}`)) continue;
     const 文 = 读(f), 相对 = path.relative(站, f);
+    const 自家放行 = 选项.允许外链 && 相对 === '内容.js';
     for (const m of 文.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)) {
-      if (放行网址.test(m[0])) continue;
-      if (选项.允许外链 && 相对 === '内容.js') continue;
+      if (放行网址.test(m[0]) || 自家放行) continue;
       报(`外链·${相对}`, `出现 ${m[0]}`, '删掉；参考站、作者、出处只记在本机，不进仓库');
     }
+    for (const m of 文.matchAll(/(?<![:\w/\\])\/\/([a-z0-9-]+(\.[a-z0-9-]+)+)[^\s"'<>)]*/gi)) {
+      if (/^fonts\.(googleapis|gstatic)\.com$/i.test(m[1]) || 自家放行) continue;
+      报(`外链·${相对}`, `出现 ${m[0]}`, '不写 //域名 这种站外地址；删掉或换成站内相对路径');
+    }
+    for (const m of 文.matchAll(/(?<![\w-])(?:ftps?|sftp|wss?|file):\/\/[^\s"'<>)]+/gi)) if (!自家放行) 报(`外链·${相对}`, `出现 ${m[0]}`, '删掉；站外地址不进模板');
+    for (const m of 文.matchAll(/mailto:([^?"'\s<>)]+)/gi)) if (!自家放行) 报(`联系·${相对}`, `出现带收件人的 mailto:${m[1]}`, '模板里只写 mailto:?subject=…，收件人留空');
+    for (const m of 文.matchAll(/(?<![\w-])tel:[+\d][^"'\s<>)]*/gi)) if (!自家放行) 报(`联系·${相对}`, `出现 ${m[0]}`, '模板里不留电话号码');
   }
   for (const k of ['reference', 'origin', '来源', '参考']) {
     const v = 模板[k];
