@@ -1,5 +1,5 @@
 {
-  "latest": "spt-afterlight-v01",
+  "latest": "spt-frame-screen-v01",
   "styles": {
     "noir-motion": {
       "id": "spt-cinema-cut-v07",
@@ -15,6 +15,11 @@
       "id": "spt-afterlight-v01",
       "title": "光影手记 · 余光",
       "preview": "templates/spt-afterlight-v01/"
+    },
+    "frame-screen": {
+      "id": "spt-frame-screen-v01",
+      "title": "逐格放映",
+      "preview": "templates/spt-frame-screen-v01/"
     }
   }
 }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161816">
+  <title>逐格放映 · SPT Studio</title>
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="works.js"></script>
+  <script defer src="screen.js"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr">SPT Studio 逐格放映</h1>
+    <div class="screen" aria-hidden="true"></div>
+    <div class="register" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="transport">
+      <button class="skip prev" aria-label="上一部影片"><span></span></button>
+      <button class="disc" aria-label="播放所选影片"><span class="print"></span><span class="spindle"></span><span class="cue"></span></button>
+      <button class="skip next" aria-label="下一部影片"><span></span></button>
+    </div>
+    <nav class="strip" aria-label="选片"></nav>
+    <p class="sr" aria-live="polite" id="selection"></p>
+  </main>
+  <dialog aria-label="影片放映"><video controls playsinline preload="none"></video><button class="close" aria-label="返回选片">×</button><p role="alert" hidden>影片加载失败，请关闭后重试。</p></dialog>
+</body>
+</html>
