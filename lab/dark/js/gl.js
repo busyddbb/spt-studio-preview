@@ -362,13 +362,13 @@ export async function createGL(canvas, cfg) {
   }
 
   // ---------- 输入：事件里只记数，计算放到帧里 ----------
-  const edgeTouch = e => { if (e.pointerType !== 'touch') return false; const k = (e.clientY - OY) / H; return k < .18 || k > .82; };
+  const edgeTouch = () => false; // 上下滑永远是翻屏；手指拖动只算左右
   (function cloudInput() {
     const el = sections.cloud; let last = null, id = null;
     el.addEventListener('pointerdown', e => { if (e.button || edgeTouch(e)) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); kick(); });
     el.addEventListener('pointermove', e => {
       cloud.st.px = (e.clientX - OX) / W * 2 - 1; cloud.st.py = (e.clientY - OY) / H * 2 - 1;
-      if (cloud.st.drag && e.pointerId === id) { cloud.st.ddx += e.clientX - last[0]; cloud.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY]; }
+      if (cloud.st.drag && e.pointerId === id) { cloud.st.ddx += e.clientX - last[0]; if (e.pointerType !== 'touch') cloud.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY]; }
       kick();
     }, { passive: true });
     const up = () => { cloud.st.drag = false; id = null; };
@@ -383,7 +383,7 @@ export async function createGL(canvas, cfg) {
     });
     el.addEventListener('pointermove', e => {
       if (grid.st.drag && e.pointerId === id) {
-        grid.st.ddx += e.clientX - last[0]; grid.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY];
+        grid.st.ddx += e.clientX - last[0]; if (e.pointerType !== 'touch') grid.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY];
         moved = Math.max(moved, Math.hypot(e.clientX - start[0], e.clientY - start[1]));
         const now = performance.now(); grid.st.dms = Math.max(8, now - lt); lt = now;
       } else if (e.pointerType === 'mouse' && !e.target.closest('button')) {

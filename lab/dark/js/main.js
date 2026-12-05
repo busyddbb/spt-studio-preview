@@ -26,7 +26,7 @@ const ENTRY_IMAGES = [
 ];
 // 文件还没到时的占位
 const ENTRY_PLACEHOLDER = [{ wide: 'media/stills/e-1.webp', tall: 'media/stills/e-1.webp' }];
-const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .05 : .07, warm: .03, ht: .12, zoom: .04 };
+const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .08 : .1, warm: .03, ht: .2, zoom: .04 };
 const LOOK_STILL = { dim: .5, shimmer: .3, warm: .38, ht: .86 };
 const probe = src => new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = src; });
 async function resolveEntry() {
@@ -203,7 +203,7 @@ stage.addEventListener('wheel', e => {
   const d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1), a = Math.abs(d);
   const gap = now - wLastT; wLastT = now;
   if (now < wLock) { wLastAbs = a; wTail = true; return; }
-  if (wTail) { if (gap > 180 || a > wLastAbs * 1.6 + 2) wTail = false; else { wLastAbs = a; return; } }
+  if (wTail) { if (gap > 110 || a > wLastAbs + 1.5) wTail = false; else { wLastAbs = a; return; } }
   wLastAbs = a;
   if (gap > 250) wAcc = 0;
   wAcc += d;
@@ -223,7 +223,6 @@ stage.addEventListener('touchcancel', () => { ts = null; }, { passive: true });
 stage.addEventListener('touchend', e => {
   if (!ts) return; const s0 = ts; ts = null;
   const t = e.changedTouches[0]; const dx = t.clientX - s0.x, dy = t.clientY - s0.y, dt = Math.max(1, performance.now() - s0.t);
-  if (s0.pan && !s0.edge) return;
   const ay = Math.abs(dy), v = ay / dt;
   if (ay < Math.abs(dx) * 1.6) return;
   if (!(ay > 70 || (ay > 32 && v > .45))) return;
@@ -362,7 +361,7 @@ function buildFallbacks() {
   const apply = () => { wrap.style.transform = `translate(${ox}px,${oy}px)`; };
   window.centerFallbackGrid = () => { ox = (g.clientWidth - W()) / 2; oy = (g.clientHeight - H()) / 2; apply(); mark(); };
   const mark = () => { const cx = g.clientWidth / 2, cy = g.clientHeight / 2; [...wrap.children].forEach(t => { const r = t.getBoundingClientRect(), o = g.getBoundingClientRect(); t.classList.toggle('c', cx > r.left - o.left && cx < r.right - o.left && cy > r.top - o.top && cy < r.bottom - o.top); }); };
-  g.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && edgeZone(e.clientY)) return; st = [e.clientX - ox, e.clientY - oy, e.clientX, e.clientY]; delete g.dataset.moved; });
+  g.addEventListener('pointerdown', e => { st = [e.clientX - ox, e.clientY - oy, e.clientX, e.clientY]; delete g.dataset.moved; });
   g.addEventListener('pointermove', e => { if (!st) return; if (Math.hypot(e.clientX - st[2], e.clientY - st[3]) > 6) g.dataset.moved = '1'; ox = Math.min(0, Math.max(g.clientWidth - W(), e.clientX - st[0])); oy = Math.min(0, Math.max(g.clientHeight - H(), e.clientY - st[1])); apply(); });
   addEventListener('pointerup', () => { if (st) { st = null; mark(); } });
 }
