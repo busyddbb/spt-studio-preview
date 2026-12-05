@@ -134,7 +134,18 @@ export async function createGL(canvas, cfg) {
       resize() { u.uRes.value.set(W * PR, H * PR); u.uCell.value = Math.max(3, Math.round((W < 720 ? 3.5 : 4.5) * PR)); },
       update(t, dt, moving) {
         list = getList();
-        if (list.length < 2) { u.uA.value = tex[list[0]]; u.uAspA.value = asp(list[0]); u.uMix.value = 0; u.uDiss.value = 0; u.uZoomA.value = 1.02 + (rm ? 0 : .02 * Math.sin(t * .05)); return moving; }
+        if (list.length < 2) {
+          u.uA.value = tex[list[0]]; u.uAspA.value = asp(list[0]); u.uMix.value = 0; u.uDiss.value = 0;
+          const zk = opts.zoom == null ? .02 : opts.zoom / 2, z = 1.02 + (rm ? 0 : zk * Math.sin(t * .05)); u.uZoomA.value = z;
+          // 焦点（等于 object-position）：宽屏、竖屏各一个
+          const fc = opts.focus && (H > W ? opts.focus.tall : opts.focus.wide);
+          if (fc) {
+            const sa = W / H, ta = u.uAspA.value, sx = (sa > ta ? 1 : sa / ta) / z, sy = (sa > ta ? ta / sa : 1) / z;
+            const cl = (v, s) => Math.min(Math.max(v, s / 2), 1 - s / 2);
+            u.uPanA.value.set(cl(fc[0], sx) - .5, .5 - cl(fc[1], sy));
+          }
+          return moving;
+        }
         const per = opts.per, fade = opts.fade || 1.6;
         const k = t / per; const i = Math.floor(k); const fr = (k - i) * per;
         const a = list[i % list.length], b = list[(i + 1) % list.length];
@@ -151,7 +162,7 @@ export async function createGL(canvas, cfg) {
     };
   }
   // 竖屏用 tall 版
-  const entry = bgScene(() => entryImages.map(e => (H > W && tex[e.tall]) ? e.tall : e.wide), Object.assign({ per: 8, fade: 1.5 }, entryLook));
+  const entry = entryImages.length ? bgScene(() => entryImages.map(e => (H > W && tex[e.tall]) ? e.tall : e.wide), Object.assign({ per: 8, fade: 1.5 }, entryLook)) : null;
   const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5, gray: true, warm: .22 });
 
   // ---------- 片云 ----------
@@ -365,7 +376,7 @@ export async function createGL(canvas, cfg) {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); OX = r.left; OY = r.top;
     D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(35 / 2));
     renderer.setSize(W, H, false);
-    entry.resize(); intro.resize(); cloud.resize(); grid.resize();
+    if (entry) entry.resize(); intro.resize(); cloud.resize(); grid.resize();
     dirty = true;
   }
 
@@ -412,7 +423,7 @@ export async function createGL(canvas, cfg) {
 
   // ---------- 循环 ----------
   let current = null, raf = 0, last = 0, time = 0, paused = false, dirty = true, resolveT = 1, hidden = false, lost = false;
-  const SC = { enter: entry, intro, cloud, works: grid };
+  const SC = { intro, cloud, works: grid }; if (entry) SC.enter = entry;
   // 只放该放的片段；新帧最多 30 帧/秒传一次
   function syncVideos(now) {
     Object.values(vids).forEach(o => o.want = false);
@@ -456,14 +467,14 @@ export async function createGL(canvas, cfg) {
   resize();
 
   // ---------- 预热：先编译全部着色器，空闲时把贴图传上显卡 ----------
-  [entry, intro, cloud, grid].forEach(s => { try { renderer.compile(s.scene, s.cam); } catch (e) {} });
+  [entry, intro, cloud, grid].filter(Boolean).forEach(s => { try { renderer.compile(s.scene, s.cam); } catch (e) {} });
   const queue = [];
   const enqueue = list => list.forEach(t => { if (t && !t.__up && !queue.includes(t)) queue.push(t); });
   function pump(dl) {
     while (queue.length && dl.timeRemaining() > 4) { const t = queue.shift(); if (!t.__up && !lost) { try { renderer.initTexture(t); } catch (e) {} t.__up = true; } }
     if (queue.length) idle(pump);
   }
-  const sceneTex = name => name === 'enter' ? entry.list().map(k => tex[k]) : name === 'intro' ? introStills.map(k => tex[k])
+  const sceneTex = name => name === 'enter' ? (entry ? entry.list().map(k => tex[k]) : []) : name === 'intro' ? introStills.map(k => tex[k])
     : name === 'cloud' ? cloud.items.map(it => tex[it.s]) : name === 'works' ? films.flatMap(f => f.stills.map(k => tex[k])).concat(grid.labels) : [];
   function prewarm(name) {
     enqueue(sceneTex(name)); idle(pump);
@@ -476,7 +487,7 @@ export async function createGL(canvas, cfg) {
       if (lost) return;
       current = SC[name] ? name : null;
       const want = phone && (name === 'enter' || name === 'intro') ? 1 : DPR;
-      if (want !== PR) { PR = want; renderer.setPixelRatio(PR); renderer.setSize(W, H, false); entry.resize(); intro.resize(); }
+      if (want !== PR) { PR = want; renderer.setPixelRatio(PR); renderer.setSize(W, H, false); if (entry) entry.resize(); intro.resize(); }
       resolveT = (instant || rm) ? 1 : 0; shared.uResolve.value = resolveT ? 1 : 0;
       if (!current) renderer.clear();
       dirty = true; syncVideos(performance.now()); kick();

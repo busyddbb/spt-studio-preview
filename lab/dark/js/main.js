@@ -1,4 +1,5 @@
 import { createPixels } from './pixels.js';
+import { createHeroFilm } from './hero.js';
 
 // ---------- 内容 ----------
 const FILMS = [
@@ -20,22 +21,41 @@ const SERVICES = [
 const SCENES = ['enter', 'intro', 'cloud', 'works', 'tools', 'studio'];
 const MENU = [['进入', 'Enter'], ['服务', 'Services'], ['片场', 'Reel'], ['作品', 'Works'], ['工具', 'Tools'], ['询价', 'Enquire']];
 const INTRO_BG = ['270-1', '343-3', '271-3', '269-3', '272-3', '267-1', '270-3', '343-2'];
-// 入口图：1–3 张，每张一个宽版（16:9）和一个竖版（9:16，手机用）。多于一张时轮换。
+// 入口三版：?hero=a 片子铺满，?hero=b 片子在字母里，?hero=c 整幅插画。不带参数 = a
+const HERO = (q => ['a', 'b', 'c'].includes(q) ? q : 'a')((new URLSearchParams(location.search).get('hero') || '').toLowerCase());
+document.documentElement.classList.add('hero-' + HERO);
+// 入口蒙太奇：每条从 t 秒起放 2.4 秒；crop = 源画面里要用的框 [x, y, 宽, 高]（去黑边和字幕），f / ft = 宽屏 / 竖屏的焦点
+const HERO_CUTS = [
+  { clip: 'film-01', t: 0, crop: [0, .135, 1, .655], f: [.5, .5], ft: [.42, .5], still: '270-1' },
+  { clip: 'film-04', t: 1.5, f: [.6, .3], ft: [.56, .3], still: '272-1' },
+  { clip: 'film-02', t: .75, crop: [0, 0, 1, .8], f: [.5, .4], ft: [.47, .4], still: '269-4' },
+  { clip: 'film-05', t: 0, f: [.5, .35], ft: [.5, .35], still: '271-2' },
+  { clip: 'film-03', t: 2, f: [.5, .3], ft: [.5, .3], still: '282-1', tallOnly: true },   // 竖片只有 360 宽，横屏放大四倍太糊，只在竖屏用
+  { clip: 'film-08', t: 4.2, f: [.5, .35], ft: [.56, .35], still: '343-3' },
+  { clip: 'film-07', t: 2, f: [.6, .45], ft: [.52, .4], still: '267-1' },
+];
+// 入口图（C 版）：先找新画，没有再用旧图。每张一个宽版（16:9）和一个竖版（9:16，手机用）
 const ENTRY_IMAGES = [
-  { wide: 'media/hero/hero-1.webp', tall: 'media/hero/hero-1-tall.webp' },
+  { wide: 'media/hero/hero-c.webp', tall: 'media/hero/hero-c-tall.webp', focus: { wide: [.96, .5], tall: [.3, .5] } },
+  { wide: 'media/hero/hero-1.webp', tall: 'media/hero/hero-1-tall.webp', focus: { wide: [.5, .5], tall: [.5, .5] } },
 ];
 // 文件还没到时的占位
 const ENTRY_PLACEHOLDER = [{ wide: 'media/stills/e-1.webp', tall: 'media/stills/e-1.webp' }];
-const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .08 : .1, warm: 0, ht: .2, zoom: .04 };
+const LOOK_HERO = { dim: .86, shimmer: matchMedia('(pointer: coarse)').matches ? .05 : .06, warm: 0, ht: .14, zoom: .025 };
 const LOOK_STILL = { dim: .5, shimmer: .3, warm: .3, ht: .86 };   // warm = 去色压暗的量
 const probe = src => new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = src; });
 async function resolveEntry() {
-  const ok = [];
+  if (HERO !== 'c') return { list: [], look: LOOK_HERO, hero: false };
+  // 第一张能用的就用它（新画优先）
   for (const e of ENTRY_IMAGES) {
     if (!(await probe(e.wide))) continue;
-    ok.push({ wide: e.wide, tall: (e.tall && await probe(e.tall)) ? e.tall : e.wide });
+    const it = { wide: e.wide, tall: (e.tall && await probe(e.tall)) ? e.tall : e.wide };
+    root.style.setProperty('--hc-pos', `${e.focus.wide[0] * 100}% ${e.focus.wide[1] * 100}%`);
+    root.style.setProperty('--hc-pos-t', `${e.focus.tall[0] * 100}% ${e.focus.tall[1] * 100}%`);
+    if (e.wide.includes('hero-c')) root.classList.add('hc-new');
+    return { list: [it], look: Object.assign({ focus: e.focus }, LOOK_HERO), hero: true };
   }
-  return ok.length ? { list: ok, look: LOOK_HERO, hero: true } : { list: ENTRY_PLACEHOLDER, look: LOOK_STILL, hero: false };
+  return { list: ENTRY_PLACEHOLDER, look: LOOK_STILL, hero: false };
 }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -108,7 +128,7 @@ let fbEnter = () => {};
 function fillEntryFallback(ent) {
   const el = $('.s-enter .fb-stack'); el.textContent = '';
   const portrait = innerHeight > innerWidth;
-  ent.list.forEach((e, i) => { const im = new Image(); im.src = portrait ? e.tall : e.wide; im.alt = ''; if (!i) im.className = 'on'; im.style.filter = `brightness(${ent.look.dim}) saturate(${ent.hero ? 1 : .8})`; el.append(im); });
+  ent.list.forEach((e, i) => { const im = new Image(); im.src = portrait ? e.tall : e.wide; im.alt = ''; if (!i) im.className = 'on'; im.style.filter = `brightness(${ent.look.dim}) saturate(${ent.hero ? 1 : .8})`; if (ent.hero) im.className += ' hc'; el.append(im); });
   let n = 0;
   fbEnter = () => { const ims = el.children; if (ims.length < 2) return; ims[n].classList.remove('on'); n = (n + 1) % ims.length; ims[n].classList.add('on'); };
 }
@@ -118,6 +138,13 @@ setInterval(() => { if (!root.classList.contains('nogl') || paused || rm) return
 // ---------- 入口字标：第一次出现时从左到右擦出、字母上浮，之后不动 ----------
 const wordmark = $('.wordmark');
 if (!rm) wordmark.classList.add('pre');
+const FILM_BY_CLIP = Object.fromEntries(FILMS.map(f => [f.clip, f]));
+const heroFilm = HERO === 'c' ? null : createHeroFilm(sections.enter, {
+  mode: HERO, rm, fine: matchMedia('(pointer: fine)').matches,
+  cuts: HERO_CUTS.filter(c => !c.tallOnly || innerHeight > innerWidth).map(c => Object.assign({ src: `media/clips/${c.clip}.mp4`, title: FILM_BY_CLIP[c.clip].title, w: 600, h: 338 }, c)),
+});
+const reveals = HERO === 'b' ? $$('.hf', sections.enter) : [wordmark];
+if (!rm) reveals.forEach(e => e.classList.add('pre'));
 // 入口：点或轻触任意处、滚动、上滑、回车都进入
 sections.enter.addEventListener('click', e => { if (!e.target.closest('a,button')) go(1); });
 if (matchMedia('(pointer: coarse)').matches) $('.enter-hint .lat').innerHTML = '<b>上滑进入</b> Swipe';
@@ -185,7 +212,8 @@ function show(i, instant) {
   if (quick) els.forEach(e => e.classList.add('shown'));
   else px.burstAll(els.map((e, k) => [e, 180 + k * 70]));
   if (SCENES[i] === 'works' && !gl) centerFallbackGrid();
-  if (SCENES[i] === 'enter' && wordmark.classList.contains('pre')) wordmark.classList.add('draw');
+  if (SCENES[i] === 'enter') reveals.forEach(e => { if (e.classList.contains('pre')) e.classList.add('draw'); });
+  if (heroFilm) heroFilm.run(SCENES[i] === 'enter');
   clearTimeout(settleT);
   settleT = setTimeout(() => { if (gl && gl.settled) gl.settled(SCENES[i]); }, quick ? 300 : TRANS + 120);
 }
@@ -376,7 +404,7 @@ async function boot() {
     ]), new Promise(r => setTimeout(r, 3000))]);
   } catch (e) {}
   const ent = await resolveEntry();
-  fillEntryFallback(ent);
+  if (HERO === 'c') fillEntryFallback(ent);
   let ok = false;
   if (!/[?&]nogl\b/.test(location.search)) try {
     const c = document.createElement('canvas');
