@@ -165,7 +165,8 @@ export async function createGL(canvas, cfg) {
   const grid = (() => {
     const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 10, 20000);
     const geo = new THREE.PlaneGeometry(1, 1, 24, 24);
-    const st = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, ddx: 0, ddy: 0, dms: 16, tw: 400, th: 450, gap: 14, cols: 0, rows: 0, bend: 0, Rmax: 1, hover: null, active: null, settled: 0, mouse: null, pickNow: false };
+    const st = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, ddx: 0, ddy: 0, dms: 16, tw: 400, th: 450, gap: 14, cols: 0, rows: 0, bend: 0, Rmax: 1, hover: null, active: null, settled: 0, mouse: null, pickNow: false,
+      steer: [0, 0], hold: 0, lastIn: 0, drift: 0 };
     let tiles = [];
     const labels = [];
     function makeLabel(f) {
@@ -251,7 +252,18 @@ export async function createGL(canvas, cfg) {
           const k = 1.25; st.ox += st.ddx * k; st.oy += st.ddy * k;
           st.vx = st.ddx * k * 16 / st.dms; st.vy = st.ddy * k * 16 / st.dms; st.ddx = st.ddy = 0;
         }
-        if (!st.drag) {
+        // 指针带着墙走（桌面）、闲着 3 秒自己斜着漂；都是把速度慢慢拉向目标，接手不跳
+        const nowMs = performance.now(), modal = !!document.querySelector('dialog[open]');
+        const steering = !st.drag && !modal && nowMs > st.hold && (st.steer[0] || st.steer[1]);
+        const idleOn = !st.drag && !modal && !rm && videoOn && !steering && nowMs - st.lastIn > 3000;
+        st.drift = idleOn ? Math.min(1, st.drift + dt / 1.5) : 0;
+        if (!st.drag && (steering || st.drift > 0)) {
+          const k = THREE.MathUtils.smootherstep(st.drift, 0, 1);
+          const tx = steering ? st.steer[0] : -.42 * k, ty = steering ? st.steer[1] : -.3 * k;
+          st.vx += (tx - st.vx) * .06; st.vy += (ty - st.vy) * .06;
+          st.ox += st.vx; st.oy += st.vy;
+          if (steering && st.mouse) st.pickNow = true;
+        } else if (!st.drag) {
           st.ox += st.vx; st.oy += st.vy; st.vx *= .93; st.vy *= .93;
           if (Math.abs(st.vx) + Math.abs(st.vy) < .6) {
             const sx = Math.round(st.ox / cw) * cw - st.ox, sy = Math.round(st.oy / ch) * ch - st.oy;
@@ -259,8 +271,8 @@ export async function createGL(canvas, cfg) {
             if (Math.abs(st.vx) + Math.abs(st.vy) < .01) st.vx = st.vy = 0;
           }
         }
-        if (st.pickNow && st.mouse && !st.drag) { st.pickNow = false; const p = pick(st.mouse[0], st.mouse[1]); st.hover = p; }
         const speed = Math.abs(st.vx) + Math.abs(st.vy);
+        if (st.pickNow && st.mouse && !st.drag) { st.pickNow = false; st.hover = speed < .8 ? pick(st.mouse[0], st.mouse[1]) : null; }
         st.settled = (!st.drag && speed < .8) ? st.settled + dt : 0;
         const movedGrid = st.ox !== lastOX || st.oy !== lastOY; lastOX = st.ox; lastOY = st.oy;
         let changed = movedGrid || st.settled < .3;
@@ -291,7 +303,7 @@ export async function createGL(canvas, cfg) {
           if (Math.abs(tb - tl.b) > .002) { tl.b += (tb - tl.b) * Math.min(1, dt * 6); tl.u.uBright.value = tl.b; changed = true; }
           else if (tl.b !== tb) { tl.b = tb; tl.u.uBright.value = tb; changed = true; }
         }
-        return changed || st.drag;
+        return changed || st.drag || steering || st.drift > 0 || speed > .01;
       },
     };
   })();
@@ -306,33 +318,45 @@ export async function createGL(canvas, cfg) {
   }
 
   // ---------- 输入：事件里只记数，计算放到帧里 ----------
-  const edgeTouch = () => false; // 上下滑永远是翻屏；手指拖动只算左右
+  // 桌面：指针离中心越远墙走得越快（中间 18% 不动）；拖动两个方向都行，松手有惯性
+  let idleT = 0;
+  window.__wall = grid.st;
+  const touched = () => { grid.st.lastIn = performance.now(); clearTimeout(idleT); idleT = setTimeout(kick, 3050); };
+  const STEER = 4.2, DEAD = .18;
+  const steerOf = n => { const a = Math.abs(n); if (a <= DEAD) return 0; const k = Math.min(1, (a - DEAD) / (1 - DEAD)); return -Math.sign(n) * STEER * k * k; };
+  function aimAt(x, y) { if (rm) return; grid.st.steer = [steerOf((x - W / 2) / (W / 2)), steerOf((y - H / 2) / (H / 2))]; }
   (function gridInput() {
     const el = sections.works; let last = null, start = null, id = null, moved = 0, lt = 0;
     el.addEventListener('pointerdown', e => {
-      if (e.button || e.target.closest('button') || edgeTouch(e)) return;
+      touched();
+      if (e.button || e.target.closest('button')) return;
       id = e.pointerId; last = start = [e.clientX, e.clientY]; moved = 0; lt = performance.now();
       grid.st.drag = true; grid.st.vx = grid.st.vy = 0; grid.st.hover = null; el.classList.add('drag'); el.setPointerCapture(id); kick();
     });
     el.addEventListener('pointermove', e => {
       if (grid.st.drag && e.pointerId === id) {
-        grid.st.ddx += e.clientX - last[0]; if (e.pointerType !== 'touch') grid.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY];
+        grid.st.ddx += e.clientX - last[0]; grid.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY];
         moved = Math.max(moved, Math.hypot(e.clientX - start[0], e.clientY - start[1]));
         const now = performance.now(); grid.st.dms = Math.max(8, now - lt); lt = now;
       } else if (e.pointerType === 'mouse' && !e.target.closest('button')) {
         grid.st.mouse = [e.clientX - OX, e.clientY - OY]; grid.st.pickNow = true;
+        aimAt(e.clientX - OX, e.clientY - OY);
       }
-      kick();
+      touched(); kick();
     }, { passive: true });
     const up = e => {
       if (!grid.st.drag || e.pointerId !== id) return;
-      grid.st.drag = false; el.classList.remove('drag');
+      grid.st.drag = false; el.classList.remove('drag'); grid.st.hold = performance.now() + 900; touched();
       if (moved < 6) { const t = grid.pick(e.clientX - OX, e.clientY - OY); if (t) onTileClick(films[t.fi], el); grid.st.vx = grid.st.vy = 0; grid.st.ddx = grid.st.ddy = 0; }
       id = null; kick();
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { grid.st.drag = false; el.classList.remove('drag'); });
-    el.addEventListener('pointerleave', () => { if (!grid.st.drag) { grid.st.hover = null; grid.st.mouse = null; kick(); } });
-    el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { grid.st.ddx -= e.deltaX / 1.25; grid.st.dms = 16; kick(); } }, { passive: true });
+    el.addEventListener('pointerleave', () => { grid.st.steer = [0, 0]; if (!grid.st.drag) { grid.st.hover = null; grid.st.mouse = null; kick(); } });
+    // 横向滚轮、Shift+滚轮：左右移墙（竖向滚轮仍是换屏，在 main.js）
+    el.addEventListener('wheel', e => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (dx) { grid.st.ox -= dx; grid.st.vx = Math.max(-12, Math.min(12, -dx * .2)); grid.st.hold = performance.now() + 900; touched(); kick(); }
+    }, { passive: true });
   })();
 
   // ---------- 循环 ----------
@@ -402,6 +426,7 @@ export async function createGL(canvas, cfg) {
       if (want !== PR) { PR = want; renderer.setPixelRatio(PR); renderer.setSize(W, H, false); if (entry) entry.resize(); intro.resize(); }
       resolveT = (instant || rm) ? 1 : 0; shared.uResolve.value = resolveT ? 1 : 0;
       if (!current) renderer.clear();
+      if (current === 'works') { grid.st.lastIn = performance.now(); clearTimeout(idleT); idleT = setTimeout(kick, 3050); }
       dirty = true; syncVideos(performance.now()); kick();
     },
     // 当前屏停稳后：把下一屏和上一屏要用的贴图先传好
@@ -411,7 +436,10 @@ export async function createGL(canvas, cfg) {
       Object.keys(SC).forEach(n => enqueue(sceneTex(n))); idle(pump);
     },
     setPaused(p) { paused = p; syncVideos(performance.now()); dirty = true; kick(); },
-    fling(vx, vy) { if (current === 'works') { grid.st.vx = vx; grid.st.vy = vy; kick(); } },
+    fling(vx, vy) { if (current === 'works') { grid.st.vx = vx; grid.st.vy = vy; grid.st.hold = performance.now() + 900; touched(); kick(); } },
+    // 方向键：挪一格（衰减 0.93 每帧，总距离约 v×14），停下后对齐格子
+    nudge(cx, cy) { if (current !== 'works') return; const cw = grid.st.tw + grid.st.gap, ch = grid.st.th + grid.st.gap; grid.st.vx = -cx * cw / 14.3; grid.st.vy = -cy * ch / 14.3; grid.st.hold = performance.now() + 900; touched(); kick(); },
+    grid: grid.st,
     stats,
   };
 }
