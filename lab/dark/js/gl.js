@@ -7,7 +7,7 @@ const BG_VS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy*
 const BG_FS = `precision highp float;
 varying vec2 vUv;
 uniform sampler2D uA,uB;uniform float uMix,uAspA,uAspB,uZoomA,uZoomB,uGrayA,uGrayB;uniform vec2 uPanA,uPanB;
-uniform vec2 uRes;uniform float uTime,uCell,uDim,uResolve,uShimmer;
+uniform vec2 uRes;uniform float uTime,uCell,uDim,uResolve,uShimmer,uWarm,uDiss,uHT;
 ${HASH}
 float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
 float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
@@ -15,11 +15,11 @@ vec2 cover(vec2 uv,float ta,float z,vec2 pan){float sa=uRes.x/uRes.y;vec2 s=vec2
 vec3 img(vec2 uv){
   vec3 a=texture2D(uA,cover(uv,uAspA,uZoomA,uPanA)).rgb;a=mix(a,vec3(dot(a,vec3(.299,.587,.114))),uGrayA);
   vec3 b=texture2D(uB,cover(uv,uAspB,uZoomB,uPanB)).rgb;b=mix(b,vec3(dot(b,vec3(.299,.587,.114))),uGrayB);
-  return mix(a,b,uMix);}
+  vec3 c=mix(a,b,uMix);float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(1.1,.97,.82),uWarm);}
 void main(){
   vec2 px=vUv*uRes;
   float rs=clamp(uResolve,0.,1.);
-  float cell=uCell*mix(7.,1.,smoothstep(0.,.85,rs));
+  float cell=uCell*mix(7.,1.,smoothstep(0.,.85,rs))*(1.+2.2*uDiss);
   vec2 c=floor(px/cell);vec2 cc=(c+.5)*cell/uRes;
   vec3 col=img(cc)*uDim;
   vec3 full=img(vUv)*uDim;
@@ -28,13 +28,13 @@ void main(){
   float r=sqrt(clamp(l*2.4,0.,1.))*.6+.06;
   float dm=1.-smoothstep(r-.1,r+.03,d);
   vec3 ht=mix(col*.2,col*1.4,dm);
-  vec3 o=mix(full,ht,.86);
+  vec3 o=mix(full,ht,uHT);
   // 彩色点阵闪烁：一片片显出又散掉
   float field=sin(c.x*.035+uTime*.55)*sin(c.y*.05-uTime*.4)+.6*sin((c.x-c.y)*.018+uTime*.27);
   float h=hash(c+floor(uTime*7.));
-  float on=h<uShimmer*smoothstep(.35,1.45,field)?1.:0.;
+  float on=h<(uShimmer*smoothstep(.35,1.45,field)+uDiss*.45)?1.:0.;
   vec3 q=step(vec3(bayer4(c)),col*2.6);
-  o=mix(o,q*.55+col*.4,on*dm*.95);
+  o=mix(o,q*.55+col*.4,on*dm*(.3+.7*uHT));
   // 进场：像素块随机点亮
   float rv=hash(c*1.37+3.1);
   o*=smoothstep(rv-.08,rv,rs*1.12);
@@ -69,18 +69,22 @@ void main(){vUv=uv;vec3 p=vec3(position.xy*uSize+uCenter,0.);float r2=dot(p.xy,p
 vShade=1.-smoothstep(uRmax*.25,uRmax*1.05,sqrt(r2))*.7;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 
 export async function createGL(canvas, cfg) {
-  const { films, stills, introStills, entryStill, sections, onTileClick, rm } = cfg;
+  const { films, stills, introStills, entryImages, entryLook, sections, onTileClick, rm, phone, onLost } = cfg;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('no webgl');
   renderer.setClearColor(0x000000, 0);
   const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-  renderer.setPixelRatio(DPR);
+  let PR = DPR;
+  renderer.setPixelRatio(PR);
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; current = null; Object.values(vids).forEach(o => o.v.pause()); onLost && onLost(); });
 
   // ---------- 贴图 ----------
   const loader = new THREE.TextureLoader();
   const tex = {};
-  await Promise.all(stills.map(k => new Promise(res => {
-    loader.load(`media/stills/${k}.webp`, t => { t.anisotropy = 4; tex[k] = t; res(); }, undefined, () => res());
+  const urls = stills.map(k => [k, `media/stills/${k}.webp`]).concat(entryImages.flatMap(e => [[e.wide, e.wide], [e.tall, e.tall]]));
+  await Promise.all(urls.map(([k, url]) => tex[k] ? null : new Promise(res => {
+    tex[k] = null;
+    loader.load(url, t => { t.anisotropy = 4; tex[k] = t; res(); }, undefined, () => res());
   })));
   const asp = k => tex[k] && tex[k].image ? tex[k].image.width / tex[k].image.height : 16 / 9;
 
@@ -89,8 +93,10 @@ export async function createGL(canvas, cfg) {
   function vid(f) {
     if (vids[f.clip]) return vids[f.clip];
     const v = document.createElement('video');
-    v.src = `media/clips/${f.clip}.mp4`; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('preload', 'metadata');
+    v.poster = `media/stills/${f.stills[0]}.webp`;
+    v.src = `media/clips/${f.clip}.mp4`;
     const t = new THREE.VideoTexture(v);
     const o = { v, t, ready: false, want: false };
     v.addEventListener('loadeddata', () => { o.ready = true; });
@@ -104,14 +110,16 @@ export async function createGL(canvas, cfg) {
   let W = 1, H = 1, D = 1;
 
   // ---------- 背景（入口 / 服务） ----------
-  function bgScene(list, opts) {
+  function bgScene(listSrc, opts) {
+    const getList = () => typeof listSrc === 'function' ? listSrc() : listSrc;
+    let list = getList();
     const scene = new THREE.Scene(); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const u = {
       uA: { value: tex[list[0]] }, uB: { value: tex[list[1 % list.length]] }, uMix: { value: 0 },
       uAspA: { value: asp(list[0]) }, uAspB: { value: asp(list[1 % list.length]) },
       uZoomA: { value: 1 }, uZoomB: { value: 1 }, uGrayA: { value: 0 }, uGrayB: { value: 0 },
       uPanA: { value: new THREE.Vector2() }, uPanB: { value: new THREE.Vector2() },
-      uRes: { value: new THREE.Vector2(1, 1) }, uTime: shared.uTime, uCell: { value: 4 }, uDim: { value: opts.dim },
+      uRes: { value: new THREE.Vector2(1, 1) }, uTime: shared.uTime, uCell: { value: 4 }, uDim: { value: opts.dim }, uWarm: { value: opts.warm || 0 }, uDiss: { value: 0 }, uHT: { value: opts.ht == null ? .86 : opts.ht },
       uResolve: shared.uResolve, uShimmer: { value: rm ? 0 : opts.shimmer },
     };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: BG_VS, fragmentShader: BG_FS, uniforms: u, depthTest: false }));
@@ -119,23 +127,28 @@ export async function createGL(canvas, cfg) {
     const st = { i: 0, t0: 0 };
     return {
       scene, cam, u,
-      resize() { u.uRes.value.set(W * DPR, H * DPR); u.uCell.value = Math.max(3, Math.round((W < 720 ? 3.5 : 4.5) * DPR)); },
+      resize() { u.uRes.value.set(W * PR, H * PR); u.uCell.value = Math.max(3, Math.round((W < 720 ? 3.5 : 4.5) * PR)); },
       update(t, dt) {
-        if (list.length < 2) { u.uZoomA.value = 1.04 + (rm ? 0 : .04 * Math.sin(t * .05)); return; }
-        const per = opts.per, fade = 1.6;
+        list = getList();
+        if (list.length < 2) { u.uA.value = tex[list[0]]; u.uAspA.value = asp(list[0]); u.uMix.value = 0; u.uDiss.value = 0; u.uZoomA.value = 1.02 + (rm ? 0 : .02 * Math.sin(t * .05)); return; }
+        const per = opts.per, fade = opts.fade || 1.6;
         const k = t / per; const i = Math.floor(k); const fr = (k - i) * per;
         if (i !== st.i) { st.i = i; }
         const a = list[i % list.length], b = list[(i + 1) % list.length];
         u.uA.value = tex[a]; u.uAspA.value = asp(a); u.uB.value = tex[b]; u.uAspB.value = asp(b);
-        u.uGrayA.value = (i % 2) ? 1 : 0; u.uGrayB.value = ((i + 1) % 2) ? 1 : 0;
+        u.uGrayA.value = opts.gray && (i % 2) ? 1 : 0; u.uGrayB.value = opts.gray && ((i + 1) % 2) ? 1 : 0;
         u.uMix.value = fr > per - fade ? THREE.MathUtils.smootherstep(fr, per - fade, per) : 0;
-        u.uZoomA.value = 1.04 + .1 * (fr / per); u.uZoomB.value = 1.04;
-        u.uPanA.value.set(.02 * Math.sin(i * 1.7) * (fr / per), .015 * Math.cos(i * 2.3) * (fr / per));
+        u.uDiss.value = rm ? 0 : Math.sin(Math.PI * u.uMix.value);
+        const zk = opts.zoom == null ? .1 : opts.zoom, z0 = opts.zoom == null ? 1.04 : 1;
+        u.uZoomA.value = z0 + zk * (fr / per); u.uZoomB.value = z0;
+        const pk = opts.zoom == null ? 1 : 0;
+        u.uPanA.value.set(pk * .02 * Math.sin(i * 1.7) * (fr / per), pk * .015 * Math.cos(i * 2.3) * (fr / per));
       },
     };
   }
-  const entry = bgScene([entryStill], { dim: .33, shimmer: .45, per: 1 });
-  const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5 });
+  // 竖屏用 tall 版
+  const entry = bgScene(() => entryImages.map(e => (H > W && tex[e.tall]) ? e.tall : e.wide), Object.assign({ per: 8, fade: 1.5 }, entryLook));
+  const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5, gray: true });
 
   // ---------- 片云 ----------
   const cloud = (() => {
@@ -148,7 +161,7 @@ export async function createGL(canvas, cfg) {
     let rnd = 7;
     const rng = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
     const items = [];
-    const N = 24;
+    const N = phone ? 12 : 24;
     const ARS = [3 / 4, 4 / 5, 1, 4 / 3, 16 / 10, 3 / 4];
     for (let i = 0; i < N; i++) {
       const p = pool[i % pool.length];
@@ -182,7 +195,7 @@ export async function createGL(canvas, cfg) {
         it.u.uNear.value = D * .7; it.u.uFar.value = D + 1700;
       });
       // 最近的几张换成活动片段
-      near = items.slice().sort((a, b) => b.pos.z - a.pos.z).slice(0, W < 720 ? 3 : 5);
+      near = items.slice().sort((a, b) => b.pos.z - a.pos.z).slice(0, phone ? 1 : 5);
     }
     return {
       scene, cam, items, st,
@@ -213,7 +226,7 @@ export async function createGL(canvas, cfg) {
     let tiles = [];
     const labels = [];
     function makeLabel(f) {
-      const k = 2, w = Math.round(st.tw * k), h = Math.round(st.th * k);
+      const k = phone ? 1.5 : 2, w = Math.round(st.tw * k), h = Math.round(st.th * k);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d');
       const gr = g.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(10,8,6,0)'); gr.addColorStop(1, 'rgba(10,8,6,.62)');
@@ -325,10 +338,11 @@ export async function createGL(canvas, cfg) {
   }
 
   // ---------- 输入：片云拖转、片墙拖动 ----------
+  const edgeTouch = e => { if (e.pointerType !== 'touch') return false; const r = canvas.getBoundingClientRect(); const k = (e.clientY - r.top) / r.height; return k < .18 || k > .82; };
   const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   (function cloudInput() {
     const el = sections.cloud; let last = null, id = null;
-    el.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); });
+    el.addEventListener('pointerdown', e => { if (e.button || edgeTouch(e)) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); });
     el.addEventListener('pointermove', e => {
       const [x, y] = local(e); cloud.st.px = x / W * 2 - 1; cloud.st.py = y / H * 2 - 1;
       if (cloud.st.drag && e.pointerId === id) {
@@ -342,7 +356,7 @@ export async function createGL(canvas, cfg) {
   (function gridInput() {
     const el = sections.works; let last = null, start = null, id = null, moved = 0, lt = 0;
     el.addEventListener('pointerdown', e => {
-      if (e.button || e.target.closest('button')) return;
+      if (e.button || e.target.closest('button') || edgeTouch(e)) return;
       id = e.pointerId; last = start = [e.clientX, e.clientY]; moved = 0; lt = performance.now();
       grid.st.drag = true; grid.st.vx = grid.st.vy = 0; grid.st.hover = null; el.classList.add('drag'); el.setPointerCapture(id);
     });
@@ -369,7 +383,7 @@ export async function createGL(canvas, cfg) {
   })();
 
   // ---------- 循环 ----------
-  let current = null, raf = 0, last = 0, time = 0, paused = false, dirty = true, resolveT = 1, hidden = false;
+  let current = null, raf = 0, last = 0, time = 0, paused = false, dirty = true, resolveT = 1, hidden = false, lost = false;
   const SC = { enter: entry, intro, cloud, works: grid };
   function syncVideos() {
     Object.values(vids).forEach(o => o.want = false);
@@ -384,7 +398,7 @@ export async function createGL(canvas, cfg) {
   }
   function frame(now) {
     raf = 0;
-    if (!current || hidden) return;
+    if (!current || hidden || lost) return;
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     const moving = !paused && !rm;
     if (moving) time += dt;
@@ -408,7 +422,10 @@ export async function createGL(canvas, cfg) {
 
   return {
     show(name, instant) {
+      if (lost) return;
       current = SC[name] ? name : null;
+      const want = phone && (name === 'enter' || name === 'intro') ? 1 : DPR;
+      if (want !== PR) { PR = want; renderer.setPixelRatio(PR); renderer.setSize(W, H, false); entry.resize(); intro.resize(); }
       resolveT = (instant || rm) ? 1 : 0; shared.uResolve.value = resolveT ? 1 : 0;
       if (!current) { renderer.clear(); }
       syncVideos(); kick();
