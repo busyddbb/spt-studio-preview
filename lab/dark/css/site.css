@@ -395,3 +395,75 @@ html.rm .wordmark .wm-l{opacity:1;transform:none;animation:none}
 body[data-scene="enter"] .grain{animation-play-state:running}
 @keyframes grainMove{0%{transform:translate(0,0)}100%{transform:translate(-9%,7%)}}
 .rm .grain,.paused .grain{animation:none}
+
+/* ---------- 入口三版（?hero=a / b / c） ---------- */
+/* 共用：片子盒子。两个视频叠着，只有 .on 那个看得见（硬切） */
+.hf{position:absolute;overflow:hidden;background:#0a0a0a center/cover no-repeat;pointer-events:none}
+.hf-par{position:absolute;inset:0}
+.hf-c{position:absolute;inset:0;visibility:hidden;transform-origin:50% 50%}
+.hf-c.on{visibility:visible}
+.hf-c video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:block;background:transparent}
+.hf-kb{position:absolute;inset:0;display:none}
+.hf.kb .hf-kb{display:block}
+.hf.kb .hf-c{display:none}
+.hf-kb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden;transform:scale(1.02)}
+.hf-kb img.on{visibility:visible}
+
+/* A：片子铺满整屏，压暗，字标左下，片名和序号右下 */
+.hero-a .s-enter::before{display:none}
+.hero-a .hf{inset:0}
+.hf-dim{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(10,10,10,.82) 0%,rgba(10,10,10,.42) 38%,rgba(10,10,10,0) 62%),
+    linear-gradient(to right,rgba(10,10,10,.35),rgba(10,10,10,0) 55%),rgba(10,10,10,.5)}
+/* 一层很细的像素网点，压住低清片子的糊 */
+.hf-dim::after{content:"";position:absolute;inset:0;opacity:.32;image-rendering:pixelated;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%230a0a0a' d='M2 0h1v3H2zM0 2h2v1H0z'/%3E%3C/svg%3E") 0 0/3px 3px}
+.hero-a .wordmark{width:min(46vw,84vh);bottom:calc(64px + var(--sb))}
+.hf-idx{position:absolute;z-index:3;right:var(--gr);bottom:calc(64px + var(--sb));display:flex;align-items:baseline;gap:14px;color:var(--ink2);pointer-events:none;white-space:nowrap}
+.hf-idx b{font-family:var(--zh);font-size:15px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.hf-idx .num{font-size:12px;letter-spacing:.08em}
+
+/* B：SPT 三个字母当窗口，片子在字母里放 */
+.hero-b .s-enter::before,.hero-b .s-enter::after{display:none}
+.hero-b .wordmark{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:none;animation:none}
+.hero-b .s-enter{--hb-h:calc((100vw - var(--gx) - var(--gr)) * 106 / 298);--hb-top:max(calc(220px + var(--st)),calc(48% - var(--hb-h) / 2))}
+.hero-b .hf{left:var(--gx);right:var(--gr);top:var(--hb-top);height:var(--hb-h);background-color:#1a1a1a;
+  -webkit-mask:url("../media/brand/spt-mark.svg") center/100% 100% no-repeat;mask:url("../media/brand/spt-mark.svg") center/100% 100% no-repeat}
+.hero-b .hf-c video{filter:contrast(1.06)}
+/* 暗片子里字母也要立得住：字母里整体托一层灰 */
+.hero-b .hf::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.11);pointer-events:none}
+.hf.pre{clip-path:inset(0 100% 0 0)}
+.hf.draw{animation:wmWipe 1.3s var(--out) forwards}
+.hf-studio{position:absolute;z-index:3;right:var(--gr);top:calc(var(--hb-top) + var(--hb-h) + 22px);
+  font-family:var(--sans);font-weight:700;font-stretch:115%;font-size:clamp(12px,1.05vw,17px);letter-spacing:.62em;margin-right:-.62em;color:var(--ink);pointer-events:none}
+html.rm .hf.pre{clip-path:none}
+
+/* C：整幅插画，字标放在左边空的那块（竖屏放上面） */
+.fb img.hc{object-position:var(--hc-pos,50% 50%)}
+.hero-c .wordmark{width:min(34vw,58vh);bottom:auto;top:50%}
+.hero-c.hc-new .s-enter::before{height:40%;background:linear-gradient(to top,rgba(10,10,10,.5),transparent)}
+
+@media (max-width:720px){
+  .hero-a .wordmark{width:78vw;left:var(--gx);bottom:calc(118px + var(--sb))}
+  .hf-idx{right:auto;left:var(--gx);bottom:calc(118px + var(--sb) + 78vw * 141 / 301 + 14px);gap:10px}
+  .hf-idx b{font-size:14px}
+  .hero-b .s-enter{--hb-top:max(calc(200px + var(--st)),calc(42% - var(--hb-h) / 2))}
+  .hf-studio{top:calc(var(--hb-top) + var(--hb-h) + 14px);font-size:11px;letter-spacing:.5em;margin-right:-.5em}
+}
+@media (orientation:portrait){
+  .fb img.hc{object-position:var(--hc-pos-t,50% 50%)}
+  .hero-c .wordmark{width:64vw;top:calc(196px + var(--st));bottom:auto;left:var(--gx)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hero-a .wordmark{width:34vw;bottom:calc(14px + var(--sb))}
+  .hf-idx{bottom:calc(16px + var(--sb))}
+  .hero-c .wordmark{width:30vw}
+}
+/* 4:3 一类偏方的横屏：画面左边空地变窄，字标收小，别碰到椅背 */
+@media (orientation:landscape) and (max-aspect-ratio:3/2){
+  .hero-c .wordmark{width:min(30vw,58vh)}
+}
+/* 窄一点的横屏：A 的字标收小，别压到中间的「滚动进入」 */
+@media (min-width:721px) and (max-width:1200px) and (orientation:landscape){
+  .hero-a .wordmark{width:min(40vw,84vh)}
+}
