@@ -27,7 +27,7 @@ const ENTRY_IMAGES = [
 // 文件还没到时的占位
 const ENTRY_PLACEHOLDER = [{ wide: 'media/stills/e-1.webp', tall: 'media/stills/e-1.webp' }];
 const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .08 : .1, warm: 0, ht: .2, zoom: .04 };
-const LOOK_STILL = { dim: .5, shimmer: .3, warm: .3, ht: .86 };   // warm = 冷紫色调的量
+const LOOK_STILL = { dim: .5, shimmer: .3, warm: .3, ht: .86 };   // warm = 去色压暗的量
 const probe = src => new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = src; });
 async function resolveEntry() {
   const ok = [];
@@ -115,16 +115,14 @@ function fillEntryFallback(ent) {
 let fbT = 0;
 setInterval(() => { if (!root.classList.contains('nogl') || paused || rm) return; fbT++; if (SCENES[cur] === 'intro' && fbT % 5 === 0) fbIntro(); if (SCENES[cur] === 'enter' && fbT % 8 === 0) fbEnter(); }, 1000);
 
-// ---------- 入口字标：第一次出现时一笔笔画出来，之后不动 ----------
+// ---------- 入口字标：第一次出现时从左到右擦出、字母上浮，之后不动 ----------
 const wordmark = $('.wordmark');
 if (!rm) wordmark.classList.add('pre');
-// 小标志眨眼：每 5 秒一次，120ms
-if (!rm) setInterval(() => { const b = $('.brand'); b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 160); }, 5000);
 // 入口：点或轻触任意处、滚动、上滑、回车都进入
 sections.enter.addEventListener('click', e => { if (!e.target.closest('a,button')) go(1); });
 if (matchMedia('(pointer: coarse)').matches) $('.enter-hint .lat').innerHTML = '<b>上滑进入</b> Swipe';
 
-// ---------- 工具：五步流水线，粉色小点沿线走，节点依次点亮 ----------
+// ---------- 工具：五步流水线，白色小点沿线走，节点依次点亮 ----------
 const pipe = $('#pipe');
 let pipeAnims = [];
 function buildPipe() {
@@ -374,8 +372,7 @@ async function boot() {
   try {
     await Promise.race([Promise.all([
       document.fonts.load('900 64px "Noto Sans SC"', zh), document.fonts.load('700 24px "Noto Sans SC"', zh), document.fonts.load('500 15px "Noto Sans SC"', zh),
-      document.fonts.load('800 28px "Geist SPT"', 'SPT'), document.fonts.load('500 12px "Geist SPT"', 'AZ'),
-      document.fonts.load('400 12px "Geist Mono SPT"', '0123456789:/▶'),
+      document.fonts.load('italic 900 28px "Archivo"', 'SPT Canvas Publish STUDIO'), document.fonts.load('600 12px "Archivo"', 'AZaz0123456789:/·'),
     ]), new Promise(r => setTimeout(r, 3000))]);
   } catch (e) {}
   const ent = await resolveEntry();
