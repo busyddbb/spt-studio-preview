@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f1f0ec">
+<title>SPT STUDIO</title>
+<meta name="description" content="SPT STUDIO，AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SPT STUDIO","legalName":"广州土司新媒体有限公司","description":"AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具","address":{"@type":"PostalAddress","addressLocality":"广州","addressCountry":"CN"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500;900&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#s0">SPT STUDIO</a>
+  <span class="mono" id="stepNo">01 / 11</span>
+  <nav><a href="#s1">片库</a><a href="#s3">服务</a><a href="#s8">工具</a><a href="#s10">询价</a></nav>
+</header>
+
+<div class="frame" id="frame" aria-hidden="true"><video id="clip" muted loop playsinline preload="none"></video><button class="play" id="playBtn" tabindex="-1" aria-label="播放这部片"></button></div>
+
+<main>
+  <section class="step" id="s0" data-shape="SPT"><h1 class="sr">SPT STUDIO</h1>
+    <div class="cap"><p><b>AI 内容工作室</b><i>AI content studio</i></p><p><b>内容 × 搭建</b><i>Content × Build</i></p><p><b>广州</b><i>Guangzhou</i></p></div></section>
+  <section class="step" id="s1" data-shape="片库"><h2 class="sr">片库</h2>
+    <div class="cap"><p><b>七部片</b><i>Seven films</i></p></div></section>
+  <section class="step" id="s2" data-shape="@frame">
+    <div class="cap films"><ol id="filmList"></ol><p class="mono" id="filmInfo"></p></div></section>
+  <section class="step" id="s3" data-shape="剪辑"><h2 class="sr">服务：剪辑</h2><div class="cap"><p><b>内容</b><i>Editing</i></p><p class="mono">01 / 05</p></div></section>
+  <section class="step" id="s4" data-shape="AI 电影"><h2 class="sr">服务：AI 电影</h2><div class="cap"><p><b>内容</b><i>AI films</i></p><p class="mono">02 / 05</p></div></section>
+  <section class="step" id="s5" data-shape="网站"><h2 class="sr">服务：网站</h2><div class="cap"><p><b>搭建</b><i>Websites</i></p><p class="mono">03 / 05</p></div></section>
+  <section class="step" id="s6" data-shape="Agent|工作流"><h2 class="sr">服务：Agent 工作流</h2><div class="cap"><p><b>搭建</b><i>Agent workflows</i></p><p class="mono">04 / 05</p></div></section>
+  <section class="step" id="s7" data-shape="自定义|工具"><h2 class="sr">服务：自定义工具</h2><div class="cap"><p><b>搭建</b><i>Custom tools</i></p><p class="mono">05 / 05</p></div></section>
+  <section class="step" id="s8" data-shape="SPT|Canvas"><h2 class="sr">SPT Canvas</h2><div class="cap"><p><b>AI 视频创作画布</b><i>AI video creation canvas</i></p><p><b>自研工具</b><i>Built in-house</i></p></div></section>
+  <section class="step" id="s9" data-shape="SPT|Publish"><h2 class="sr">SPT Publish</h2><div class="cap"><p><b>多平台内容发布</b><i>Xiaohongshu · Douyin · Instagram · TikTok</i></p><p><b>会员即将开放</b><i>Membership opening soon</i></p></div></section>
+  <section class="step" id="s10" data-shape="SPT|STUDIO"><h2 class="sr">询价</h2><div class="cap"><p><b>按项目报价</b><i>Priced per project</i></p><p><b>广州土司新媒体有限公司</b><i>© 2026 SPT STUDIO</i></p></div></section>
+</main>
+
+<dialog class="player" id="player" aria-labelledby="pName">
+  <button class="close" id="pClose">关闭</button>
+  <video id="pVideo" controls playsinline></video>
+  <p><b id="pName"></b><span class="mono" id="pNote"></span></p>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>
