@@ -1,0 +1,139 @@
+/* 字体：原样 = Noto Sans SC + Archivo Black + IBM Plex Mono；相纸 = Noto Serif SC + Noto Sans SC + DM Serif Display + JetBrains Mono；冲印 = Noto Sans SC + Anton + Space Mono */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@700;900&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&family=Anton&family=Space+Mono:wght@400;700&display=swap");
+
+:root{
+  --页边:clamp(16px,3.4vw,48px);
+  --错开:90ms;
+}
+
+/* 原样：炭墨底、骨白字、琥珀只给渲染线、播放和询价；快出慢停 */
+[data-搭配="原样"] {
+  --底: #181C20;
+  --字: #F4EDDF;
+  --强调: #E08A42;
+  --标题字体: "Noto Sans SC", sans-serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "IBM Plex Mono", monospace;
+  --字标字体: "Archivo Black", sans-serif;
+  --缓动-主: cubic-bezier(.2,.8,.2,1);
+  --缓动-出: cubic-bezier(.6,0,.9,.25);
+  --缓动-换: cubic-bezier(.32,.72,0,1);
+  --时长-快: 200ms;
+  --时长-中: 480ms;
+  --时长-慢: 900ms;
+  --进场距离: 28px;
+  --字次: rgba(244,237,223,.78);
+  --字弱: rgba(244,237,223,.5);
+  --线: rgba(244,237,223,.16);
+  --片基: #111417;
+  --胶片底: #181C20;
+  --齿孔色: rgba(244,237,223,.42);
+  --强调上字: #181C20;
+  --画上字: #F4EDDF;
+  --画上底: rgba(17,20,23,.62);
+  --幕: rgba(10,12,14,.92);
+  --灰模滤镜: brightness(.78) contrast(1.05);
+  --标题字重: 900;
+  --颗粒不透明: .055;
+  --颗粒时长: 500ms;
+  --颗粒步进: steps(1);
+  --扫线时长: 2200ms;
+  --渲染线停位: 62;
+  --弹簧刚度: 300;
+  --弹簧阻尼: 13.5;
+  --换词间隔: 1800ms;
+  --换词出: 480ms;
+  --换词进: 860ms;
+  --对照扫线: 1600ms;
+  --点亮间隔: 650ms;
+  --流程每跳: 560ms;
+  --播放层开: 340ms;
+}
+
+/* 相纸：米白相纸底、近黑字、氧化红；胶片带是一条深色底片横在纸上；缓进缓出 */
+[data-搭配="相纸"] {
+  --底: #ECE6DA;
+  --字: #1A1B1D;
+  --强调: #A8361A;
+  --标题字体: "Noto Serif SC", serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "JetBrains Mono", monospace;
+  --字标字体: "DM Serif Display", serif;
+  --缓动-主: cubic-bezier(.45,0,.25,1);
+  --缓动-出: cubic-bezier(.55,0,.75,.3);
+  --缓动-换: cubic-bezier(.45,0,.25,1);
+  --时长-快: 260ms;
+  --时长-中: 640ms;
+  --时长-慢: 1200ms;
+  --进场距离: 18px;
+  --字次: #4A4844;
+  --字弱: rgba(26,27,29,.45);
+  --线: rgba(26,27,29,.18);
+  --片基: #121315;
+  --胶片底: #1C1D1F;
+  --齿孔色: rgba(236,230,218,.5);
+  --强调上字: #FFF8EE;
+  --画上字: #F6F0E4;
+  --画上底: rgba(18,19,21,.6);
+  --幕: rgba(22,21,19,.94);
+  --灰模滤镜: brightness(.9) contrast(1);
+  --标题字重: 900;
+  --颗粒不透明: .07;
+  --颗粒时长: 900ms;
+  --颗粒步进: steps(1);
+  --扫线时长: 2800ms;
+  --渲染线停位: 55;
+  --弹簧刚度: 160;
+  --弹簧阻尼: 22;
+  --换词间隔: 2400ms;
+  --换词出: 560ms;
+  --换词进: 1100ms;
+  --对照扫线: 2200ms;
+  --点亮间隔: 900ms;
+  --流程每跳: 760ms;
+  --播放层开: 460ms;
+}
+
+/* 冲印：暗房安全灯红、窄黑体字标、等宽打字机小字；带回弹 */
+[data-搭配="冲印"] {
+  --底: #150F0E;
+  --字: #F3E6D8;
+  --强调: #E5533D;
+  --标题字体: "Noto Sans SC", sans-serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "Space Mono", monospace;
+  --字标字体: "Anton", sans-serif;
+  --缓动-主: cubic-bezier(.3,1.35,.5,1);
+  --缓动-出: cubic-bezier(.7,0,.85,.3);
+  --缓动-换: cubic-bezier(.3,1.25,.5,1);
+  --时长-快: 160ms;
+  --时长-中: 380ms;
+  --时长-慢: 700ms;
+  --进场距离: 36px;
+  --字次: #C9B9AA;
+  --字弱: rgba(243,230,216,.48);
+  --线: rgba(229,83,61,.22);
+  --片基: #0C0807;
+  --胶片底: #150F0E;
+  --齿孔色: rgba(229,83,61,.55);
+  --强调上字: #150F0E;
+  --画上字: #F3E6D8;
+  --画上底: rgba(12,8,7,.66);
+  --幕: rgba(12,6,5,.94);
+  --灰模滤镜: brightness(.62) sepia(.5) hue-rotate(-28deg) saturate(1.6);
+  --标题字重: 900;
+  --颗粒不透明: .08;
+  --颗粒时长: 320ms;
+  --颗粒步进: steps(1);
+  --扫线时长: 1600ms;
+  --渲染线停位: 66;
+  --弹簧刚度: 420;
+  --弹簧阻尼: 11;
+  --换词间隔: 1400ms;
+  --换词出: 360ms;
+  --换词进: 640ms;
+  --对照扫线: 1200ms;
+  --点亮间隔: 480ms;
+  --流程每跳: 420ms;
+  --播放层开: 300ms;
+}

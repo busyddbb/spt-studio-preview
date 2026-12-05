@@ -15,6 +15,11 @@
       "id": "spt-film-credits-v01",
       "title": "渔火片头 · 动态影像官网",
       "preview": "templates/spt-film-credits-v01/"
+    },
+    "raw-to-final": {
+      "id": "spt-raw-to-final-v01",
+      "title": "原片成片 · 渲染线胶片官网",
+      "preview": "templates/spt-raw-to-final-v01/"
     }
   }
 }
