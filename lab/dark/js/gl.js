@@ -1,4 +1,4 @@
-// 暗场的 WebGL 层：入口和服务屏的点阵背景、片云、弯曲片墙
+// 暗场的 WebGL 层：入口和服务屏的点阵背景、弯曲片墙
 // 一个上下文、一个循环、只画当前这屏；没有变化就不画
 import * as THREE from './vendor/three.module.min.js';
 
@@ -60,10 +60,6 @@ void main(){
   float k=uBright*vShade;c*=k;
   gl_FragColor=vec4(c,a);
 }`;
-
-const CLOUD_VS = `varying vec2 vUv;varying float vShade;uniform vec2 uSize;uniform float uNear,uFar;
-void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position.xy*uSize,0.,1.);float dp=-mv.z;
-vShade=1.-smoothstep(uNear,uFar,dp)*.82;gl_Position=projectionMatrix*mv;}`;
 
 const GRID_VS = `varying vec2 vUv;varying float vShade;uniform vec2 uSize,uCenter;uniform float uBend,uRmax;
 void main(){vUv=uv;vec3 p=vec3(position.xy*uSize+uCenter,0.);float r2=dot(p.xy,p.xy);p.z=-uBend*r2;
@@ -164,77 +160,6 @@ export async function createGL(canvas, cfg) {
   // 竖屏用 tall 版
   const entry = entryImages.length ? bgScene(() => entryImages.map(e => (H > W && tex[e.tall]) ? e.tall : e.wide), Object.assign({ per: 8, fade: 1.5 }, entryLook)) : null;
   const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5, gray: true, warm: .22 });
-
-  // ---------- 片云 ----------
-  const cloud = (() => {
-    const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 10, 20000);
-    const group = new THREE.Group(); scene.add(group);
-    const geo = new THREE.PlaneGeometry(1, 1);
-    const pool = [];
-    films.forEach((f, fi) => f.stills.forEach((s, si) => pool.push({ f, s, k: si * 10 + fi })));
-    pool.sort((a, b) => a.k - b.k);
-    let rnd = 7;
-    const rng = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
-    const items = [];
-    const N = phone ? 12 : 24;
-    const ARS = [3 / 4, 4 / 5, 1, 4 / 3, 16 / 10, 3 / 4];
-    for (let i = 0; i < N; i++) {
-      const p = pool[i % pool.length];
-      const ar = p.f.portrait ? 9 / 16 : ARS[i % ARS.length];
-      const u = {
-        uTex: { value: tex[p.s] }, uLabel: { value: null }, uHasLabel: { value: 0 }, uTexAsp: { value: asp(p.s) }, uCrop: { value: NOCROP() },
-        uSize: { value: new THREE.Vector2(1, 1) }, uRad: { value: 12 }, uBright: { value: 1 }, uResolve: shared.uResolve, uSeed: { value: i * 3.7 },
-        uNear: { value: 1 }, uFar: { value: 2 },
-      };
-      const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: CLOUD_VS, fragmentShader: PLANE_FS, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-      const it = { m, u, ar, f: p.f, s: p.s, base: { x: rng() * 2 - 1, y: rng() * 2 - 1, z: rng(), w: rng(), ry: rng() * 2 - 1, rx: rng() * 2 - 1, ph: rng() * 6.28 } };
-      if (i % 5 === 2) it.base.ry = it.base.ry > 0 ? 1.38 : -1.38; // 近乎侧对
-      items.push(it); group.add(m);
-    }
-    const st = { rotY: 0, rotX: 0, vY: 0, vX: 0, px: 0, py: 0, cx: 0, cy: 0, drag: false, ddx: 0, ddy: 0 };
-    let near = [];
-    function layout() {
-      const sc = W < 720 ? .62 : Math.min(1.15, W / 1440 + .1);
-      items.forEach(it => {
-        const b = it.base;
-        let x = b.x * W * .78, y = b.y * H * .66, z = -1500 + b.z * 1750;
-        if (Math.abs(x) < W * .2 && Math.abs(y) < H * .17 && z > -700) { x += Math.sign(x || 1) * W * .22; }
-        const w = (150 + b.w * 190) * sc;
-        it.w = w; it.h = w / it.ar;
-        if (it.f.portrait && it.w > 230 * sc) { it.w = 200 * sc; it.h = it.w / it.ar; }
-        it.pos = { x, y, z };
-        it.u.uSize.value.set(it.w, it.h);
-        it.m.position.set(x, y, z);
-        it.m.rotation.set(b.rx * .22, b.ry * 1.05, (b.w - .5) * .08);
-        it.u.uNear.value = D * .7; it.u.uFar.value = D + 1700;
-      });
-      // 最近的两张（手机一张）换成活动片段，片子不重复
-      const seen = new Set(); near = [];
-      for (const it of items.slice().sort((a, b) => b.pos.z - a.pos.z)) { if (near.length >= MAXV) break; if (!seen.has(it.f.clip)) { seen.add(it.f.clip); near.push(it); } }
-    }
-    return {
-      scene, cam, items, st, near: () => near,
-      resize() { cam.aspect = W / H; cam.fov = 35; cam.position.set(0, 0, D); cam.updateProjectionMatrix(); layout(); },
-      wantVideos() { near.forEach(it => { vid(it.f).want = true; }); },
-      update(t, dt, moving) {
-        let ch = false;
-        near.forEach(it => {
-          const o = vids[it.f.clip]; const live = o && o.want && o.ready;
-          const tv = live ? o.t : tex[it.s];
-          if (it.u.uTex.value !== tv) { it.u.uTex.value = tv; it.u.uTexAsp.value = live ? clipAsp(it.f) : asp(it.s); it.u.uCrop.value = live ? clipCrop(it.f) : NOCROP(); ch = true; }
-        });
-        if (st.ddx || st.ddy) { st.vY = st.ddx * .0035; st.vX = st.ddy * .002; st.rotY += st.vY; st.rotX += st.vX; st.ddx = st.ddy = 0; ch = true; }
-        if (!st.drag) { st.rotY += st.vY; st.rotX += st.vX; st.vY *= .94; st.vX *= .94; if (moving) st.rotY += dt * .018; }
-        st.rotX = Math.max(-.35, Math.min(.35, st.rotX)); if (!st.drag) st.rotX *= .985;
-        group.rotation.y = st.rotY; group.rotation.x = st.rotX;
-        if (moving) items.forEach(it => { it.m.position.y = it.pos.y + Math.sin(t * .35 + it.base.ph) * 10; });
-        const tx = st.px * 70 - st.cx, ty = st.py * 45 - st.cy;
-        st.cx += tx * .05; st.cy += ty * .05;
-        cam.position.set(st.cx, -st.cy, D); cam.lookAt(0, 0, -300);
-        return ch || moving || st.drag || Math.abs(st.vY) + Math.abs(st.vX) > 1e-5 || Math.abs(tx) + Math.abs(ty) > .05 || Math.abs(st.rotX) > 1e-4;
-      },
-    };
-  })();
 
   // ---------- 片墙 ----------
   const grid = (() => {
@@ -376,23 +301,12 @@ export async function createGL(canvas, cfg) {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); OX = r.left; OY = r.top;
     D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(35 / 2));
     renderer.setSize(W, H, false);
-    if (entry) entry.resize(); intro.resize(); cloud.resize(); grid.resize();
+    if (entry) entry.resize(); intro.resize(); grid.resize();
     dirty = true;
   }
 
   // ---------- 输入：事件里只记数，计算放到帧里 ----------
   const edgeTouch = () => false; // 上下滑永远是翻屏；手指拖动只算左右
-  (function cloudInput() {
-    const el = sections.cloud; let last = null, id = null;
-    el.addEventListener('pointerdown', e => { if (e.button || edgeTouch(e)) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); kick(); });
-    el.addEventListener('pointermove', e => {
-      cloud.st.px = (e.clientX - OX) / W * 2 - 1; cloud.st.py = (e.clientY - OY) / H * 2 - 1;
-      if (cloud.st.drag && e.pointerId === id) { cloud.st.ddx += e.clientX - last[0]; if (e.pointerType !== 'touch') cloud.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY]; }
-      kick();
-    }, { passive: true });
-    const up = () => { cloud.st.drag = false; id = null; };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  })();
   (function gridInput() {
     const el = sections.works; let last = null, start = null, id = null, moved = 0, lt = 0;
     el.addEventListener('pointerdown', e => {
@@ -423,12 +337,11 @@ export async function createGL(canvas, cfg) {
 
   // ---------- 循环 ----------
   let current = null, raf = 0, last = 0, time = 0, paused = false, dirty = true, resolveT = 1, hidden = false, lost = false;
-  const SC = { intro, cloud, works: grid }; if (entry) SC.enter = entry;
+  const SC = { intro, works: grid }; if (entry) SC.enter = entry;
   // 只放该放的片段；新帧最多 30 帧/秒传一次
   function syncVideos(now) {
     Object.values(vids).forEach(o => o.want = false);
     if (!paused && !hidden) {
-      if (current === 'cloud') cloud.wantVideos();
       if (current === 'works' && grid.st.active) vid(films[grid.st.active.fi]).want = true;
     }
     let up = false, playing = false;
@@ -467,7 +380,7 @@ export async function createGL(canvas, cfg) {
   resize();
 
   // ---------- 预热：先编译全部着色器，空闲时把贴图传上显卡 ----------
-  [entry, intro, cloud, grid].filter(Boolean).forEach(s => { try { renderer.compile(s.scene, s.cam); } catch (e) {} });
+  [entry, intro, grid].filter(Boolean).forEach(s => { try { renderer.compile(s.scene, s.cam); } catch (e) {} });
   const queue = [];
   const enqueue = list => list.forEach(t => { if (t && !t.__up && !queue.includes(t)) queue.push(t); });
   function pump(dl) {
@@ -475,10 +388,9 @@ export async function createGL(canvas, cfg) {
     if (queue.length) idle(pump);
   }
   const sceneTex = name => name === 'enter' ? (entry ? entry.list().map(k => tex[k]) : []) : name === 'intro' ? introStills.map(k => tex[k])
-    : name === 'cloud' ? cloud.items.map(it => tex[it.s]) : name === 'works' ? films.flatMap(f => f.stills.map(k => tex[k])).concat(grid.labels) : [];
+    : name === 'works' ? films.flatMap(f => f.stills.map(k => tex[k])).concat(grid.labels) : [];
   function prewarm(name) {
     enqueue(sceneTex(name)); idle(pump);
-    if (name === 'cloud' && !phone) cloud.near().forEach(it => vid(it.f));
   }
   const ORDER = ['enter', 'intro', 'cloud', 'works', 'tools', 'studio'];
 
@@ -499,7 +411,7 @@ export async function createGL(canvas, cfg) {
       Object.keys(SC).forEach(n => enqueue(sceneTex(n))); idle(pump);
     },
     setPaused(p) { paused = p; syncVideos(performance.now()); dirty = true; kick(); },
-    fling(vx, vy) { if (current === 'works') { grid.st.vx = vx; grid.st.vy = vy; kick(); } if (current === 'cloud') { cloud.st.vY = vx * .002; kick(); } },
+    fling(vx, vy) { if (current === 'works') { grid.st.vx = vx; grid.st.vy = vy; kick(); } },
     stats,
   };
 }
