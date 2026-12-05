@@ -26,8 +26,8 @@ const ENTRY_IMAGES = [
 ];
 // 文件还没到时的占位
 const ENTRY_PLACEHOLDER = [{ wide: 'media/stills/e-1.webp', tall: 'media/stills/e-1.webp' }];
-const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .08 : .1, warm: .03, ht: .2, zoom: .04 };
-const LOOK_STILL = { dim: .5, shimmer: .3, warm: .38, ht: .86 };
+const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .08 : .1, warm: 0, ht: .2, zoom: .04 };
+const LOOK_STILL = { dim: .5, shimmer: .3, warm: .3, ht: .86 };   // warm = 冷紫色调的量
 const probe = src => new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = src; });
 async function resolveEntry() {
   const ok = [];
@@ -57,26 +57,17 @@ setVH(); addEventListener('resize', setVH); addEventListener('orientationchange'
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
 // ---------- 构建 DOM ----------
-const play = '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>';
+const meta = f => `${f.type} · <span class="meta-len">▶ ${f.len}</span>`;
 function filmCard(f, still) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sc f px-hover';
   b.style.setProperty('--ar', f.portrait ? '9/16' : '4/3');
   b.setAttribute('aria-label', `播放 ${f.title}`);
-  b.innerHTML = `<img src="media/stills/${still}.webp" alt="" loading="lazy"><span class="lb"><span class="play">${play}</span><span><b>${f.title}</b><span class="lat">${f.type} · ${f.len}</span></span></span>`;
+  b.innerHTML = `<img src="media/stills/${still}.webp" alt="" loading="lazy"><span class="lb"><b>${f.title}</b><span class="lat">${meta(f)}</span></span>`;
   b.addEventListener('click', () => openPlayer(f, b));
   return b;
 }
-function textCard(h, en, items) {
-  const d = document.createElement('div'); d.className = 'sc t';
-  d.innerHTML = `<h4>${h}</h4><p class="lat">${en}</p><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
-  return d;
-}
 (function buildStrips() {
-  const ts = $('#toolStrip');
-  ts.append(textCard('内容', 'CONTENT', ['剪辑', 'AI 电影']), filmCard(FILMS[0], '270-1'),
-    textCard('搭建', 'BUILD', ['网站', 'Agent 工作流', '自定义工具']), filmCard(FILMS[2], '282-2'),
-    filmCard(FILMS[1], '269-4'), filmCard(FILMS[4], '271-3'));
   const cs = $('#closeStrip');
   [[6, '343-4'], [3, '272-1'], [2, '282-3'], [0, '270-2'], [5, '267-4'], [1, '269-2'], [4, '271-4']].forEach(([i, s]) => cs.append(filmCard(FILMS[i], s)));
   const wl = $('#worksList');
@@ -87,7 +78,7 @@ function textCard(h, en, items) {
 const stack = $('#stack');
 const cards = SERVICES.map((s, i) => {
   const c = document.createElement('article'); c.className = 'card panel';
-  c.innerHTML = `<div class="th"><img src="media/stills/${s.img}.webp" alt=""></div><div class="tx"><p class="row lat"><span>${s.lab}</span><span>0${i + 1}/05</span></p><h3>${s.w}</h3><p class="en">${s.en}</p></div>`;
+  c.innerHTML = `<div class="th"><img src="media/stills/${s.img}.webp" alt=""></div><div class="tx"><p class="row lat"><span>${s.lab}</span><span class="num">0${i + 1}/05</span></p><h3>${s.w}</h3><p class="en">${s.en}</p></div>`;
   stack.append(c); return c;
 });
 let top = 0, stackT = 0;
@@ -124,29 +115,40 @@ function fillEntryFallback(ent) {
 let fbT = 0;
 setInterval(() => { if (!root.classList.contains('nogl') || paused || rm) return; fbT++; if (SCENES[cur] === 'intro' && fbT % 5 === 0) fbIntro(); if (SCENES[cur] === 'enter' && fbT % 8 === 0) fbEnter(); }, 1000);
 
-// ---------- 入口字标铺满 ----------
-// 桌面上把「进入」放在人物脸下方、字标字母上方；碰到星号就往右让
-function placePill() {
-  const btn = $('.enter-btn'); btn.style.top = ''; btn.style.marginLeft = '';
-  const W = stage.clientWidth, H = stage.clientHeight;
-  if (W <= 720 || H < 520) return;
-  const sr = stage.getBoundingClientRect(), wm = $('.wordmark').getBoundingClientRect(), ast = $('.ast-big').getBoundingClientRect();
-  const fs = parseFloat($('.wordmark').style.fontSize) || 100;
-  const lettersTop = wm.top - sr.top + fs * .27, bh = btn.offsetHeight;
-  const bottom = lettersTop - 14, top = Math.max(H * .5, bottom - bh);
-  btn.style.top = (top + bh / 2) + 'px';
-  const left = W / 2 - btn.offsetWidth / 2, astR = ast.right - sr.left, astT = ast.top - sr.top;
-  if (top + bh > astT && left < astR + 12 && ast.left - sr.left < left + btn.offsetWidth) btn.style.marginLeft = (astR + 12 - left) + 'px';
+// ---------- 入口字标：第一次出现时一笔笔画出来，之后不动 ----------
+const wordmark = $('.wordmark');
+if (!rm) wordmark.classList.add('pre');
+// 小标志眨眼：每 5 秒一次，120ms
+if (!rm) setInterval(() => { const b = $('.brand'); b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 160); }, 5000);
+// 入口：点或轻触任意处、滚动、上滑、回车都进入
+sections.enter.addEventListener('click', e => { if (!e.target.closest('a,button')) go(1); });
+if (matchMedia('(pointer: coarse)').matches) $('.enter-hint .lat').innerHTML = '<b>上滑进入</b> Swipe';
+
+// ---------- 工具：五步流水线，粉色小点沿线走，节点依次点亮 ----------
+const pipe = $('#pipe');
+let pipeAnims = [];
+function buildPipe() {
+  pipeAnims.forEach(a => a.cancel()); pipeAnims = [];
+  if (rm || !pipe.animate) { pipe.classList.add('all-lit'); return; }
+  const vert = matchMedia('(max-width:720px)').matches, D = 10000, it = { duration: D, iterations: Infinity };
+  const tf = p => vert ? `translateY(${p})` : `translateX(${p})`;
+  const A = (el, kf) => pipeAnims.push(el.animate(kf, it));
+  A($('.pipe-run', pipe), [
+    { transform: tf('-100%'), opacity: 0, offset: 0 }, { transform: tf('-100%'), opacity: 1, offset: .02 },
+    { transform: tf('0%'), opacity: 1, offset: .8 }, { transform: tf('0%'), opacity: 0, offset: .88 }, { transform: tf('0%'), opacity: 0, offset: 1 }]);
+  const lit = (el, from, to, t, easing = 'ease-out') => A(el, [
+    { opacity: from, offset: 0 }, { opacity: from, offset: Math.max(0, t - .001), easing }, { opacity: to, offset: Math.min(t + .05, .86) },
+    { opacity: to, offset: .9 }, { opacity: from, offset: .97 }, { opacity: from, offset: 1 }]);
+  $$('.node', pipe).forEach((n, i) => {
+    const t = i * .2;   // 第 0、2、4、6、8 秒点亮
+    lit($('.dot i', n), 0, 1, t); lit($('.lab', n), .42, 1, t);
+    lit($('.th img', n), .12, 1, t, 'steps(4, end)'); lit($('.dz', n), 1, 0, t + .01, 'steps(4, end)');
+  });
+  lit($('.pub-row', pipe), .55, 1, .84);
+  pipeRun(SCENES[cur] === 'tools');
 }
-function fitWordmark() {
-  const wm = $('.wordmark'); const avail = wm.clientWidth;
-  wm.style.fontSize = '100px';
-  const w = [...wm.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0);
-  const full = avail / w * 100 * .985, cap = stage.clientHeight * (stage.clientHeight < 520 ? .22 : .42);
-  wm.style.fontSize = Math.min(full, cap) + 'px';
-  wm.style.justifyContent = full > cap ? 'flex-start' : '';
-  placePill();
-}
+function pipeRun(on) { pipeAnims.forEach(a => { if (on) { a.currentTime = 0; a.play(); } else a.pause(); }); }
+matchMedia('(max-width:720px)').addEventListener('change', buildPipe);
 
 // ---------- 场景切换 ----------
 const prog = $('#prog'), count = $('#count');
@@ -179,11 +181,13 @@ function show(i, instant) {
   $$('button', prog).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   if (gl) gl.show(SCENES[i], quick);
   stackRun(SCENES[i] === 'intro');
+  pipeRun(SCENES[i] === 'tools');
   // 像素出现：先读完位置再写
   const els = $$('[data-px]', next);
   if (quick) els.forEach(e => e.classList.add('shown'));
   else px.burstAll(els.map((e, k) => [e, 180 + k * 70]));
   if (SCENES[i] === 'works' && !gl) centerFallbackGrid();
+  if (SCENES[i] === 'enter' && wordmark.classList.contains('pre')) wordmark.classList.add('draw');
   clearTimeout(settleT);
   settleT = setTimeout(() => { if (gl && gl.settled) gl.settled(SCENES[i]); }, quick ? 300 : TRANS + 120);
 }
@@ -236,7 +240,7 @@ function tryStep(d) {
 
 addEventListener('keydown', e => {
   const k = e.key;
-  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); if ($('#menu').open) closeModal($('#menu')); else openMenu($('#menuBtn')); return; }
+  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); if ($('#menu').open) closeModal($('#menu')); else openMenu(document.activeElement); return; }
   if (anyModal() || e.target.closest('input,textarea')) return;
   if (['ArrowDown', 'PageDown'].includes(k) || (k === ' ' && !e.target.closest('button'))) { e.preventDefault(); step(1); }
   else if (['ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); step(-1); }
@@ -249,24 +253,13 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }
   const q = e.target.closest('[data-enquire]'); if (q) { openModal($('#enquire'), q); return; }
 });
-$('#menuBtn').addEventListener('click', e => openMenu(e.currentTarget));
 
 // 悬停散开
 stage.addEventListener('pointerover', e => {
   if (rm || paused || e.pointerType !== 'mouse') return;
-  const el = e.target.closest('.btn-p,.sc.f,.tool');
+  const el = e.target.closest('.lnk-xl,.sc.f');
   if (!el || el.contains(e.relatedTarget)) return;
   px.scatter(e.clientX, e.clientY, 8);
-});
-
-// 动效开关
-$('#motionBtn').addEventListener('click', e => {
-  paused = !paused; root.classList.toggle('still', paused);
-  e.currentTarget.setAttribute('aria-pressed', String(paused));
-  $('#motionState').textContent = paused ? '关' : '开';
-  if (gl) gl.setPaused(paused);
-  stackRun(SCENES[cur] === 'intro');
-  $$('.grid-css video').forEach(v => paused ? v.pause() : null);
 });
 
 // ---------- 弹窗 ----------
@@ -300,8 +293,8 @@ $('#enqForm').addEventListener('submit', e => { e.preventDefault(); $('#enqDone'
 const ml = $('#menuList');
 MENU.forEach(([zh, en], i) => {
   const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
-  b.innerHTML = `<span class="n lat">0${i + 1}</span><span class="zh">${zh}</span><span class="en lat">${en}</span>`;
-  b.addEventListener('click', () => { closeModal($('#menu')); if (i === 5) { go(5); setTimeout(() => openModal($('#enquire'), $('.close-info .btn')), TRANS); } else go(i); });
+  b.innerHTML = `<span class="n num">0${i + 1}</span><span class="zh">${zh}</span><span class="en lat">${en}</span>`;
+  b.addEventListener('click', () => { closeModal($('#menu')); if (i === 5) { go(5); setTimeout(() => openModal($('#enquire'), $('.close-info .lnk-xl')), TRANS); } else go(i); });
   li.append(b); ml.append(li);
 });
 function openMenu(from) {
@@ -318,7 +311,7 @@ ml.addEventListener('keydown', e => {
 // 播放器
 function openPlayer(f, from) {
   const v = $('#pVideo'), fr = $('#pFrame'), note = $('#pNote');
-  $('#pTitle').textContent = f.title; $('#pMeta').textContent = `${f.type} · ${f.len}`;
+  $('#pTitle').textContent = f.title; $('#pMeta').innerHTML = meta(f);
   fr.className = 'p-frame' + (f.portrait ? ' pt' : '');
   v.poster = `media/stills/${f.stills[0]}.webp`;
   note.className = 'p-note lat'; note.textContent = '';
@@ -352,7 +345,7 @@ function buildFallbacks() {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const f = FILMS[(c + r * 3) % FILMS.length];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
-    b.innerHTML = `<img src="media/stills/${f.stills[(r + c) % f.stills.length]}.webp" alt=""><span class="tt">${f.title}</span><span class="tg lat">${f.type} · ${f.len}</span>`;
+    b.innerHTML = `<img src="media/stills/${f.stills[(r + c) % f.stills.length]}.webp" alt=""><span class="tt">${f.title}</span><span class="tg lat">${meta(f)}</span>`;
     b.addEventListener('click', ev => { if (!g.dataset.moved) openPlayer(f, b); });
     wrap.append(b);
   }
@@ -377,11 +370,12 @@ function toFallback() {
 // ---------- 启动 ----------
 async function boot() {
   // 两种字先到位，免得中途换字重排
-  const zh = FILMS.map(f => f.title).join('') + SERVICES.map(s => s.w).join('') + MENU.map(m => m[0]).join('') + '服务片场作品工具询价目录关闭进入继续返回提交';
+  const zh = FILMS.map(f => f.title + f.type).join('') + SERVICES.map(s => s.w + s.lab).join('') + MENU.map(m => m[0]).join('') + '服务片场作品工具询价关闭提交滚动上滑进入脚本分镜生成剪辑发布一张画布完整工作流视频创作多平台内容会员即将开放优先体验案例库社区模板小红书抖音按项目报价广州';
   try {
     await Promise.race([Promise.all([
-      document.fonts.load('900 64px "Noto Serif SC"', zh), document.fonts.load('700 24px "Noto Serif SC"', zh),
-      document.fonts.load('900 100px "Inter Tight"', 'spt'), document.fonts.load('300 100px "Inter Tight"', 'studio'), document.fonts.load('500 12px "Inter Tight"', 'AZ'),
+      document.fonts.load('900 64px "Noto Sans SC"', zh), document.fonts.load('700 24px "Noto Sans SC"', zh), document.fonts.load('500 15px "Noto Sans SC"', zh),
+      document.fonts.load('800 28px "Geist SPT"', 'SPT'), document.fonts.load('500 12px "Geist SPT"', 'AZ'),
+      document.fonts.load('400 12px "Geist Mono SPT"', '0123456789:/▶'),
     ]), new Promise(r => setTimeout(r, 3000))]);
   } catch (e) {}
   const ent = await resolveEntry();
@@ -400,11 +394,10 @@ async function boot() {
   }
   if (!gl) { root.classList.add('nogl'); buildFallbacks(); }
   root.classList.add('ready');
-  fitWordmark();
   show(idxFromHash(), true);
+  buildPipe();
   // 首屏也像素出现
   if (!rm) px.burstAll($$('[data-px]', sections[SCENES[cur]]).map((e, k) => [e, 120 + k * 80]));
-  let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(fitWordmark, 120); });
   if (fpsOn) fpsStart();
 }
 

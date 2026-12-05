@@ -16,7 +16,7 @@ vec2 cover(vec2 uv,float ta,float z,vec2 pan){float sa=uRes.x/uRes.y;vec2 s=vec2
 vec3 img(vec2 uv){
   vec3 c=texture2D(uA,cover(uv,uAspA,uZoomA,uPanA)).rgb;c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),uGrayA);
   if(uMix>0.){vec3 b=texture2D(uB,cover(uv,uAspB,uZoomB,uPanB)).rgb;b=mix(b,vec3(dot(b,vec3(.299,.587,.114))),uGrayB);c=mix(c,b,uMix);}
-  float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(1.1,.97,.82),uWarm);}
+  float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(.9,.86,1.16),uWarm);}
 void main(){
   vec2 px=vUv*uRes;
   float rs=clamp(uResolve,0.,1.);
@@ -57,7 +57,7 @@ void main(){
   vec3 c=texture2D(uTex,uCrop.xy+uv*uCrop.zw).rgb;
   if(uHasLabel>.5){vec4 L=texture2D(uLabel,vUv);c=mix(c,L.rgb,L.a);}
   if(rs<.999){vec2 cl=floor(vUv*vec2(26.,26./pa));float hv=hash(cl+uSeed);c*=smoothstep(hv-.1,hv,rs*1.15);}
-  c*=uBright*vShade;
+  float k=uBright*vShade;c*=k;c=mix(c,c*vec3(.9,.88,1.12),(1.-k)*.9);
   gl_FragColor=vec4(c,a);
 }`;
 
@@ -152,7 +152,7 @@ export async function createGL(canvas, cfg) {
   }
   // 竖屏用 tall 版
   const entry = bgScene(() => entryImages.map(e => (H > W && tex[e.tall]) ? e.tall : e.wide), Object.assign({ per: 8, fade: 1.5 }, entryLook));
-  const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5, gray: true });
+  const intro = bgScene(introStills, { dim: .34, shimmer: .1, per: 5.5, gray: true, warm: .22 });
 
   // ---------- 片云 ----------
   const cloud = (() => {
@@ -172,7 +172,7 @@ export async function createGL(canvas, cfg) {
       const ar = p.f.portrait ? 9 / 16 : ARS[i % ARS.length];
       const u = {
         uTex: { value: tex[p.s] }, uLabel: { value: null }, uHasLabel: { value: 0 }, uTexAsp: { value: asp(p.s) }, uCrop: { value: NOCROP() },
-        uSize: { value: new THREE.Vector2(1, 1) }, uRad: { value: 6 }, uBright: { value: 1 }, uResolve: shared.uResolve, uSeed: { value: i * 3.7 },
+        uSize: { value: new THREE.Vector2(1, 1) }, uRad: { value: 12 }, uBright: { value: 1 }, uResolve: shared.uResolve, uSeed: { value: i * 3.7 },
         uNear: { value: 1 }, uFar: { value: 2 },
       };
       const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: CLOUD_VS, fragmentShader: PLANE_FS, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
@@ -236,20 +236,28 @@ export async function createGL(canvas, cfg) {
       const k = phone ? 1.5 : 2, w = Math.round(st.tw * k), h = Math.round(st.th * k);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d');
-      const gr = g.createLinearGradient(0, h * .5, 0, h); gr.addColorStop(0, 'rgba(10,8,6,0)'); gr.addColorStop(1, 'rgba(10,8,6,.7)');
+      const gr = g.createLinearGradient(0, h * .5, 0, h); gr.addColorStop(0, 'rgba(14,12,24,0)'); gr.addColorStop(1, 'rgba(14,12,24,.7)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
       const pad = Math.max(14, st.tw * .045) * k;
       const fs = Math.max(20, Math.min(24, st.tw * .055)) * k;
       const ms = 11 * k;
       g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-      g.fillStyle = 'rgba(244,237,223,.66)';
-      g.font = `500 ${ms}px "Inter Tight","PingFang SC",sans-serif`;
+      // 下行：类型（Geist 小字）· ▶ 时长（Geist Mono）
+      const base = h - pad;
+      g.fillStyle = 'rgba(185,176,216,.95)';
+      g.font = `500 ${ms}px "Geist SPT","Noto Sans SC","PingFang SC",sans-serif`;
       try { g.letterSpacing = `${ms * .08}px`; } catch (e) {}
-      g.fillText(`${f.type} · ${f.len}`.toUpperCase(), pad, h - pad);
-      g.fillStyle = '#f4eddf';
-      g.font = `700 ${fs}px "Noto Serif SC","Songti SC",serif`;
-      try { g.letterSpacing = `${fs * .02}px`; } catch (e) {}
-      g.fillText(f.title, pad, h - pad - ms * 1.9);
+      const head = `${f.type} · `;
+      g.fillText(head, pad, base);
+      const hx = pad + g.measureText(head).width;
+      g.fillStyle = '#efeaff';
+      g.font = `400 ${ms}px "Geist Mono SPT",ui-monospace,monospace`;
+      try { g.letterSpacing = `${ms * .02}px`; } catch (e) {}
+      g.fillText(`▶ ${f.len}`, hx, base);
+      // 上行：片名（Noto Sans SC 700）
+      g.font = `700 ${fs}px "Noto Sans SC","PingFang SC",sans-serif`;
+      try { g.letterSpacing = `${-fs * .01}px`; } catch (e) {}
+      g.fillText(f.title, pad, base - ms * 1.9);
       const t = new THREE.CanvasTexture(c); t.anisotropy = 2; return t;
     }
     function build() {
@@ -267,7 +275,7 @@ export async function createGL(canvas, cfg) {
       for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
         const u = {
           uTex: { value: null }, uLabel: { value: null }, uHasLabel: { value: 1 }, uTexAsp: { value: 1 }, uCrop: { value: NOCROP() },
-          uSize: { value: new THREE.Vector2(st.tw, st.th) }, uCenter: { value: new THREE.Vector2() }, uRad: { value: 8 },
+          uSize: { value: new THREE.Vector2(st.tw, st.th) }, uCenter: { value: new THREE.Vector2() }, uRad: { value: 14 },
           uBright: { value: .5 }, uResolve: shared.uResolve, uSeed: { value: (r * 31 + c) * 1.3 }, uBend: { value: 0 }, uRmax: { value: 1 },
         };
         const mat = mat0.clone(); mat.uniforms = u;
