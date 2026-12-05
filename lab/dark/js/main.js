@@ -245,6 +245,7 @@ let wLock = 0, wAcc = 0, wLastT = 0, wLastAbs = 0, wTail = false;
 stage.addEventListener('wheel', e => {
   if (anyModal()) return;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (e.shiftKey && SCENES[cur] === 'works') return;   // Shift+滚轮在片墙上是左右移
   const now = performance.now();
   const d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1), a = Math.abs(d);
   const gap = now - wLastT; wLastT = now;
@@ -256,13 +257,12 @@ stage.addEventListener('wheel', e => {
   if (Math.abs(wAcc) > 40) { const dir = Math.sign(wAcc); wAcc = 0; if (tryStep(dir)) { wLock = now + TRANS + 250; wTail = true; } }
 }, { passive: true });
 
-// 手指滑动：一次滑动只换一屏；片云和片墙上，只有从上下 18% 起手的竖向快滑才换屏
+// 手指滑动：一次滑动只换一屏。片墙能拖，只有快速竖甩（<260ms、>70px、竖向是横向两倍以上）才换屏，慢的都算拖墙
 let ts = null;
-const edgeZone = y => { const k = y / innerHeight; return k < .18 || k > .82; };
 stage.addEventListener('touchstart', e => {
   if (anyModal() || e.touches.length > 1) { ts = null; return; }
-  const t = e.touches[0]; const sc = SCENES[cur];
-  ts = { x: t.clientX, y: t.clientY, t: performance.now(), pan: sc === 'works', edge: edgeZone(t.clientY) };
+  const t = e.touches[0];
+  ts = { x: t.clientX, y: t.clientY, t: performance.now(), pan: SCENES[cur] === 'works' && !e.target.closest('.prog') };
 }, { passive: true });
 stage.addEventListener('touchmove', e => { if (e.touches.length > 1) ts = null; if (!e.target.closest('.strip')) e.preventDefault(); }, { passive: false });
 stage.addEventListener('touchcancel', () => { ts = null; }, { passive: true });
@@ -270,6 +270,7 @@ stage.addEventListener('touchend', e => {
   if (!ts) return; const s0 = ts; ts = null;
   const t = e.changedTouches[0]; const dx = t.clientX - s0.x, dy = t.clientY - s0.y, dt = Math.max(1, performance.now() - s0.t);
   const ay = Math.abs(dy), v = ay / dt;
+  if (s0.pan) { if (dt < 260 && ay > 70 && ay > 2 * Math.abs(dx)) tryStep(dy < 0 ? 1 : -1); return; }
   if (ay < Math.abs(dx) * 1.6) return;
   if (!(ay > 70 || (ay > 32 && v > .45))) return;
   tryStep(dy < 0 ? 1 : -1);
@@ -284,6 +285,9 @@ addEventListener('keydown', e => {
   const k = e.key;
   if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); if ($('#menu').open) closeModal($('#menu')); else openMenu(document.activeElement); return; }
   if (anyModal() || e.target.closest('input,textarea')) return;
+  // 片墙上方向键挪墙；PageUp / PageDown / 空格 / Home / End 照旧换屏
+  const AR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (AR && SCENES[cur] === 'works') { e.preventDefault(); if (gl) gl.nudge(AR[0], AR[1]); else if (window.nudgeFallback) window.nudgeFallback(AR[0], AR[1]); return; }
   if (['ArrowDown', 'PageDown'].includes(k) || (k === ' ' && !e.target.closest('button'))) { e.preventDefault(); step(1); }
   else if (['ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); step(-1); }
   else if (k === 'Home') go(0); else if (k === 'End') go(SCENES.length - 1);
@@ -382,14 +386,36 @@ function buildFallbacks() {
     b.addEventListener('click', ev => { if (!g.dataset.moved) openPlayer(f, b); });
     wrap.append(b);
   }
-  let ox = 0, oy = 0, st = null;
+  let ox = 0, oy = 0, st = null, vx = 0, vy = 0, sx = 0, sy = 0, hold = 0, raf = 0;
   const W = () => cols * (tw + 14), H = () => rows * (th + 14);
-  const apply = () => { wrap.style.transform = `translate(${ox}px,${oy}px)`; };
-  window.centerFallbackGrid = () => { ox = (g.clientWidth - W()) / 2; oy = (g.clientHeight - H()) / 2; apply(); mark(); };
+  const clampX = v => Math.min(0, Math.max(g.clientWidth - W(), v)), clampY = v => Math.min(0, Math.max(g.clientHeight - H(), v));
+  const apply = () => { wrap.style.transform = `translate3d(${ox.toFixed(1)}px,${oy.toFixed(1)}px,0)`; };
+  window.centerFallbackGrid = () => { ox = clampX((g.clientWidth - W()) / 2); oy = clampY((g.clientHeight - H()) / 2); vx = vy = 0; apply(); mark(); };
   const mark = () => { const cx = g.clientWidth / 2, cy = g.clientHeight / 2; [...wrap.children].forEach(t => { const r = t.getBoundingClientRect(), o = g.getBoundingClientRect(); t.classList.toggle('c', cx > r.left - o.left && cx < r.right - o.left && cy > r.top - o.top && cy < r.bottom - o.top); }); };
-  g.addEventListener('pointerdown', e => { st = [e.clientX - ox, e.clientY - oy, e.clientX, e.clientY]; delete g.dataset.moved; });
-  g.addEventListener('pointermove', e => { if (!st) return; if (Math.hypot(e.clientX - st[2], e.clientY - st[3]) > 6) g.dataset.moved = '1'; ox = Math.min(0, Math.max(g.clientWidth - W(), e.clientX - st[0])); oy = Math.min(0, Math.max(g.clientHeight - H(), e.clientY - st[1])); apply(); });
-  addEventListener('pointerup', () => { if (st) { st = null; mark(); } });
+  // 和 WebGL 片墙同一套：指针离中心越远走得越快（中间 18% 不动），拖动有惯性，横向滚轮、方向键都能挪
+  const steerOf = n => { const a = Math.abs(n); if (a <= .18) return 0; const k = Math.min(1, (a - .18) / .82); return -Math.sign(n) * 4.2 * k * k; };
+  const tick = () => {
+    raf = 0; if (SCENES[cur] !== 'works' || anyModal()) { vx = vy = 0; return; }
+    if (!st) {
+      if (performance.now() > hold && (sx || sy)) { vx += (sx - vx) * .06; vy += (sy - vy) * .06; } else { vx *= .93; vy *= .93; }
+      const nx = clampX(ox + vx), ny = clampY(oy + vy); if (nx === ox) vx = 0; if (ny === oy) vy = 0; ox = nx; oy = ny; apply();
+    }
+    if (Math.abs(vx) + Math.abs(vy) > .05 || sx || sy) raf = requestAnimationFrame(tick); else mark();
+  };
+  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  window.nudgeFallback = (cx, cy) => { vx = -cx * (tw + 14) / 14.3; vy = -cy * (th + 14) / 14.3; hold = performance.now() + 900; run(); };
+  let lt = 0;
+  g.addEventListener('pointerdown', e => { st = [e.clientX - ox, e.clientY - oy, e.clientX, e.clientY, e.clientX, e.clientY]; lt = performance.now(); vx = vy = 0; delete g.dataset.moved; });
+  g.addEventListener('pointermove', e => {
+    if (!st) { if (e.pointerType === 'mouse' && !rm) { const r = g.getBoundingClientRect(); sx = steerOf((e.clientX - r.left) / r.width * 2 - 1); sy = steerOf((e.clientY - r.top) / r.height * 2 - 1); run(); } return; }
+    if (Math.hypot(e.clientX - st[2], e.clientY - st[3]) > 6) g.dataset.moved = '1';
+    const now = performance.now(), k = 16 / Math.max(8, now - lt); lt = now;
+    vx = (e.clientX - st[4]) * k; vy = (e.clientY - st[5]) * k; st[4] = e.clientX; st[5] = e.clientY;
+    ox = clampX(e.clientX - st[0]); oy = clampY(e.clientY - st[1]); apply();
+  });
+  g.addEventListener('pointerleave', () => { sx = sy = 0; });
+  g.addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0; if (d) { ox = clampX(ox - d); vx = Math.max(-12, Math.min(12, -d * .2)); apply(); hold = performance.now() + 900; run(); } }, { passive: true });
+  addEventListener('pointerup', () => { if (st) { st = null; hold = performance.now() + 900; run(); mark(); } });
 }
 function centerFallbackGrid() { window.centerFallbackGrid && window.centerFallbackGrid(); }
 
