@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPT STUDIO</title>
 <meta name="description" content="SPT STUDIO · AI 内容工作室 · 广州">
-<meta name="theme-color" content="#16130f">
+<meta name="theme-color" content="#17140f">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
@@ -17,7 +19,7 @@
 
   <!-- 0 入口 -->
   <section class="scene s-enter" data-scene="enter" aria-label="入口">
-    <div class="fb" aria-hidden="true"><img src="media/stills/269-4.webp" alt=""></div>
+    <div class="fb fb-stack" aria-hidden="true"></div>
     <div class="enter-lines px" data-px>
       <p>AI 内容工作室</p>
       <p>剪辑 · AI 电影</p>
@@ -151,7 +153,7 @@
 <dialog class="modal player" id="player" aria-label="播放">
   <button class="esc mono" type="button" data-close>esc</button>
   <figure class="p-box">
-    <div class="p-frame" id="pFrame"><video id="pVideo" controls playsinline preload="metadata"></video><p class="p-note mono" id="pNote"></p></div>
+    <div class="p-frame" id="pFrame"><video id="pVideo" controls playsinline webkit-playsinline preload="metadata" poster="media/stills/270-1.webp"></video><p class="p-note mono" id="pNote"></p></div>
     <figcaption><b id="pTitle"></b><span class="mono" id="pMeta"></span></figcaption>
   </figure>
 </dialog>
