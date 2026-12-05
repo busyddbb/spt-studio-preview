@@ -1,5 +1,7 @@
 import { createPixels } from './pixels.js';
 import { createHeroFilm } from './hero.js';
+import { createHeroB } from './hero-b.js';
+import { createFormats } from './formats.js';
 
 // ---------- 内容 ----------
 const FILMS = [
@@ -14,15 +16,15 @@ const FILMS = [
 const SERVICES = [
   { lab: '内容 CONTENT', w: '剪辑', en: 'Editing', img: '272-2' },
   { lab: '内容 CONTENT', w: 'AI 电影', en: 'AI Film', img: '343-3' },
-  { lab: '搭建 BUILD', w: '网站', en: 'Websites', img: '270-4' },
+  { lab: '内容 CONTENT', w: 'AI 数字人口播', en: 'AI Presenter', img: '272-1' },
   { lab: '搭建 BUILD', w: 'Agent 工作流', en: 'Agent Workflows', img: '271-3' },
   { lab: '搭建 BUILD', w: '自定义工具', en: 'Custom Tools', img: '269-3' },
 ];
 const SCENES = ['enter', 'intro', 'cloud', 'works', 'tools', 'studio'];
-const MENU = [['进入', 'Enter'], ['服务', 'Services'], ['片场', 'Reel'], ['作品', 'Works'], ['工具', 'Tools'], ['询价', 'Enquire']];
+const MENU = [['进入', 'Enter'], ['服务', 'Services'], ['类型', 'Formats'], ['作品', 'Works'], ['工具', 'Tools'], ['询价', 'Enquire']];
 const INTRO_BG = ['270-1', '343-3', '271-3', '269-3', '272-3', '267-1', '270-3', '343-2'];
-// 入口三版：?hero=a 片子铺满，?hero=b 片子在字母里，?hero=c 整幅插画。不带参数 = a
-const HERO = (q => ['a', 'b', 'c'].includes(q) ? q : 'a')((new URLSearchParams(location.search).get('hero') || '').toLowerCase());
+// 入口三版：?hero=a 片子铺满，?hero=b 片子在字母里，?hero=c 整幅插画。不带参数 = b
+const HERO = (q => ['a', 'b', 'c'].includes(q) ? q : 'b')((new URLSearchParams(location.search).get('hero') || '').toLowerCase());
 document.documentElement.classList.add('hero-' + HERO);
 // 入口蒙太奇：每条从 t 秒起放 2.4 秒；crop = 源画面里要用的框 [x, y, 宽, 高]（去黑边和字幕），f / ft = 宽屏 / 竖屏的焦点
 const HERO_CUTS = [
@@ -139,23 +141,28 @@ setInterval(() => { if (!root.classList.contains('nogl') || paused || rm) return
 const wordmark = $('.wordmark');
 if (!rm) wordmark.classList.add('pre');
 const FILM_BY_CLIP = Object.fromEntries(FILMS.map(f => [f.clip, f]));
-const heroFilm = HERO === 'c' ? null : createHeroFilm(sections.enter, {
-  mode: HERO, rm, fine: matchMedia('(pointer: fine)').matches,
-  cuts: HERO_CUTS.filter(c => !c.tallOnly || innerHeight > innerWidth).map(c => Object.assign({ src: `media/clips/${c.clip}.mp4`, title: FILM_BY_CLIP[c.clip].title, w: 600, h: 338 }, c)),
-});
-const reveals = HERO === 'b' ? $$('.hf', sections.enter) : [wordmark];
+const heroCuts = HERO_CUTS.filter(c => !c.tallOnly || innerHeight > innerWidth).map(c => Object.assign({ src: `media/clips/${c.clip}.mp4`, title: FILM_BY_CLIP[c.clip].title, w: 600, h: 338 }, c));
+const heroFilm = HERO === 'a' ? createHeroFilm(sections.enter, { mode: HERO, rm, fine: matchMedia('(pointer: fine)').matches, cuts: heroCuts }) : null;
+// B：字母洞挡板。字母形状直接取页面里字标的三条路径
+const heroB = HERO === 'b' ? createHeroB(sections.enter, { rm, fine: matchMedia('(pointer: fine)').matches, cuts: heroCuts, letters: $$('.wordmark .wm-l').slice(0, 3).map(p => p.getAttribute('d')) }) : null;
+// B 的左上小字跟着字母之后淡入，不走像素出现
+const pxEls = r => $$('[data-px]', r).filter(e => !(heroB && e.closest('.s-enter')));
+if (heroB) $$('[data-px]', sections.enter).forEach(e => e.classList.add('shown'));
+const reveals = HERO === 'b' ? [] : [wordmark];
+// 类型：五行大字跑马灯
+const formats = createFormats(sections.cloud, { rm, fine: matchMedia('(pointer: fine)').matches });
 if (!rm) reveals.forEach(e => e.classList.add('pre'));
 // 入口：点或轻触任意处、滚动、上滑、回车都进入
 sections.enter.addEventListener('click', e => { if (!e.target.closest('a,button')) go(1); });
 if (matchMedia('(pointer: coarse)').matches) $('.enter-hint .lat').innerHTML = '<b>上滑进入</b> Swipe';
 
-// ---------- 工具：五步流水线，白色小点沿线走，节点依次点亮 ----------
+// ---------- 工具：五步流水线，白色小点沿线走，节点依次点亮；一圈 4 秒，进屏立刻从第一步开始 ----------
 const pipe = $('#pipe');
 let pipeAnims = [];
 function buildPipe() {
   pipeAnims.forEach(a => a.cancel()); pipeAnims = [];
   if (rm || !pipe.animate) { pipe.classList.add('all-lit'); return; }
-  const vert = matchMedia('(max-width:720px)').matches, D = 10000, it = { duration: D, iterations: Infinity };
+  const vert = matchMedia('(max-width:720px)').matches, D = 4000, it = { duration: D, iterations: Infinity };
   const tf = p => vert ? `translateY(${p})` : `translateX(${p})`;
   const A = (el, kf) => pipeAnims.push(el.animate(kf, it));
   A($('.pipe-run', pipe), [
@@ -165,7 +172,7 @@ function buildPipe() {
     { opacity: from, offset: 0 }, { opacity: from, offset: Math.max(0, t - .001), easing }, { opacity: to, offset: Math.min(t + .05, .86) },
     { opacity: to, offset: .9 }, { opacity: from, offset: .97 }, { opacity: from, offset: 1 }]);
   $$('.node', pipe).forEach((n, i) => {
-    const t = i * .2;   // 第 0、2、4、6、8 秒点亮
+    const t = i * .2;   // 第 0、0.8、1.6、2.4、3.2 秒点亮
     lit($('.dot i', n), 0, 1, t); lit($('.lab', n), .42, 1, t);
     lit($('.th img', n), .12, 1, t, 'steps(4, end)'); lit($('.dz', n), 1, 0, t + .01, 'steps(4, end)');
   });
@@ -176,23 +183,32 @@ function pipeRun(on) { pipeAnims.forEach(a => { if (on) { a.currentTime = 0; a.p
 matchMedia('(max-width:720px)').addEventListener('change', buildPipe);
 
 // ---------- 场景切换 ----------
-const prog = $('#prog'), count = $('#count');
+const prog = $('#prog');
 SCENES.forEach((n, i) => {
   const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
   b.setAttribute('aria-label', `${MENU[i][0]} ${MENU[i][1]}`); b.addEventListener('click', () => go(i));
   li.append(b); prog.append(li);
 });
-let settleT = 0;
+let settleT = 0, zoomT = 0;
 function show(i, instant) {
   i = Math.max(0, Math.min(SCENES.length - 1, i));
   if (i === cur) return;
   const prev = cur >= 0 ? sections[SCENES[cur]] : null, next = sections[SCENES[i]];
   const quick = instant || rm;
   fpsMark(cur >= 0 && !quick ? `→ ${SCENES[i]}` : null, SCENES[i]);
+  // B：离开入口时字母推近到满屏，回来时从满屏缩回；入口这一层在上面多留一会儿
+  const zoomOut = heroB && !quick && prev === sections.enter, zoomIn = heroB && !quick && prev && next === sections.enter;
   if (prev) {
     prev.classList.add('leave', 'moving'); prev.classList.remove('on');
-    prev.querySelectorAll('video').forEach(v => v.pause());
+    if (!(zoomOut)) prev.querySelectorAll('video').forEach(v => v.pause());
     setTimeout(() => prev.classList.remove('leave', 'moving'), quick ? 0 : TRANS);
+  }
+  if (heroB) {
+    const se = sections.enter;
+    clearTimeout(zoomT); se.classList.remove('zoom-leave', 'zoom-arrive');
+    if (zoomOut) { se.classList.add('zoom-leave'); zoomT = setTimeout(() => se.classList.remove('zoom-leave'), 1150); }
+    if (zoomIn) { se.classList.add('zoom-arrive'); zoomT = setTimeout(() => se.classList.remove('zoom-arrive'), 950); }
+    heroB.show(next === se, (zoomOut || zoomIn) ? 'zoom' : 'instant');
   }
   next.classList.add('on');
   if (!quick) {
@@ -202,15 +218,15 @@ function show(i, instant) {
   }
   cur = i;
   document.body.dataset.scene = SCENES[i];
-  count.textContent = `0${i + 1} / 0${SCENES.length}`;
   $$('button', prog).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   if (gl) gl.show(SCENES[i], quick);
   stackRun(SCENES[i] === 'intro');
+  formats.run(SCENES[i] === 'cloud');
   pipeRun(SCENES[i] === 'tools');
   // 像素出现：先读完位置再写
-  const els = $$('[data-px]', next);
+  const els = pxEls(next);
   if (quick) els.forEach(e => e.classList.add('shown'));
-  else px.burstAll(els.map((e, k) => [e, 180 + k * 70]));
+  else px.burstAll(els.map((e, k) => [e, (zoomOut ? 620 : 180) + k * 70]));
   if (SCENES[i] === 'works' && !gl) centerFallbackGrid();
   if (SCENES[i] === 'enter') reveals.forEach(e => { if (e.classList.contains('pre')) e.classList.add('draw'); });
   if (heroFilm) heroFilm.run(SCENES[i] === 'enter');
@@ -246,7 +262,7 @@ const edgeZone = y => { const k = y / innerHeight; return k < .18 || k > .82; };
 stage.addEventListener('touchstart', e => {
   if (anyModal() || e.touches.length > 1) { ts = null; return; }
   const t = e.touches[0]; const sc = SCENES[cur];
-  ts = { x: t.clientX, y: t.clientY, t: performance.now(), pan: sc === 'cloud' || sc === 'works', edge: edgeZone(t.clientY) };
+  ts = { x: t.clientX, y: t.clientY, t: performance.now(), pan: sc === 'works', edge: edgeZone(t.clientY) };
 }, { passive: true });
 stage.addEventListener('touchmove', e => { if (e.touches.length > 1) ts = null; if (!e.target.closest('.strip')) e.preventDefault(); }, { passive: false });
 stage.addEventListener('touchcancel', () => { ts = null; }, { passive: true });
@@ -353,18 +369,9 @@ function openPlayer(f, from) {
   v.play().catch(() => {});
 }
 
-// ---------- 无 WebGL：平面片墙 + CSS 片云 ----------
+// ---------- 无 WebGL：平面片墙 ----------
 function buildFallbacks() {
-  if ($('#cloudCss').firstChild) return;
-  const cw = $('#cloudCss'); const w = document.createElement('div'); w.className = 'cw'; cw.append(w);
-  let n = 0;
-  FILMS.forEach(f => f.stills.forEach(s => {
-    const im = new Image(); im.src = `media/stills/${s}.webp`; im.alt = '';
-    const a = n * 2.399, r = 260 + (n % 5) * 70, wd = f.portrait ? 120 : 200 + (n % 3) * 40;
-    im.style.width = wd + 'px'; im.style.height = (f.portrait ? wd * 16 / 9 : wd * .75) + 'px';
-    im.style.transform = `translate(-50%,-50%) rotateY(${a}rad) translateZ(${r}px) translateY(${((n * 37) % 300) - 150}px)`;
-    w.append(im); n++;
-  }));
+  if ($('#gridCss').firstChild) return;
   const g = $('#gridCss'); const wrap = document.createElement('div'); wrap.className = 'gwrap'; g.append(wrap);
   const mob = innerWidth < 720, tw = mob ? Math.round(innerWidth * .64) : 420, th = Math.round(tw * 1.12), cols = 7, rows = 5;
   wrap.style.gridTemplateColumns = `repeat(${cols},${tw}px)`; wrap.style.gridAutoRows = th + 'px';
@@ -396,11 +403,11 @@ function toFallback() {
 // ---------- 启动 ----------
 async function boot() {
   // 两种字先到位，免得中途换字重排
-  const zh = FILMS.map(f => f.title + f.type).join('') + SERVICES.map(s => s.w + s.lab).join('') + MENU.map(m => m[0]).join('') + '服务片场作品工具询价关闭提交滚动上滑进入脚本分镜生成剪辑发布一张画布完整工作流视频创作多平台内容会员即将开放优先体验案例库社区模板小红书抖音按项目报价广州';
+  const zh = FILMS.map(f => f.title + f.type).join('') + SERVICES.map(s => s.w + s.lab).join('') + MENU.map(m => m[0]).join('') + 'TVC广告企业宣传片品牌广告AI漫剧真人短剧数字人口播' + '服务类型作品工具询价关闭提交滚动上滑进入脚本分镜生成剪辑发布一张画布完整工作流视频创作多平台内容会员即将开放优先体验案例库社区模板小红书抖音按项目报价广州';
   try {
     await Promise.race([Promise.all([
       document.fonts.load('900 64px "Noto Sans SC"', zh), document.fonts.load('700 24px "Noto Sans SC"', zh), document.fonts.load('500 15px "Noto Sans SC"', zh),
-      document.fonts.load('italic 900 28px "Archivo"', 'SPT Canvas Publish STUDIO'), document.fonts.load('600 12px "Archivo"', 'AZaz0123456789:/·'),
+      document.fonts.load('italic 900 28px "Archivo"', 'SPT Canvas Publish STUDIO TVC Corporate Film Brand AI Animation Live-action Series'), document.fonts.load('600 12px "Archivo"', 'AZaz0123456789:/·'),
     ]), new Promise(r => setTimeout(r, 3000))]);
   } catch (e) {}
   const ent = await resolveEntry();
@@ -421,8 +428,9 @@ async function boot() {
   root.classList.add('ready');
   show(idxFromHash(), true);
   buildPipe();
+  formats.prebuild();
   // 首屏也像素出现
-  if (!rm) px.burstAll($$('[data-px]', sections[SCENES[cur]]).map((e, k) => [e, 120 + k * 80]));
+  if (!rm) px.burstAll(pxEls(sections[SCENES[cur]]).map((e, k) => [e, 120 + k * 80]));
   if (fpsOn) fpsStart();
 }
 
@@ -464,7 +472,8 @@ async function fpsRun() {
   for (let i = 0; i < SCENES.length; i++) {
     if (i !== cur) { go(i); await wait(TRANS + 200); }
     ses(SCENES[i]); await wait(4000);
-    if ((SCENES[i] === 'cloud' || SCENES[i] === 'works') && gl) { ses(SCENES[i] + ' 拖动'); gl.fling(-26, 6); await wait(2000); }
+    if (SCENES[i] === 'works' && gl) { ses('works 拖动'); gl.fling(-26, 6); await wait(2000); }
+    if (SCENES[i] === 'cloud') { ses('cloud 滚动'); for (let k = 0; k < 8; k++) { formats.push(-60); await wait(120); } await wait(1100); }
   }
   go(0); await wait(TRANS + 100);
   clearTimeout(fpsT); fpsBucket = null;
