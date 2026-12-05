@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>SPT STUDIO</title>
+<meta name="description" content="SPT STUDIO，AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具。">
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},4000)</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SPT STUDIO","legalName":"广州土司新媒体有限公司","description":"AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具","address":{"@type":"PostalAddress","addressLocality":"广州","addressCountry":"CN"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,900;1,6..96,500&family=IBM+Plex+Mono:wght@400&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/jump.webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top">SPT STUDIO</a>
+  <nav><a href="#films">片库</a><a href="#services">服务</a><a href="#tools">工具</a><a href="#end">询价</a></nav>
+</header>
+
+<main id="top">
+
+<!-- 1 开场：黑场里一跃 -->
+<section class="hero" id="hero">
+  <div class="pin">
+    <div class="h-box" id="hBox">
+      <img class="h-img" src="media/jump.webp" alt="黑场里的铬色光圈，粉肠飘在半空" width="1536" height="1024">
+    </div>
+    <h1 class="mast" id="mast" aria-label="SPT STUDIO"><span class="m-a chrome" id="mA">SPT</span><span class="m-b chrome" id="mB">STUDIO</span></h1>
+    <div class="h-box" id="hBox2">
+      <img class="h-cut" src="media/jump-cut.webp" alt="卷发女孩 Kaia 穿红色 SPT 卫衣腾空跃起，戴虎帽的小猫粉肠飘在她身后" width="1536" height="1024">
+    </div>
+    <div class="h-foot">
+      <p><b>AI 内容工作室</b><i>AI content studio</i></p>
+      <p><b>内容 × 搭建</b><i>Content × Build</i></p>
+      <p><b>广州</b><i>Guangzhou</i></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 片库：三列错速的屏幕墙 -->
+<section class="films" id="films">
+  <div class="sec-head"><h2>片库<i>Films</i></h2><span class="mono" id="fTotal">07</span></div>
+  <div class="wall" id="wall"><div class="col"></div><div class="col"></div><div class="col"></div></div>
+</section>
+
+<!-- 3 服务：粉肠在控台前，一个词一个词亮 -->
+<section class="services" id="services">
+  <div class="pin">
+    <img class="s-img" id="sImg" src="media/holo-cut.webp" alt="戴虎帽和墨镜的小猫粉肠坐在黑色台子上，伸手点亮身边一圈玻璃屏幕" width="1122" height="1402" loading="lazy">
+    <div class="s-side">
+      <h2>服务<i>Services</i></h2>
+      <div class="drum"><ul id="drum">
+        <li data-tag="内容" data-en="Editing">剪辑</li>
+        <li data-tag="内容" data-en="AI films">AI 电影</li>
+        <li data-tag="搭建" data-en="Websites">网站</li>
+        <li data-tag="搭建" data-en="Agent workflows">Agent 工作流</li>
+        <li data-tag="搭建" data-en="Custom tools">自定义工具</li>
+      </ul></div>
+      <p class="s-note"><b id="sTag">内容</b><i id="sEn">Editing</i><span class="mono" id="sNo">01 / 05</span></p>
+      <p class="s-price">按项目报价<i>Priced per project</i></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 工具：Kaia 走上台，闪光灯里两件工具登场 -->
+<section class="tools" id="tools">
+  <div class="pin">
+    <div class="flashes" id="flashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="r-box" id="rBox">
+      <img src="media/runway.webp" alt="Kaia 戴墨镜走在秀场台上，粉肠戴着墨镜跟在她脚边，两侧是闪光灯" width="1122" height="1402" loading="lazy">
+    </div>
+    <h2 class="t-title">自研工具<i>Built in-house</i></h2>
+    <article class="tool tool-a" id="toolA"><span class="mono">01</span><h3>SPT Canvas</h3><p>AI 视频创作画布<i>AI video creation canvas</i></p></article>
+    <article class="tool tool-b" id="toolB"><span class="mono">02</span><h3>SPT Publish</h3><p>多平台内容发布<i>Multi-platform publishing</i></p><ul><li>小红书</li><li>抖音</li><li>Instagram</li><li>TikTok</li></ul></article>
+    <p class="t-note">会员即将开放<i>Membership opening soon</i></p>
+  </div>
+</section>
+
+<!-- 5 收尾 -->
+<section class="end" id="end">
+  <div class="pin">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="e-mast chrome" id="eMast" aria-hidden="true">SPT STUDIO</div>
+    <img class="e-img" id="eImg" src="media/sphere-cut.webp" alt="Kaia 坐在一颗镜面铬球上压低墨镜，粉肠趴在她头顶" width="1122" height="1402" loading="lazy">
+    <div class="e-info">
+      <p><b>按项目报价</b><i>Priced per project</i></p>
+      <p class="r"><b>广州土司新媒体有限公司</b><i>© 2026 SPT STUDIO</i></p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <img src="media/float.webp" alt="Kaia 和粉肠躺在一圈发光的胶片里睡着了" width="1914" height="822" loading="lazy">
+  <p><b>收工</b><i>That’s a wrap</i></p>
+</footer>
+
+</main>
+
+<dialog class="player" id="player" aria-labelledby="pName">
+  <button class="close" id="pClose">关闭</button>
+  <video id="pVideo" controls playsinline></video>
+  <p><b id="pName"></b><span id="pNote"></span></p>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>
