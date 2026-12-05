@@ -16,7 +16,7 @@ vec2 cover(vec2 uv,float ta,float z,vec2 pan){float sa=uRes.x/uRes.y;vec2 s=vec2
 vec3 img(vec2 uv){
   vec3 c=texture2D(uA,cover(uv,uAspA,uZoomA,uPanA)).rgb;c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),uGrayA);
   if(uMix>0.){vec3 b=texture2D(uB,cover(uv,uAspB,uZoomB,uPanB)).rgb;b=mix(b,vec3(dot(b,vec3(.299,.587,.114))),uGrayB);c=mix(c,b,uMix);}
-  float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(.9,.86,1.16),uWarm);}
+  float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*.9,uWarm);}
 void main(){
   vec2 px=vUv*uRes;
   float rs=clamp(uResolve,0.,1.);
@@ -57,7 +57,7 @@ void main(){
   vec3 c=texture2D(uTex,uCrop.xy+uv*uCrop.zw).rgb;
   if(uHasLabel>.5){vec4 L=texture2D(uLabel,vUv);c=mix(c,L.rgb,L.a);}
   if(rs<.999){vec2 cl=floor(vUv*vec2(26.,26./pa));float hv=hash(cl+uSeed);c*=smoothstep(hv-.1,hv,rs*1.15);}
-  float k=uBright*vShade;c*=k;c=mix(c,c*vec3(.9,.88,1.12),(1.-k)*.9);
+  float k=uBright*vShade;c*=k;
   gl_FragColor=vec4(c,a);
 }`;
 
@@ -236,23 +236,23 @@ export async function createGL(canvas, cfg) {
       const k = phone ? 1.5 : 2, w = Math.round(st.tw * k), h = Math.round(st.th * k);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d');
-      const gr = g.createLinearGradient(0, h * .5, 0, h); gr.addColorStop(0, 'rgba(14,12,24,0)'); gr.addColorStop(1, 'rgba(14,12,24,.7)');
+      const gr = g.createLinearGradient(0, h * .5, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.72)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
       const pad = Math.max(14, st.tw * .045) * k;
       const fs = Math.max(20, Math.min(24, st.tw * .055)) * k;
       const ms = 11 * k;
       g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-      // 下行：类型（Geist 小字）· ▶ 时长（Geist Mono）
+      // 下行：类型（Archivo 小字）· ▶ 时长（Archivo 等宽数字）
       const base = h - pad;
-      g.fillStyle = 'rgba(185,176,216,.95)';
-      g.font = `500 ${ms}px "Geist SPT","Noto Sans SC","PingFang SC",sans-serif`;
-      try { g.letterSpacing = `${ms * .08}px`; } catch (e) {}
+      g.fillStyle = 'rgba(163,163,160,.95)';
+      g.font = `600 ${ms}px "Archivo","Noto Sans SC","PingFang SC",sans-serif`;
+      try { g.letterSpacing = `${ms * .14}px`; } catch (e) {}
       const head = `${f.type} · `;
       g.fillText(head, pad, base);
       const hx = pad + g.measureText(head).width;
-      g.fillStyle = '#efeaff';
-      g.font = `400 ${ms}px "Geist Mono SPT",ui-monospace,monospace`;
-      try { g.letterSpacing = `${ms * .02}px`; } catch (e) {}
+      g.fillStyle = '#f4f4f2';
+      g.font = `600 ${ms}px "Archivo","Noto Sans SC",sans-serif`;
+      try { g.letterSpacing = `${ms * .06}px`; } catch (e) {}
       g.fillText(`▶ ${f.len}`, hx, base);
       // 上行：片名（Noto Sans SC 700）
       g.font = `700 ${fs}px "Noto Sans SC","PingFang SC",sans-serif`;
