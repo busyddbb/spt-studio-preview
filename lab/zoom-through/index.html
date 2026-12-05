@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181C20">
+<title>SPT STUDIO</title>
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},5000)</script>
+<meta name="description" content="SPT STUDIO，AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SPT STUDIO","legalName":"广州土司新媒体有限公司","description":"AI 内容工作室：剪辑、AI 电影、网站、Agent 工作流、自定义工具","address":{"@type":"PostalAddress","addressLocality":"广州","addressCountry":"CN"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/cat.webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="shut shut-a"></div><div class="shut shut-b"></div>
+  <div class="count" id="count">00</div>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cur" id="cur" aria-hidden="true"><span id="curText"></span></div>
+
+<header class="nav">
+  <a class="brand" href="#top">SPT STUDIO</a>
+  <span class="tc" id="tc">00:00:00:00</span>
+  <nav>
+    <a href="#films">片库</a><a href="#cast">主角</a><a href="#services">服务</a><a href="#tools">工具</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- 1 首屏：巨字里放片，滚动穿进字里 -->
+<section class="hero" id="hero">
+  <div class="pin">
+    <video class="reel" id="reel" src="media/reel.mp4" poster="media/reel.jpg" muted loop playsinline autoplay preload="auto"></video>
+    <div class="mask" id="mask"><div class="tilt" id="tilt"><h1 class="word" id="word" aria-label="SPT"><span>S</span><span>P</span><span id="T">T</span></h1></div></div>
+    <div class="outline" id="outline" aria-hidden="true"><div class="tilt" id="tilt2"><div class="word" id="word2"><span>S</span><span>P</span><span>T</span></div></div></div>
+    <img class="cat" id="cat" src="media/cat.webp" alt="戴虎头帽的小猫抱着一台老式摄影机" width="755" height="1003">
+    <div class="credits" id="credits">
+      <p><b>AI 内容工作室</b><i>AI content studio</i></p>
+      <p><b>内容 × 搭建</b><i>Content × Build</i></p>
+      <p><b>广州</b><i>Guangzhou</i></p>
+    </div>
+    <div class="slam" id="slam" aria-hidden="true"></div>
+    <p class="slam-sub" id="slamSub">Content × Build</p>
+  </div>
+</section>
+
+<!-- 2 片库：立体胶片环 -->
+<section class="films" id="films">
+  <div class="pin">
+    <div class="tint" id="tint"></div>
+    <div class="f-head"><h2>片库<i>Films</i></h2><span class="f-count" id="fCount">01 / 07</span></div>
+    <div class="f-title" id="fTitle" aria-hidden="true"><span class="ta"></span><span class="tb"></span></div>
+    <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+    <div class="f-meta"><b id="fName"></b><span id="fInfo"></span></div>
+  </div>
+</section>
+
+<!-- 3 主角 -->
+<section class="cast" id="cast">
+  <div class="pin">
+    <figure class="shot shot-a" id="shotA"><img src="media/kaia.webp" alt="卷发女孩 Kaia 坐在木凳上，抱着虎帽猫" width="1536" height="1024" loading="lazy"></figure>
+    <figure class="shot shot-b" id="shotB"><img src="media/desk.webp" alt="虎帽猫坐在剪辑台前" width="1536" height="1024" loading="lazy"></figure>
+    <div class="fly fly-a" id="flyA" aria-hidden="true">KAIA KAIA KAIA</div>
+    <div class="fly fly-b" id="flyB" aria-hidden="true">虎帽猫 虎帽猫 虎帽猫</div>
+    <div class="c-head"><h2>主角<i>Cast</i></h2><span id="cName">Kaia</span></div>
+  </div>
+</section>
+
+<!-- 4 服务：跟速度走的大字带 -->
+<section class="services" id="services">
+  <div class="s-head"><h2>服务<i>Services</i></h2><span>按项目报价<i>Priced per project</i></span></div>
+  <div class="rows" id="rows">
+    <div class="row" data-tag="内容" data-en="Editing"><div class="belt"><span>剪辑</span></div></div>
+    <div class="row hollow" data-tag="内容" data-en="AI films"><div class="belt"><span>AI 电影</span></div></div>
+    <div class="row" data-tag="搭建" data-en="Websites"><div class="belt"><span>网站</span></div></div>
+    <div class="row hollow" data-tag="搭建" data-en="Agent workflows"><div class="belt"><span>Agent 工作流</span></div></div>
+    <div class="row" data-tag="搭建" data-en="Custom tools"><div class="belt"><span>自定义工具</span></div></div>
+  </div>
+</section>
+
+<!-- 5 工具 -->
+<section class="tools" id="tools">
+  <div class="t-head"><h2>自研工具<i>Built in-house</i></h2><span>会员即将开放<i>Membership opening soon</i></span></div>
+  <div class="cards">
+    <article class="card" data-tilt>
+      <div class="screen flow" id="flow">
+        <svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true"><path id="flowPath" d="M40 70 L170 190 L300 70 L430 190 L560 70" fill="none"/></svg>
+        <b style="--x:6.6%;--y:27%">脚本</b><b style="--x:28.3%;--y:73%">分镜</b><b style="--x:50%;--y:27%">生成</b><b style="--x:71.6%;--y:73%">剪辑</b><b style="--x:93.3%;--y:27%">发布</b>
+        <em class="dot" id="flowDot"></em>
+      </div>
+      <h3>SPT Canvas</h3><p>AI 视频创作画布<i>AI video creation canvas</i></p>
+      <div class="glare"></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="screen plats" id="plats"><b>小红书</b><b>抖音</b><b>Instagram</b><b>TikTok</b></div>
+      <h3>SPT Publish</h3><p>多平台内容发布<i>Multi-platform publishing</i></p>
+      <div class="glare"></div>
+    </article>
+  </div>
+</section>
+
+<!-- 6 收尾：琥珀漫上来 -->
+<section class="end" id="end">
+  <div class="pin">
+    <div class="e-dark"><p>开机<i>Roll camera</i></p></div>
+    <div class="flood" id="flood">
+      <div class="e-top"><p><b>按项目报价</b><i>Priced per project</i></p><p class="r"><b>广州土司新媒体有限公司</b><i>© 2026 SPT STUDIO</i></p></div>
+      <div class="e-word" id="eWord" aria-label="SPT STUDIO"></div>
+      <img class="e-cat" id="eCat" src="media/cat.webp" alt="虎帽猫抱着摄影机从画面底部探出头" width="755" height="1003" loading="lazy">
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog class="player" id="player" aria-labelledby="pName">
+  <button class="close" id="pClose" aria-label="关闭">关闭</button>
+  <video id="pVideo" controls playsinline></video>
+  <p><b id="pName"></b><span id="pNote"></span></p>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>
