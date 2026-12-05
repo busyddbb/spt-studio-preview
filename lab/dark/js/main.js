@@ -23,11 +23,10 @@ const INTRO_BG = ['270-1', '343-3', '271-3', '269-3', '272-3', '267-1', '270-3',
 // 入口图：1–3 张，每张一个宽版（16:9）和一个竖版（9:16，手机用）。多于一张时轮换。
 const ENTRY_IMAGES = [
   { wide: 'media/hero/hero-1.webp', tall: 'media/hero/hero-1-tall.webp' },
-  { wide: 'media/hero/hero-2.webp', tall: 'media/hero/hero-2-tall.webp' },
 ];
 // 文件还没到时的占位
 const ENTRY_PLACEHOLDER = [{ wide: 'media/stills/e-1.webp', tall: 'media/stills/e-1.webp' }];
-const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .06 : .1, warm: .05, ht: .2, zoom: .04 };
+const LOOK_HERO = { dim: .8, shimmer: matchMedia('(pointer: coarse)').matches ? .05 : .07, warm: .03, ht: .12, zoom: .04 };
 const LOOK_STILL = { dim: .5, shimmer: .3, warm: .38, ht: .86 };
 const probe = src => new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = src; });
 async function resolveEntry() {
@@ -45,6 +44,7 @@ const root = document.documentElement;
 const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (rm) root.classList.add('rm');
 const stage = $('#stage');
+const TRANS = 800; // 换屏时长，CSS 的 --dur 同步
 const sections = Object.fromEntries($$('.scene').map(s => [s.dataset.scene, s]));
 const px = createPixels($('#pxfx'));
 let gl = null, paused = false, cur = -1, stepLock = 0;
@@ -63,13 +63,13 @@ function filmCard(f, still) {
   b.type = 'button'; b.className = 'sc f px-hover';
   b.style.setProperty('--ar', f.portrait ? '9/16' : '4/3');
   b.setAttribute('aria-label', `播放 ${f.title}`);
-  b.innerHTML = `<img src="media/stills/${still}.webp" alt="" loading="lazy"><span class="lb"><span class="play">${play}</span><span><b>${f.title}</b><span class="mono">${f.type} · ${f.len}</span></span></span>`;
+  b.innerHTML = `<img src="media/stills/${still}.webp" alt="" loading="lazy"><span class="lb"><span class="play">${play}</span><span><b>${f.title}</b><span class="lat">${f.type} · ${f.len}</span></span></span>`;
   b.addEventListener('click', () => openPlayer(f, b));
   return b;
 }
 function textCard(h, en, items) {
   const d = document.createElement('div'); d.className = 'sc t';
-  d.innerHTML = `<h4>${h}</h4><p class="mono">${en}</p><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+  d.innerHTML = `<h4>${h}</h4><p class="lat">${en}</p><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
   return d;
 }
 (function buildStrips() {
@@ -86,8 +86,8 @@ function textCard(h, en, items) {
 // 服务卡堆
 const stack = $('#stack');
 const cards = SERVICES.map((s, i) => {
-  const c = document.createElement('article'); c.className = 'card glass';
-  c.innerHTML = `<div class="th"><img src="media/stills/${s.img}.webp" alt=""></div><div class="tx"><p class="row mono"><span>${s.lab}</span><span>0${i + 1}/05</span></p><h3>${s.w}</h3><p class="en">${s.en}</p></div>`;
+  const c = document.createElement('article'); c.className = 'card panel';
+  c.innerHTML = `<div class="th"><img src="media/stills/${s.img}.webp" alt=""></div><div class="tx"><p class="row lat"><span>${s.lab}</span><span>0${i + 1}/05</span></p><h3>${s.w}</h3><p class="en">${s.en}</p></div>`;
   stack.append(c); return c;
 });
 let top = 0, stackT = 0;
@@ -101,7 +101,7 @@ function cycleStack() {
   const r = leaving.getBoundingClientRect(), o = px.origin();
   if (!rm) px.scatter(r.left - o.left + r.width / 2, r.top - o.top + 10, 18);
   const arriving = cards.find(c => c.dataset.pos === '3');
-  if (arriving && !rm) setTimeout(() => { px.burst(arriving, 0); }, 420);
+  if (arriving && !rm) setTimeout(() => { if (SCENES[cur] === 'intro') px.burst(arriving, 0); }, 420);
 }
 layoutStack();
 function stackRun(on) { clearInterval(stackT); if (on && !paused && !rm) stackT = setInterval(cycleStack, 2800); }
@@ -149,32 +149,43 @@ function fitWordmark() {
 }
 
 // ---------- 场景切换 ----------
-const dots = $('#dots');
-SCENES.forEach(() => dots.append(document.createElement('li')));
+const prog = $('#prog'), count = $('#count');
+SCENES.forEach((n, i) => {
+  const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+  b.setAttribute('aria-label', `${MENU[i][0]} ${MENU[i][1]}`); b.addEventListener('click', () => go(i));
+  li.append(b); prog.append(li);
+});
+let settleT = 0;
 function show(i, instant) {
   i = Math.max(0, Math.min(SCENES.length - 1, i));
   if (i === cur) return;
   const prev = cur >= 0 ? sections[SCENES[cur]] : null, next = sections[SCENES[i]];
   const quick = instant || rm;
+  fpsMark(cur >= 0 && !quick ? `→ ${SCENES[i]}` : null, SCENES[i]);
   if (prev) {
-    prev.classList.add('leave'); prev.classList.remove('on');
+    prev.classList.add('leave', 'moving'); prev.classList.remove('on');
     prev.querySelectorAll('video').forEach(v => v.pause());
-    setTimeout(() => prev.classList.remove('leave'), quick ? 0 : 750);
+    setTimeout(() => prev.classList.remove('leave', 'moving'), quick ? 0 : TRANS);
   }
   next.classList.add('on');
-  if (!quick) { next.classList.add('enter-from'); requestAnimationFrame(() => requestAnimationFrame(() => next.classList.remove('enter-from'))); }
+  if (!quick) {
+    next.classList.add('enter-from', 'moving');
+    requestAnimationFrame(() => requestAnimationFrame(() => next.classList.remove('enter-from')));
+    setTimeout(() => next.classList.remove('moving'), TRANS + 60);
+  }
   cur = i;
   document.body.dataset.scene = SCENES[i];
-  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+  count.textContent = `0${i + 1} / 0${SCENES.length}`;
+  $$('button', prog).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   if (gl) gl.show(SCENES[i], quick);
   stackRun(SCENES[i] === 'intro');
-  // 像素出现
+  // 像素出现：先读完位置再写
   const els = $$('[data-px]', next);
   if (quick) els.forEach(e => e.classList.add('shown'));
-  else els.forEach((e, k) => px.burst(e, 260 + k * 110));
-  if (SCENES[i] === 'intro' && !quick) cards.forEach(c => { if (c.dataset.pos === '0') px.burst(c, 200); });
-  if (SCENES[i] === 'enter') requestAnimationFrame(fitWordmark);
+  else px.burstAll(els.map((e, k) => [e, 180 + k * 70]));
   if (SCENES[i] === 'works' && !gl) centerFallbackGrid();
+  clearTimeout(settleT);
+  settleT = setTimeout(() => { if (gl && gl.settled) gl.settled(SCENES[i]); }, quick ? 300 : TRANS + 120);
 }
 const idxFromHash = () => { const n = (location.hash.match(/^#\/(\w+)/) || [])[1]; const i = SCENES.indexOf(n); return i < 0 ? 0 : i; };
 function go(i) { i = Math.max(0, Math.min(SCENES.length - 1, i)); const h = '#/' + SCENES[i]; if (location.hash !== h) location.hash = h; else show(i); }
@@ -183,22 +194,25 @@ addEventListener('hashchange', () => show(idxFromHash()));
 
 // ---------- 输入 ----------
 const anyModal = () => !!document.querySelector('dialog[open]');
-let lockUntil = 0, lockStart = 0, acc = 0, accT = 0;
+// 滚轮 / 触控板：攒够一段就换一屏，换屏期间加 250ms 冷却都锁住；之后还在衰减的惯性尾巴不算新手势
+let wLock = 0, wAcc = 0, wLastT = 0, wLastAbs = 0, wTail = false;
 stage.addEventListener('wheel', e => {
   if (anyModal()) return;
-  const strip = e.target.closest('.strip');
-  if (strip && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  e.preventDefault();
   const now = performance.now();
-  if (now < lockUntil) { lockUntil = Math.min(Math.max(lockUntil, now + 200), lockStart + 1500); return; }
-  if (now - accT > 220) acc = 0; accT = now; acc += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
-  if (Math.abs(acc) > 45 && now >= stepLock) { step(Math.sign(acc)); acc = 0; lockStart = now; lockUntil = now + 900; stepLock = now + 900; }
-}, { passive: false });
+  const d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1), a = Math.abs(d);
+  const gap = now - wLastT; wLastT = now;
+  if (now < wLock) { wLastAbs = a; wTail = true; return; }
+  if (wTail) { if (gap > 180 || a > wLastAbs * 1.6 + 2) wTail = false; else { wLastAbs = a; return; } }
+  wLastAbs = a;
+  if (gap > 250) wAcc = 0;
+  wAcc += d;
+  if (Math.abs(wAcc) > 40) { const dir = Math.sign(wAcc); wAcc = 0; if (tryStep(dir)) { wLock = now + TRANS + 250; wTail = true; } }
+}, { passive: true });
 
 // 手指滑动：一次滑动只换一屏；片云和片墙上，只有从上下 18% 起手的竖向快滑才换屏
 let ts = null;
-const edgeZone = y => { const r = stage.getBoundingClientRect(); const k = (y - r.top) / r.height; return k < .18 || k > .82; };
+const edgeZone = y => { const k = y / innerHeight; return k < .18 || k > .82; };
 stage.addEventListener('touchstart', e => {
   if (anyModal() || e.touches.length > 1) { ts = null; return; }
   const t = e.touches[0]; const sc = SCENES[cur];
@@ -217,13 +231,13 @@ stage.addEventListener('touchend', e => {
 }, { passive: true });
 function tryStep(d) {
   const now = performance.now(), n = cur + d;
-  if (now < stepLock || n < 0 || n >= SCENES.length) return;
-  stepLock = now + 950; step(d);
+  if (now < stepLock || n < 0 || n >= SCENES.length) return false;
+  stepLock = now + TRANS + 250; step(d); return true;
 }
 
 addEventListener('keydown', e => {
   const k = e.key;
-  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); if ($('#menu').open) closeModal($('#menu')); else openMenu($('#kbtn')); return; }
+  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); if ($('#menu').open) closeModal($('#menu')); else openMenu($('#menuBtn')); return; }
   if (anyModal() || e.target.closest('input,textarea')) return;
   if (['ArrowDown', 'PageDown'].includes(k) || (k === ' ' && !e.target.closest('button'))) { e.preventDefault(); step(1); }
   else if (['ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); step(-1); }
@@ -236,21 +250,21 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }
   const q = e.target.closest('[data-enquire]'); if (q) { openModal($('#enquire'), q); return; }
 });
-$('#kbtn').addEventListener('click', e => openMenu(e.currentTarget));
+$('#menuBtn').addEventListener('click', e => openMenu(e.currentTarget));
 
 // 悬停散开
 stage.addEventListener('pointerover', e => {
   if (rm || paused || e.pointerType !== 'mouse') return;
-  const el = e.target.closest('.pill,.sq,.enter-btn,.enquire,.sc.f,.tool,.down');
+  const el = e.target.closest('.btn-p,.sc.f,.tool');
   if (!el || el.contains(e.relatedTarget)) return;
-  const o = px.origin(); px.scatter(e.clientX - o.left, e.clientY - o.top, 14);
+  px.scatter(e.clientX, e.clientY, 8);
 });
 
 // 动效开关
 $('#motionBtn').addEventListener('click', e => {
   paused = !paused; root.classList.toggle('still', paused);
   e.currentTarget.setAttribute('aria-pressed', String(paused));
-  e.currentTarget.setAttribute('aria-label', paused ? '恢复动效' : '暂停动效');
+  $('#motionState').textContent = paused ? '关' : '开';
   if (gl) gl.setPaused(paused);
   stackRun(SCENES[cur] === 'intro');
   $$('.grid-css video').forEach(v => paused ? v.pause() : null);
@@ -287,8 +301,8 @@ $('#enqForm').addEventListener('submit', e => { e.preventDefault(); $('#enqDone'
 const ml = $('#menuList');
 MENU.forEach(([zh, en], i) => {
   const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
-  b.innerHTML = `<span>${zh}<small>${en}</small></span><span class="mono">0${i + 1}</span>`;
-  b.addEventListener('click', () => { closeModal($('#menu')); if (i === 5) { go(5); setTimeout(() => openModal($('#enquire'), $('.enquire')), 650); } else go(i); });
+  b.innerHTML = `<span class="n lat">0${i + 1}</span><span class="zh">${zh}</span><span class="en lat">${en}</span>`;
+  b.addEventListener('click', () => { closeModal($('#menu')); if (i === 5) { go(5); setTimeout(() => openModal($('#enquire'), $('.close-info .btn')), TRANS); } else go(i); });
   li.append(b); ml.append(li);
 });
 function openMenu(from) {
@@ -308,7 +322,7 @@ function openPlayer(f, from) {
   $('#pTitle').textContent = f.title; $('#pMeta').textContent = `${f.type} · ${f.len}`;
   fr.className = 'p-frame' + (f.portrait ? ' pt' : '');
   v.poster = `media/stills/${f.stills[0]}.webp`;
-  note.className = 'p-note mono'; note.textContent = '';
+  note.className = 'p-note lat'; note.textContent = '';
   const srcs = ['', `media/clips/${f.clip}.mp4`];
   let k = 0;
   v.onerror = () => {
@@ -334,13 +348,12 @@ function buildFallbacks() {
     w.append(im); n++;
   }));
   const g = $('#gridCss'); const wrap = document.createElement('div'); wrap.className = 'gwrap'; g.append(wrap);
-  if (g.firstChild) return;
   const mob = innerWidth < 720, tw = mob ? Math.round(innerWidth * .64) : 420, th = Math.round(tw * 1.12), cols = 7, rows = 5;
   wrap.style.gridTemplateColumns = `repeat(${cols},${tw}px)`; wrap.style.gridAutoRows = th + 'px';
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const f = FILMS[(c + r * 3) % FILMS.length];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
-    b.innerHTML = `<img src="media/stills/${f.stills[(r + c) % f.stills.length]}.webp" alt=""><span class="tt">${f.title}</span><span class="tg mono">${f.type}<br>${f.len}</span>`;
+    b.innerHTML = `<img src="media/stills/${f.stills[(r + c) % f.stills.length]}.webp" alt=""><span class="tt">${f.title}</span><span class="tg lat">${f.type} · ${f.len}</span>`;
     b.addEventListener('click', ev => { if (!g.dataset.moved) openPlayer(f, b); });
     wrap.append(b);
   }
@@ -364,7 +377,14 @@ function toFallback() {
 
 // ---------- 启动 ----------
 async function boot() {
-  try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  // 两种字先到位，免得中途换字重排
+  const zh = FILMS.map(f => f.title).join('') + SERVICES.map(s => s.w).join('') + MENU.map(m => m[0]).join('') + '服务片场作品工具询价目录关闭进入继续返回提交';
+  try {
+    await Promise.race([Promise.all([
+      document.fonts.load('900 64px "Noto Serif SC"', zh), document.fonts.load('700 24px "Noto Serif SC"', zh),
+      document.fonts.load('900 100px "Inter Tight"', 'spt'), document.fonts.load('300 100px "Inter Tight"', 'studio'), document.fonts.load('500 12px "Inter Tight"', 'AZ'),
+    ]), new Promise(r => setTimeout(r, 3000))]);
+  } catch (e) {}
   const ent = await resolveEntry();
   fillEntryFallback(ent);
   let ok = false;
@@ -384,7 +404,53 @@ async function boot() {
   fitWordmark();
   show(idxFromHash(), true);
   // 首屏也像素出现
-  if (!rm) $$('[data-px]', sections[SCENES[cur]]).forEach((e, k) => px.burst(e, 120 + k * 120));
-  addEventListener('resize', () => { if (SCENES[cur] === 'enter') fitWordmark(); });
+  if (!rm) px.burstAll($$('[data-px]', sections[SCENES[cur]]).map((e, k) => [e, 120 + k * 80]));
+  let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(fitWordmark, 120); });
+  if (fpsOn) fpsStart();
+}
+
+// ---------- ?fps：逐屏、逐次换屏记录帧时长 ----------
+const fpsQ = new URLSearchParams(location.search).get('fps');
+const fpsOn = fpsQ !== null, fpsAuto = fpsQ === 'auto';
+const fpsData = {}; let fpsBucket = null, fpsT = 0;
+window.__fps = fpsData;
+function fpsMark(trans, scene) {
+  if (!fpsOn) return;
+  clearTimeout(fpsT);
+  fpsBucket = trans || scene;
+  if (trans) fpsT = setTimeout(() => { fpsBucket = scene; }, TRANS + 150);
+}
+function fpsStart() {
+  let lastF = 0, lastR = 0;
+  const tick = now => {
+    const r = gl ? gl.stats.renders : 0;
+    if (lastF && fpsBucket && !document.hidden) { const b = fpsData[fpsBucket] || (fpsData[fpsBucket] = { ms: [], renders: 0 }); b.ms.push(now - lastF); b.renders += r - lastR; }
+    lastF = now; lastR = r; requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  if (fpsAuto) fpsRun();
+}
+function fpsReport() {
+  const rows = Object.entries(fpsData).map(([k, b]) => {
+    const a = b.ms.slice().sort((x, y) => x - y), n = a.length || 1;
+    return { 段: k, 帧数: a.length, 平均ms: +(a.reduce((s, x) => s + x, 0) / n).toFixed(2), p95ms: +(a[Math.floor(n * .95)] || 0).toFixed(2), 最长ms: +(a[n - 1] || 0).toFixed(1), 超25ms: a.filter(x => x > 25).length, 实际重画: b.renders };
+  });
+  console.table(rows);
+  window.__fpsReport = JSON.stringify(rows);
+  return rows;
+}
+window.__fpsPrint = fpsReport;
+async function fpsRun() {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const ses = k => { delete fpsData[k]; fpsBucket = k; };
+  await wait(1200);
+  for (let i = 0; i < SCENES.length; i++) {
+    if (i !== cur) { go(i); await wait(TRANS + 200); }
+    ses(SCENES[i]); await wait(4000);
+    if ((SCENES[i] === 'cloud' || SCENES[i] === 'works') && gl) { ses(SCENES[i] + ' 拖动'); gl.fling(-26, 6); await wait(2000); }
+  }
+  go(0); await wait(TRANS + 100);
+  clearTimeout(fpsT); fpsBucket = null;
+  fpsReport();
 }
 boot();

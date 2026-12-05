@@ -1,4 +1,5 @@
 // 暗场的 WebGL 层：入口和服务屏的点阵背景、片云、弯曲片墙
+// 一个上下文、一个循环、只画当前这屏；没有变化就不画
 import * as THREE from './vendor/three.module.min.js';
 
 const HASH = `float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`;
@@ -13,23 +14,23 @@ float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
 float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
 vec2 cover(vec2 uv,float ta,float z,vec2 pan){float sa=uRes.x/uRes.y;vec2 s=vec2(1.);if(sa>ta)s.y=ta/sa;else s.x=sa/ta;return (uv-.5)*s/z+.5+pan;}
 vec3 img(vec2 uv){
-  vec3 a=texture2D(uA,cover(uv,uAspA,uZoomA,uPanA)).rgb;a=mix(a,vec3(dot(a,vec3(.299,.587,.114))),uGrayA);
-  vec3 b=texture2D(uB,cover(uv,uAspB,uZoomB,uPanB)).rgb;b=mix(b,vec3(dot(b,vec3(.299,.587,.114))),uGrayB);
-  vec3 c=mix(a,b,uMix);float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(1.1,.97,.82),uWarm);}
+  vec3 c=texture2D(uA,cover(uv,uAspA,uZoomA,uPanA)).rgb;c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),uGrayA);
+  if(uMix>0.){vec3 b=texture2D(uB,cover(uv,uAspB,uZoomB,uPanB)).rgb;b=mix(b,vec3(dot(b,vec3(.299,.587,.114))),uGrayB);c=mix(c,b,uMix);}
+  float L=dot(c,vec3(.299,.587,.114));return mix(c,vec3(L)*vec3(1.1,.97,.82),uWarm);}
 void main(){
   vec2 px=vUv*uRes;
   float rs=clamp(uResolve,0.,1.);
   float cell=uCell*mix(7.,1.,smoothstep(0.,.85,rs))*(1.+2.2*uDiss);
   vec2 c=floor(px/cell);vec2 cc=(c+.5)*cell/uRes;
   vec3 col=img(cc)*uDim;
-  vec3 full=img(vUv)*uDim;
+  vec3 full=uHT<.999?img(vUv)*uDim:col;
   float l=dot(col,vec3(.299,.587,.114));
   vec2 f=fract(px/cell)-.5;float d=max(abs(f.x),abs(f.y))*.55+length(f)*.45;
   float r=sqrt(clamp(l*2.4,0.,1.))*.6+.06;
   float dm=1.-smoothstep(r-.1,r+.03,d);
   vec3 ht=mix(col*.2,col*1.4,dm);
   vec3 o=mix(full,ht,uHT);
-  // 彩色点阵闪烁：一片片显出又散掉
+  // 点阵闪烁：在着色器里做有序抖动，一片片显出又散掉
   float field=sin(c.x*.035+uTime*.55)*sin(c.y*.05-uTime*.4)+.6*sin((c.x-c.y)*.018+uTime*.27);
   float h=hash(c+floor(uTime*7.));
   float on=h<(uShimmer*smoothstep(.35,1.45,field)+uDiss*.45)?1.:0.;
@@ -68,9 +69,11 @@ const GRID_VS = `varying vec2 vUv;varying float vShade;uniform vec2 uSize,uCente
 void main(){vUv=uv;vec3 p=vec3(position.xy*uSize+uCenter,0.);float r2=dot(p.xy,p.xy);p.z=-uBend*r2;
 vShade=1.-smoothstep(uRmax*.25,uRmax*1.05,sqrt(r2))*.7;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 
+const idle = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 400 })) : (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60));
+
 export async function createGL(canvas, cfg) {
   const { films, stills, introStills, entryImages, entryLook, sections, onTileClick, rm, phone, onLost } = cfg;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !phone, alpha: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('no webgl');
   renderer.setClearColor(0x000000, 0);
   const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -82,13 +85,13 @@ export async function createGL(canvas, cfg) {
   const loader = new THREE.TextureLoader();
   const tex = {};
   const urls = stills.map(k => [k, `media/stills/${k}.webp`]).concat(entryImages.flatMap(e => [[e.wide, e.wide], [e.tall, e.tall]]));
-  await Promise.all(urls.map(([k, url]) => tex[k] ? null : new Promise(res => {
+  await Promise.all(urls.map(([k, url]) => tex[k] !== undefined ? null : new Promise(res => {
     tex[k] = null;
-    loader.load(url, t => { t.anisotropy = 4; tex[k] = t; res(); }, undefined, () => res());
+    loader.load(url, t => { t.anisotropy = 2; tex[k] = t; res(); }, undefined, () => res());
   })));
   const asp = k => tex[k] && tex[k].image ? tex[k].image.width / tex[k].image.height : 16 / 9;
 
-  // 7 秒片段，用到才建
+  // ---------- 7 秒片段：用到才建；贴图手动更新，最多 30 帧/秒 ----------
   const vids = {};
   function vid(f) {
     if (vids[f.clip]) return vids[f.clip];
@@ -97,17 +100,19 @@ export async function createGL(canvas, cfg) {
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('preload', 'metadata');
     v.poster = `media/stills/${f.stills[0]}.webp`;
     v.src = `media/clips/${f.clip}.mp4`;
-    const t = new THREE.VideoTexture(v);
-    const o = { v, t, ready: false, want: false };
-    v.addEventListener('loadeddata', () => { o.ready = true; });
+    // 用视频贴图的上传路径，但关掉它每帧自动上传，由下面按 30 帧/秒来推
+    const t = new THREE.VideoTexture(v); t.update = () => {};
+    const o = { v, t, ready: false, want: false, last: 0, lastTime: -1 };
+    v.addEventListener('loadeddata', () => { o.ready = true; t.needsUpdate = true; });
     vids[f.clip] = o; return o;
   }
   const clipAsp = f => f.portrait ? 9 / 16 : (f.clipAsp || 16 / 9);
   const clipCrop = f => f.letterbox ? new THREE.Vector4(.13, .13, .74, .74) : new THREE.Vector4(0, 0, 1, 1);
   const NOCROP = () => new THREE.Vector4(0, 0, 1, 1);
+  const MAXV = phone ? 1 : 2;
 
   const shared = { uResolve: { value: 1 }, uTime: { value: 0 } };
-  let W = 1, H = 1, D = 1;
+  let W = 1, H = 1, D = 1, OX = 0, OY = 0;
 
   // ---------- 背景（入口 / 服务） ----------
   function bgScene(listSrc, opts) {
@@ -124,16 +129,14 @@ export async function createGL(canvas, cfg) {
     };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: BG_VS, fragmentShader: BG_FS, uniforms: u, depthTest: false }));
     m.frustumCulled = false; scene.add(m);
-    const st = { i: 0, t0: 0 };
     return {
-      scene, cam, u,
+      scene, cam, u, list: () => getList(),
       resize() { u.uRes.value.set(W * PR, H * PR); u.uCell.value = Math.max(3, Math.round((W < 720 ? 3.5 : 4.5) * PR)); },
-      update(t, dt) {
+      update(t, dt, moving) {
         list = getList();
-        if (list.length < 2) { u.uA.value = tex[list[0]]; u.uAspA.value = asp(list[0]); u.uMix.value = 0; u.uDiss.value = 0; u.uZoomA.value = 1.02 + (rm ? 0 : .02 * Math.sin(t * .05)); return; }
+        if (list.length < 2) { u.uA.value = tex[list[0]]; u.uAspA.value = asp(list[0]); u.uMix.value = 0; u.uDiss.value = 0; u.uZoomA.value = 1.02 + (rm ? 0 : .02 * Math.sin(t * .05)); return moving; }
         const per = opts.per, fade = opts.fade || 1.6;
         const k = t / per; const i = Math.floor(k); const fr = (k - i) * per;
-        if (i !== st.i) { st.i = i; }
         const a = list[i % list.length], b = list[(i + 1) % list.length];
         u.uA.value = tex[a]; u.uAspA.value = asp(a); u.uB.value = tex[b]; u.uAspB.value = asp(b);
         u.uGrayA.value = opts.gray && (i % 2) ? 1 : 0; u.uGrayB.value = opts.gray && ((i + 1) % 2) ? 1 : 0;
@@ -143,6 +146,7 @@ export async function createGL(canvas, cfg) {
         u.uZoomA.value = z0 + zk * (fr / per); u.uZoomB.value = z0;
         const pk = opts.zoom == null ? 1 : 0;
         u.uPanA.value.set(pk * .02 * Math.sin(i * 1.7) * (fr / per), pk * .015 * Math.cos(i * 2.3) * (fr / per));
+        return moving;
       },
     };
   }
@@ -165,19 +169,18 @@ export async function createGL(canvas, cfg) {
     const ARS = [3 / 4, 4 / 5, 1, 4 / 3, 16 / 10, 3 / 4];
     for (let i = 0; i < N; i++) {
       const p = pool[i % pool.length];
-      const portrait = p.f.portrait;
-      const ar = portrait ? 9 / 16 : ARS[i % ARS.length];
+      const ar = p.f.portrait ? 9 / 16 : ARS[i % ARS.length];
       const u = {
         uTex: { value: tex[p.s] }, uLabel: { value: null }, uHasLabel: { value: 0 }, uTexAsp: { value: asp(p.s) }, uCrop: { value: NOCROP() },
-        uSize: { value: new THREE.Vector2(1, 1) }, uRad: { value: 10 }, uBright: { value: 1 }, uResolve: shared.uResolve, uSeed: { value: i * 3.7 },
+        uSize: { value: new THREE.Vector2(1, 1) }, uRad: { value: 6 }, uBright: { value: 1 }, uResolve: shared.uResolve, uSeed: { value: i * 3.7 },
         uNear: { value: 1 }, uFar: { value: 2 },
       };
       const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: CLOUD_VS, fragmentShader: PLANE_FS, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-      const it = { m, u, ar, f: p.f, base: { x: rng() * 2 - 1, y: rng() * 2 - 1, z: rng(), w: rng(), ry: rng() * 2 - 1, rx: rng() * 2 - 1, ph: rng() * 6.28 } };
+      const it = { m, u, ar, f: p.f, s: p.s, base: { x: rng() * 2 - 1, y: rng() * 2 - 1, z: rng(), w: rng(), ry: rng() * 2 - 1, rx: rng() * 2 - 1, ph: rng() * 6.28 } };
       if (i % 5 === 2) it.base.ry = it.base.ry > 0 ? 1.38 : -1.38; // 近乎侧对
       items.push(it); group.add(m);
     }
-    const st = { rotY: 0, rotX: 0, vY: 0, vX: 0, px: 0, py: 0, cx: 0, cy: 0, drag: false, auto: 0 };
+    const st = { rotY: 0, rotX: 0, vY: 0, vX: 0, px: 0, py: 0, cx: 0, cy: 0, drag: false, ddx: 0, ddy: 0 };
     let near = [];
     function layout() {
       const sc = W < 720 ? .62 : Math.min(1.15, W / 1440 + .1);
@@ -189,31 +192,35 @@ export async function createGL(canvas, cfg) {
         it.w = w; it.h = w / it.ar;
         if (it.f.portrait && it.w > 230 * sc) { it.w = 200 * sc; it.h = it.w / it.ar; }
         it.pos = { x, y, z };
-        it.u.uSize.value.set(it.w, it.h); it.m.scale.set(1, 1, 1);
+        it.u.uSize.value.set(it.w, it.h);
         it.m.position.set(x, y, z);
         it.m.rotation.set(b.rx * .22, b.ry * 1.05, (b.w - .5) * .08);
         it.u.uNear.value = D * .7; it.u.uFar.value = D + 1700;
       });
-      // 最近的几张换成活动片段
-      near = items.slice().sort((a, b) => b.pos.z - a.pos.z).slice(0, phone ? 1 : 5);
+      // 最近的两张（手机一张）换成活动片段，片子不重复
+      const seen = new Set(); near = [];
+      for (const it of items.slice().sort((a, b) => b.pos.z - a.pos.z)) { if (near.length >= MAXV) break; if (!seen.has(it.f.clip)) { seen.add(it.f.clip); near.push(it); } }
     }
     return {
-      scene, cam, items, st,
+      scene, cam, items, st, near: () => near,
       resize() { cam.aspect = W / H; cam.fov = 35; cam.position.set(0, 0, D); cam.updateProjectionMatrix(); layout(); },
-      setVideos(on) {
-        near.forEach(it => {
-          const o = vid(it.f); o.want = on;
-          if (on && o.ready) { it.u.uTex.value = o.t; it.u.uTexAsp.value = clipAsp(it.f); it.u.uCrop.value = clipCrop(it.f); }
-        });
-      },
+      wantVideos() { near.forEach(it => { vid(it.f).want = true; }); },
       update(t, dt, moving) {
-        near.forEach(it => { const o = vids[it.f.clip]; if (o && o.want && o.ready && it.u.uTex.value !== o.t) { it.u.uTex.value = o.t; it.u.uTexAsp.value = clipAsp(it.f); it.u.uCrop.value = clipCrop(it.f); } });
+        let ch = false;
+        near.forEach(it => {
+          const o = vids[it.f.clip]; const live = o && o.want && o.ready;
+          const tv = live ? o.t : tex[it.s];
+          if (it.u.uTex.value !== tv) { it.u.uTex.value = tv; it.u.uTexAsp.value = live ? clipAsp(it.f) : asp(it.s); it.u.uCrop.value = live ? clipCrop(it.f) : NOCROP(); ch = true; }
+        });
+        if (st.ddx || st.ddy) { st.vY = st.ddx * .0035; st.vX = st.ddy * .002; st.rotY += st.vY; st.rotX += st.vX; st.ddx = st.ddy = 0; ch = true; }
         if (!st.drag) { st.rotY += st.vY; st.rotX += st.vX; st.vY *= .94; st.vX *= .94; if (moving) st.rotY += dt * .018; }
         st.rotX = Math.max(-.35, Math.min(.35, st.rotX)); if (!st.drag) st.rotX *= .985;
         group.rotation.y = st.rotY; group.rotation.x = st.rotX;
-        items.forEach(it => { if (moving) it.m.position.y = it.pos.y + Math.sin(t * .35 + it.base.ph) * 10; });
-        st.cx += (st.px * 70 - st.cx) * .05; st.cy += (st.py * 45 - st.cy) * .05;
+        if (moving) items.forEach(it => { it.m.position.y = it.pos.y + Math.sin(t * .35 + it.base.ph) * 10; });
+        const tx = st.px * 70 - st.cx, ty = st.py * 45 - st.cy;
+        st.cx += tx * .05; st.cy += ty * .05;
         cam.position.set(st.cx, -st.cy, D); cam.lookAt(0, 0, -300);
+        return ch || moving || st.drag || Math.abs(st.vY) + Math.abs(st.vX) > 1e-5 || Math.abs(tx) + Math.abs(ty) > .05 || Math.abs(st.rotX) > 1e-4;
       },
     };
   })();
@@ -222,28 +229,28 @@ export async function createGL(canvas, cfg) {
   const grid = (() => {
     const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 10, 20000);
     const geo = new THREE.PlaneGeometry(1, 1, 24, 24);
-    const st = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, tw: 400, th: 450, gap: 14, cols: 0, rows: 0, bend: 0, Rmax: 1, hover: null, active: null, settled: 0 };
+    const st = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, ddx: 0, ddy: 0, dms: 16, tw: 400, th: 450, gap: 14, cols: 0, rows: 0, bend: 0, Rmax: 1, hover: null, active: null, settled: 0, mouse: null, pickNow: false };
     let tiles = [];
     const labels = [];
     function makeLabel(f) {
       const k = phone ? 1.5 : 2, w = Math.round(st.tw * k), h = Math.round(st.th * k);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d');
-      const gr = g.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(10,8,6,0)'); gr.addColorStop(1, 'rgba(10,8,6,.62)');
+      const gr = g.createLinearGradient(0, h * .5, 0, h); gr.addColorStop(0, 'rgba(10,8,6,0)'); gr.addColorStop(1, 'rgba(10,8,6,.7)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      const pad = Math.max(12, st.tw * .04) * k;
-      const fs = Math.max(15, Math.min(24, st.tw * .05)) * k;
-      g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-      g.font = `600 ${fs}px "Inter Tight","PingFang SC","Hiragino Sans GB",sans-serif`;
-      try { g.letterSpacing = `${-fs * .03}px`; } catch (e) {}
-      g.fillText(f.title, pad, h - pad);
-      const ms = Math.max(8.5, Math.min(10.5, st.tw * .024)) * k;
-      g.font = `500 ${ms}px "JetBrains Mono","PingFang SC",monospace`;
-      try { g.letterSpacing = '0px'; } catch (e) {}
-      g.textAlign = 'right'; g.fillStyle = 'rgba(243,239,232,.78)';
-      g.fillText(f.type, w - pad, h - pad - ms * 1.25);
-      g.fillText(f.len, w - pad, h - pad);
-      const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+      const pad = Math.max(14, st.tw * .045) * k;
+      const fs = Math.max(20, Math.min(24, st.tw * .055)) * k;
+      const ms = 11 * k;
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillStyle = 'rgba(244,237,223,.66)';
+      g.font = `500 ${ms}px "Inter Tight","PingFang SC",sans-serif`;
+      try { g.letterSpacing = `${ms * .08}px`; } catch (e) {}
+      g.fillText(`${f.type} · ${f.len}`.toUpperCase(), pad, h - pad);
+      g.fillStyle = '#f4eddf';
+      g.font = `700 ${fs}px "Noto Serif SC","Songti SC",serif`;
+      try { g.letterSpacing = `${fs * .02}px`; } catch (e) {}
+      g.fillText(f.title, pad, h - pad - ms * 1.9);
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 2; return t;
     }
     function build() {
       tiles.forEach(t => { scene.remove(t.m); t.m.material.dispose(); });
@@ -256,19 +263,23 @@ export async function createGL(canvas, cfg) {
       st.cols = Math.ceil(W / cw) + 3; st.rows = Math.ceil(H / ch) + 3;
       if (st.cols % 2 === 0) st.cols++; if (st.rows % 2 === 0) st.rows++;
       tiles = [];
+      const mat0 = new THREE.ShaderMaterial({ vertexShader: GRID_VS, fragmentShader: PLANE_FS, transparent: true, depthWrite: false, uniforms: {} });
       for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
         const u = {
           uTex: { value: null }, uLabel: { value: null }, uHasLabel: { value: 1 }, uTexAsp: { value: 1 }, uCrop: { value: NOCROP() },
-          uSize: { value: new THREE.Vector2(st.tw, st.th) }, uCenter: { value: new THREE.Vector2() }, uRad: { value: mob ? 12 : 16 },
+          uSize: { value: new THREE.Vector2(st.tw, st.th) }, uCenter: { value: new THREE.Vector2() }, uRad: { value: 8 },
           uBright: { value: .5 }, uResolve: shared.uResolve, uSeed: { value: (r * 31 + c) * 1.3 }, uBend: { value: 0 }, uRmax: { value: 1 },
         };
-        const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: GRID_VS, fragmentShader: PLANE_FS, uniforms: u, transparent: true, depthWrite: false }));
+        const mat = mat0.clone(); mat.uniforms = u;
+        const m = new THREE.Mesh(geo, mat);
         m.frustumCulled = false; scene.add(m);
         tiles.push({ m, u, c: c - (st.cols >> 1), r: r - (st.rows >> 1), b: .5, gi: 0, gj: 0, fi: 0, x: 0, y: 0 });
       }
+      mat0.dispose();
       st.Rmax = Math.hypot(W, H) / 2;
       st.bend = (mob ? .2 : .3) * D / (st.Rmax * st.Rmax);
       st.ox = Math.round(st.ox / cw) * cw; st.oy = Math.round(st.oy / ch) * ch;
+      st.settled = 0;
     }
     const mod = (a, n) => ((a % n) + n) % n;
     const v3 = new THREE.Vector3();
@@ -285,71 +296,81 @@ export async function createGL(canvas, cfg) {
       }
       return best && best.t;
     }
+    let lastTarget = null, lastOX = NaN, lastOY = NaN;
     return {
-      scene, cam, st, pick: (x, y) => pick(x, y),
-      resize() { cam.aspect = W / H; cam.position.set(0, 0, D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); build(); },
+      scene, cam, st, labels, pick: (x, y) => pick(x, y),
+      resize() { cam.aspect = W / H; cam.position.set(0, 0, D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); build(); lastOX = NaN; },
       update(t, dt, moving, videoOn) {
         const cw = st.tw + st.gap, ch = st.th + st.gap;
+        // 拖动的增量在这里落地
+        if (st.ddx || st.ddy) {
+          const k = 1.25; st.ox += st.ddx * k; st.oy += st.ddy * k;
+          st.vx = st.ddx * k * 16 / st.dms; st.vy = st.ddy * k * 16 / st.dms; st.ddx = st.ddy = 0;
+        }
         if (!st.drag) {
           st.ox += st.vx; st.oy += st.vy; st.vx *= .93; st.vy *= .93;
           if (Math.abs(st.vx) + Math.abs(st.vy) < .6) {
-            st.ox += (Math.round(st.ox / cw) * cw - st.ox) * .07; st.oy += (Math.round(st.oy / ch) * ch - st.oy) * .07;
+            const sx = Math.round(st.ox / cw) * cw - st.ox, sy = Math.round(st.oy / ch) * ch - st.oy;
+            st.ox += Math.abs(sx) < .05 ? sx : sx * .07; st.oy += Math.abs(sy) < .05 ? sy : sy * .07;
+            if (Math.abs(st.vx) + Math.abs(st.vy) < .01) st.vx = st.vy = 0;
           }
         }
-        const spanX = st.cols * cw, spanY = st.rows * ch;
+        if (st.pickNow && st.mouse && !st.drag) { st.pickNow = false; const p = pick(st.mouse[0], st.mouse[1]); st.hover = p; }
         const speed = Math.abs(st.vx) + Math.abs(st.vy);
         st.settled = (!st.drag && speed < .8) ? st.settled + dt : 0;
+        const movedGrid = st.ox !== lastOX || st.oy !== lastOY; lastOX = st.ox; lastOY = st.oy;
+        let changed = movedGrid || st.settled < .3;
         let center = null, cd = 1e9;
-        for (const tl of tiles) {
-          let x = tl.c * cw + st.ox; x = mod(x + spanX / 2, spanX) - spanX / 2;
-          let y = tl.r * ch + st.oy; y = mod(y + spanY / 2, spanY) - spanY / 2;
+        if (movedGrid) for (const tl of tiles) {
+          let x = tl.c * cw + st.ox; x = mod(x + (st.cols * cw) / 2, st.cols * cw) - (st.cols * cw) / 2;
+          let y = tl.r * ch + st.oy; y = mod(y + (st.rows * ch) / 2, st.rows * ch) - (st.rows * ch) / 2;
           tl.gi = Math.round((x - st.ox) / cw); tl.gj = Math.round((y - st.oy) / ch);
           tl.x = x; tl.y = -y;
           tl.fi = mod(tl.gi + tl.gj * 3, films.length);
-          const d = Math.hypot(x, y); if (d < cd) { cd = d; center = tl; }
+          tl.u.uCenter.value.set(tl.x, tl.y); tl.u.uBend.value = st.bend; tl.u.uRmax.value = st.Rmax;
+          tl.u.uLabel.value = labels[tl.fi];
         }
+        for (const tl of tiles) { const d = Math.hypot(tl.x, tl.y); if (d < cd) { cd = d; center = tl; } }
         const target = st.hover || (st.settled > .25 ? center : null);
         st.active = target;
+        if (target !== lastTarget) { changed = true; lastTarget = target; }
         for (const tl of tiles) {
           const f = films[tl.fi];
-          const sk = f.stills[mod(Math.floor(tl.gi / films.length) + tl.gj, f.stills.length)];
           const isAct = videoOn && tl === target;
           const o = isAct ? vid(f) : null;
           if (o) o.want = true;
-          if (o && o.ready) { tl.u.uTex.value = o.t; tl.u.uTexAsp.value = clipAsp(f); tl.u.uCrop.value.copy(clipCrop(f)); }
-          else { tl.u.uTex.value = tex[sk] || tex[f.stills[0]]; tl.u.uTexAsp.value = asp(sk); tl.u.uCrop.value.set(0, 0, 1, 1); }
-          tl.u.uLabel.value = labels[tl.fi];
+          let tv, ta, live = false;
+          if (o && o.ready) { tv = o.t; ta = clipAsp(f); live = true; }
+          else { const sk = f.stills[mod(Math.floor(tl.gi / films.length) + tl.gj, f.stills.length)]; tv = tex[sk] || tex[f.stills[0]]; ta = asp(sk); }
+          if (tl.u.uTex.value !== tv) { tl.u.uTex.value = tv; tl.u.uTexAsp.value = ta; if (live) tl.u.uCrop.value.copy(clipCrop(f)); else tl.u.uCrop.value.set(0, 0, 1, 1); changed = true; }
           const tb = tl === center ? 1 : (tl === st.hover ? .85 : .5);
-          tl.b += (tb - tl.b) * Math.min(1, dt * 6);
-          tl.u.uBright.value = tl.b;
-          tl.u.uCenter.value.set(tl.x, tl.y); tl.u.uBend.value = st.bend; tl.u.uRmax.value = st.Rmax;
+          if (Math.abs(tb - tl.b) > .002) { tl.b += (tb - tl.b) * Math.min(1, dt * 6); tl.u.uBright.value = tl.b; changed = true; }
+          else if (tl.b !== tb) { tl.b = tb; tl.u.uBright.value = tb; changed = true; }
         }
+        return changed || st.drag;
       },
     };
   })();
 
   // ---------- 尺寸 ----------
   function resize() {
-    const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); OX = r.left; OY = r.top;
     D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(35 / 2));
     renderer.setSize(W, H, false);
     entry.resize(); intro.resize(); cloud.resize(); grid.resize();
     dirty = true;
   }
 
-  // ---------- 输入：片云拖转、片墙拖动 ----------
-  const edgeTouch = e => { if (e.pointerType !== 'touch') return false; const r = canvas.getBoundingClientRect(); const k = (e.clientY - r.top) / r.height; return k < .18 || k > .82; };
-  const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // ---------- 输入：事件里只记数，计算放到帧里 ----------
+  const edgeTouch = e => { if (e.pointerType !== 'touch') return false; const k = (e.clientY - OY) / H; return k < .18 || k > .82; };
   (function cloudInput() {
     const el = sections.cloud; let last = null, id = null;
-    el.addEventListener('pointerdown', e => { if (e.button || edgeTouch(e)) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); });
+    el.addEventListener('pointerdown', e => { if (e.button || edgeTouch(e)) return; id = e.pointerId; last = [e.clientX, e.clientY]; cloud.st.drag = true; el.setPointerCapture(id); kick(); });
     el.addEventListener('pointermove', e => {
-      const [x, y] = local(e); cloud.st.px = x / W * 2 - 1; cloud.st.py = y / H * 2 - 1;
-      if (cloud.st.drag && e.pointerId === id) {
-        const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
-        cloud.st.vY = dx * .0035; cloud.st.vX = dy * .002; cloud.st.rotY += cloud.st.vY; cloud.st.rotX += cloud.st.vX; dirty = true;
-      } else if (paused) dirty = true;
-    });
+      cloud.st.px = (e.clientX - OX) / W * 2 - 1; cloud.st.py = (e.clientY - OY) / H * 2 - 1;
+      if (cloud.st.drag && e.pointerId === id) { cloud.st.ddx += e.clientX - last[0]; cloud.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY]; }
+      kick();
+    }, { passive: true });
     const up = () => { cloud.st.drag = false; id = null; };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   })();
@@ -358,44 +379,51 @@ export async function createGL(canvas, cfg) {
     el.addEventListener('pointerdown', e => {
       if (e.button || e.target.closest('button') || edgeTouch(e)) return;
       id = e.pointerId; last = start = [e.clientX, e.clientY]; moved = 0; lt = performance.now();
-      grid.st.drag = true; grid.st.vx = grid.st.vy = 0; grid.st.hover = null; el.classList.add('drag'); el.setPointerCapture(id);
+      grid.st.drag = true; grid.st.vx = grid.st.vy = 0; grid.st.hover = null; el.classList.add('drag'); el.setPointerCapture(id); kick();
     });
     el.addEventListener('pointermove', e => {
       if (grid.st.drag && e.pointerId === id) {
-        const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+        grid.st.ddx += e.clientX - last[0]; grid.st.ddy += e.clientY - last[1]; last = [e.clientX, e.clientY];
         moved = Math.max(moved, Math.hypot(e.clientX - start[0], e.clientY - start[1]));
-        const k = 1.25; grid.st.ox += dx * k; grid.st.oy += dy * k;
-        const now = performance.now(), dtm = Math.max(8, now - lt); lt = now;
-        grid.st.vx = dx * k * 16 / dtm; grid.st.vy = dy * k * 16 / dtm; dirty = true;
+        const now = performance.now(); grid.st.dms = Math.max(8, now - lt); lt = now;
       } else if (e.pointerType === 'mouse' && !e.target.closest('button')) {
-        const [x, y] = local(e); const t = grid.pick(x, y); if (t !== grid.st.hover) { grid.st.hover = t; dirty = true; }
+        grid.st.mouse = [e.clientX - OX, e.clientY - OY]; grid.st.pickNow = true;
       }
-    });
+      kick();
+    }, { passive: true });
     const up = e => {
       if (!grid.st.drag || e.pointerId !== id) return;
       grid.st.drag = false; el.classList.remove('drag');
-      if (moved < 6) { const [x, y] = local(e); const t = grid.pick(x, y); if (t) onTileClick(films[t.fi], el); grid.st.vx = grid.st.vy = 0; }
-      id = null;
+      if (moved < 6) { const t = grid.pick(e.clientX - OX, e.clientY - OY); if (t) onTileClick(films[t.fi], el); grid.st.vx = grid.st.vy = 0; grid.st.ddx = grid.st.ddy = 0; }
+      id = null; kick();
     };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', e => { grid.st.drag = false; el.classList.remove('drag'); });
-    el.addEventListener('pointerleave', () => { if (!grid.st.drag) grid.st.hover = null; });
-    el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { grid.st.ox -= e.deltaX; dirty = true; } }, { passive: true });
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { grid.st.drag = false; el.classList.remove('drag'); });
+    el.addEventListener('pointerleave', () => { if (!grid.st.drag) { grid.st.hover = null; grid.st.mouse = null; kick(); } });
+    el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { grid.st.ddx -= e.deltaX / 1.25; grid.st.dms = 16; kick(); } }, { passive: true });
   })();
 
   // ---------- 循环 ----------
   let current = null, raf = 0, last = 0, time = 0, paused = false, dirty = true, resolveT = 1, hidden = false, lost = false;
   const SC = { enter: entry, intro, cloud, works: grid };
-  function syncVideos() {
+  // 只放该放的片段；新帧最多 30 帧/秒传一次
+  function syncVideos(now) {
     Object.values(vids).forEach(o => o.want = false);
     if (!paused && !hidden) {
-      if (current === 'cloud') cloud.setVideos(true);
+      if (current === 'cloud') cloud.wantVideos();
       if (current === 'works' && grid.st.active) vid(films[grid.st.active.fi]).want = true;
     }
+    let up = false, playing = false;
     Object.values(vids).forEach(o => {
-      if (o.want && o.v.paused) { o.v.play().catch(() => {}); }
+      if (o.want && o.v.paused) o.v.play().catch(() => {});
       else if (!o.want && !o.v.paused) o.v.pause();
+      if (o.want && o.ready && !o.v.paused) {
+        playing = true;
+        if (now - o.last >= 32 && o.v.currentTime !== o.lastTime && o.v.readyState >= 2) { o.t.needsUpdate = true; o.last = now; o.lastTime = o.v.currentTime; up = true; }
+      }
     });
+    return { up, playing };
   }
+  const stats = { frames: 0, renders: 0 };
   function frame(now) {
     raf = 0;
     if (!current || hidden || lost) return;
@@ -403,22 +431,37 @@ export async function createGL(canvas, cfg) {
     const moving = !paused && !rm;
     if (moving) time += dt;
     shared.uTime.value = time;
-    if (resolveT < 1) { resolveT = Math.min(1, resolveT + dt / 1.1); shared.uResolve.value = THREE.MathUtils.smootherstep(resolveT, 0, 1); dirty = true; }
+    let need = dirty;
+    if (resolveT < 1) { resolveT = Math.min(1, resolveT + dt / 1.1); shared.uResolve.value = THREE.MathUtils.smootherstep(resolveT, 0, 1); need = true; }
     const s = SC[current];
-    if (current === 'works') { s.update(time, dt, moving, !paused); }
-    else s.update(time, dt, moving);
-    syncVideos();
-    renderer.render(s.scene, s.cam);
+    const busy = current === 'works' ? s.update(time, dt, moving, !paused) : s.update(time, dt, moving);
+    const v = syncVideos(now);
+    need = need || busy || v.up;
+    stats.frames++;
+    if (need) { renderer.render(s.scene, s.cam); stats.renders++; }
     dirty = false;
-    const busy = moving || resolveT < 1 || (current === 'works') || (current === 'cloud' && (cloud.st.drag || Math.abs(cloud.st.vY) > 1e-4));
-    if (busy || dirty) raf = requestAnimationFrame(frame);
+    if (busy || v.playing || resolveT < 1) raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf && current && !hidden) { last = 0; raf = requestAnimationFrame(frame); } }
-  const origDirtySetter = () => kick();
-  ['pointermove', 'pointerdown', 'wheel'].forEach(ev => canvas.parentElement.addEventListener(ev, origDirtySetter, { passive: true }));
-  document.addEventListener('visibilitychange', () => { hidden = document.hidden; syncVideos(); if (!hidden) kick(); });
+  function kick() { if (!raf && current && !hidden && !lost) { last = 0; raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', () => { hidden = document.hidden; syncVideos(performance.now()); if (!hidden) { dirty = true; kick(); } });
   let rT = 0; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { resize(); kick(); }, 120); });
   resize();
+
+  // ---------- 预热：先编译全部着色器，空闲时把贴图传上显卡 ----------
+  [entry, intro, cloud, grid].forEach(s => { try { renderer.compile(s.scene, s.cam); } catch (e) {} });
+  const queue = [];
+  const enqueue = list => list.forEach(t => { if (t && !t.__up && !queue.includes(t)) queue.push(t); });
+  function pump(dl) {
+    while (queue.length && dl.timeRemaining() > 4) { const t = queue.shift(); if (!t.__up && !lost) { try { renderer.initTexture(t); } catch (e) {} t.__up = true; } }
+    if (queue.length) idle(pump);
+  }
+  const sceneTex = name => name === 'enter' ? entry.list().map(k => tex[k]) : name === 'intro' ? introStills.map(k => tex[k])
+    : name === 'cloud' ? cloud.items.map(it => tex[it.s]) : name === 'works' ? films.flatMap(f => f.stills.map(k => tex[k])).concat(grid.labels) : [];
+  function prewarm(name) {
+    enqueue(sceneTex(name)); idle(pump);
+    if (name === 'cloud' && !phone) cloud.near().forEach(it => vid(it.f));
+  }
+  const ORDER = ['enter', 'intro', 'cloud', 'works', 'tools', 'studio'];
 
   return {
     show(name, instant) {
@@ -427,9 +470,17 @@ export async function createGL(canvas, cfg) {
       const want = phone && (name === 'enter' || name === 'intro') ? 1 : DPR;
       if (want !== PR) { PR = want; renderer.setPixelRatio(PR); renderer.setSize(W, H, false); entry.resize(); intro.resize(); }
       resolveT = (instant || rm) ? 1 : 0; shared.uResolve.value = resolveT ? 1 : 0;
-      if (!current) { renderer.clear(); }
-      syncVideos(); kick();
+      if (!current) renderer.clear();
+      dirty = true; syncVideos(performance.now()); kick();
     },
-    setPaused(p) { paused = p; syncVideos(); dirty = true; kick(); },
+    // 当前屏停稳后：把下一屏和上一屏要用的贴图先传好
+    settled(name) {
+      const i = ORDER.indexOf(name);
+      [ORDER[i + 1], ORDER[i - 1]].filter(Boolean).forEach(prewarm);
+      Object.keys(SC).forEach(n => enqueue(sceneTex(n))); idle(pump);
+    },
+    setPaused(p) { paused = p; syncVideos(performance.now()); dirty = true; kick(); },
+    fling(vx, vy) { if (current === 'works') { grid.st.vx = vx; grid.st.vy = vy; kick(); } if (current === 'cloud') { cloud.st.vY = vx * .002; kick(); } },
+    stats,
   };
 }
