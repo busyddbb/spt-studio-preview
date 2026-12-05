@@ -18,6 +18,7 @@
 | 渔火片头 · 动态影像官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-film-credits-v01/) | [spt-film-credits-v01](网站复刻工作台/模板库/spt-film-credits-v01) |
 | 逐帧放映 · 蓝底大字 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
 | 光盘影像库 | [查看](https://busyddbb.github.io/spt-studio-preview/film-library/) | [spt-jewel-film-library-v01](网站复刻工作台/模板库/spt-jewel-film-library-v01) |
+| 原片成片 · 渲染线胶片官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-raw-to-final-v01/) | [spt-raw-to-final-v01](网站复刻工作台/模板库/spt-raw-to-final-v01) |
 <!-- curated:end -->
 
 [完整模板库](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
