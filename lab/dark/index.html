@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPT STUDIO</title>
 <meta name="description" content="SPT STUDIO · AI 内容工作室 · 广州">
-<meta name="theme-color" content="#17140f">
+<meta name="theme-color" content="#161422">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800;900&family=Noto+Serif+SC:wght@700;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800;900&family=Noto+Serif+SC:wght@700;900&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fonts/geist.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/geist-mono.woff2" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=swap">
+<link rel="icon" type="image/svg+xml" href="media/brand/spt-symbol-small.svg">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -27,8 +30,8 @@
       <p>剪辑 · AI 电影</p>
       <p>网站 · Agent · 工具</p>
     </div>
-    <button class="btn btn-p enter-btn" data-px data-go="1" type="button"><b>进入</b><small>Enter</small><i class="arr" aria-hidden="true"></i></button>
-    <h1 class="wordmark" data-px aria-label="SPT STUDIO"><span class="wm-a">spt</span><span class="ast ast-big" aria-hidden="true"></span><span class="wm-b">studio</span></h1>
+    <p class="enter-hint" aria-hidden="true"><span class="lat"><b id="hintZh">滚动进入</b> Scroll</span><i></i></p>
+    <h1 class="wordmark" aria-label="SPT STUDIO"><svg viewBox="233 62 356 150" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="wm-spt" stroke="#efeaff" stroke-width="22"><path pathLength="1" style="--i:0" d="M295 114.24C290 105.92 281.25 104 270 104C255 104 245 112 245 120C245 131.2 256.25 134.72 270 136.0C283.75 137.28 295 140.8 295 152C295 160 285 168 270 168C258.75 168 250 166.08 245 157.76"/><path pathLength="1" style="--i:1" d="M318 104V200"/><path pathLength="1" style="--i:2" d="M350 104A32.0 32.0 0 0 1 350 168A32.0 32.0 0 0 1 350 104"/><path pathLength="1" style="--i:3" d="M412 74V150Q412 168 430 168H438"/><path pathLength="1" style="--i:4" d="M396 104H436"/></g><g class="wm-stu" stroke="#b9b0d8" stroke-width="4.5" transform="translate(205 -67.5)"><path pathLength="1" style="--i:5" d="M274 224.58C272.8 222.89 270.7 222.5 268 222.5C264.4 222.5 262 224.125 262 225.75C262 228.025 264.7 228.74 268 229.0C271.3 229.26 274 229.975 274 232.25C274 233.875 271.6 235.5 268 235.5C265.3 235.5 263.2 235.11 262 233.42"/><path pathLength="1" style="--i:6" d="M286 222.5H300"/><path pathLength="1" style="--i:7" d="M293 222.5V235.5"/><path pathLength="1" style="--i:8" d="M312 222.5V229A6.5 6.5 0 0 0 325 229V222.5"/><path pathLength="1" style="--i:9" d="M337 222.5V235.5H341A6.5 6.5 0 0 0 341 222.5Z"/><path pathLength="1" style="--i:10" d="M361.5 222.5V235.5"/><path pathLength="1" style="--i:11" d="M381.0 222.5A6.5 6.5 0 0 1 381.0 235.5A6.5 6.5 0 0 1 381.0 222.5"/></g></svg></h1>
   </section>
 
   <!-- 02 服务 -->
@@ -53,20 +56,36 @@
 
   <!-- 05 工具 -->
   <section class="scene s-tools" data-scene="tools" aria-label="工具">
-    <div class="tools-top">
-      <article class="tool panel" data-px>
-        <p class="lat">Tool 01</p>
+    <div class="tl-wrap">
+      <div class="tl-canvas" data-px>
         <h3>SPT Canvas</h3>
         <p class="sup">AI 视频创作画布</p>
-      </article>
-      <article class="tool panel" data-px>
-        <p class="lat">Tool 02</p>
-        <h3>SPT Publish</h3>
-        <p class="sup">多平台内容发布</p>
-      </article>
-      <p class="soon lat" data-px><span class="dot"></span>会员即将开放 · Membership soon</p>
+        <p class="tl-line">一张画布，完整工作流</p>
+        <p class="tl-en">One canvas, the whole workflow.</p>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="pipe-body">
+        <div class="pipe-line" aria-hidden="true"></div>
+        <div class="pipe-track" aria-hidden="true"><div class="pipe-run"><i class="pipe-mark"></i></div></div>
+        <ol class="pipe-nodes" aria-label="SPT Canvas 工作流">
+          <li class="node"><span class="dot"><i></i></span><span class="lab"><b>脚本</b><small class="lat">Script</small></span><span class="th"><img src="media/stills/343-2.webp" alt="" decoding="async"><i class="dz"></i></span></li>
+          <li class="node"><span class="dot"><i></i></span><span class="lab"><b>分镜</b><small class="lat">Storyboard</small></span><span class="th"><img src="media/stills/269-2.webp" alt="" decoding="async"><i class="dz"></i></span></li>
+          <li class="node"><span class="dot"><i></i></span><span class="lab"><b>生成</b><small class="lat">Generate</small></span><span class="th"><img src="media/stills/272-3.webp" alt="" decoding="async"><i class="dz"></i></span></li>
+          <li class="node"><span class="dot"><i></i></span><span class="lab"><b>剪辑</b><small class="lat">Edit</small></span><span class="th"><img src="media/stills/271-2.webp" alt="" decoding="async"><i class="dz"></i></span></li>
+          <li class="node"><span class="dot"><i></i></span><span class="lab"><b>发布</b><small class="lat">Publish</small></span><span class="th"><img src="media/stills/270-2.webp" alt="" decoding="async"><i class="dz"></i></span></li>
+        </ol>
+        </div>
+        <div class="tl-pub" data-px>
+          <h3>SPT Publish</h3>
+          <p class="pub-sub">多平台内容发布 <span class="tl-en">Multi-platform publishing</span></p>
+          <p class="pub-row">小红书 · 抖音 · Instagram · TikTok</p>
+        </div>
+      </div>
+      <div class="tl-mem" data-px>
+        <p class="mem-h"><b>会员</b> <span class="lat">Membership</span> <span class="mem-soon">即将开放 <span class="lat">Soon</span></span></p>
+        <p class="mem-row">工具优先体验 <span class="lat">Early access</span> · 完整案例库 <span class="lat">Cases</span> · 会员社区 <span class="lat">Community</span> · 工作流模板 <span class="lat">Templates</span></p>
+      </div>
     </div>
-    <div class="strip" id="toolStrip"></div>
     <div class="ttl" data-px><h2>工具</h2><p class="lat">Tools &amp; Services</p></div>
   </section>
 
@@ -80,28 +99,26 @@
     <div class="close-info">
       <p class="ci-name">SPT STUDIO</p>
       <p class="sup">按项目报价 · 广州</p>
-      <button class="btn btn-p" data-px data-enquire type="button"><b>询价</b><small>Enquire</small><i class="arr" aria-hidden="true"></i></button>
+      <button class="lnk lnk-xl" data-px data-enquire type="button"><b>询价</b><i class="arr" aria-hidden="true"></i></button>
       <p class="ci-copy">© 2026 广州土司新媒体有限公司</p>
     </div>
     <div class="strip strip-close" id="closeStrip"></div>
-    <div class="ttl" data-px><h2>询价</h2><p class="lat">Enquire · Guangzhou</p></div>
+    <div class="ttl" data-px><h2>联系</h2><p class="lat">Contact · Guangzhou</p></div>
   </section>
 
   <!-- 常驻 -->
-  <a class="brand" href="#/enter" aria-label="SPT STUDIO 首页"><b>spt</b><span class="ast" aria-hidden="true"></span>studio</a>
-  <p class="count lat" id="count" aria-live="polite">01 / 06</p>
+  <a class="brand" href="#/enter" aria-label="SPT STUDIO 首页"><svg viewBox="40 28 412 200" aria-hidden="true"><path d="M48 112A80 80 0 0 1 208 112V156H156Q140 156 140 172V224H72A24 24 0 0 1 48 200Z" fill="#c9b8ff"/><path d="M156 188Q156 172 172 172H208L156 224Z" fill="#a58cf2"/><path class="eye" d="M84 122a16 21 0 1 0 32 0a16 21 0 1 0 -32 0Z" fill="#1e1b2e"/><path class="eye" d="M140 122a16 21 0 1 0 32 0a16 21 0 1 0 -32 0Z" fill="#1e1b2e"/><path d="M295 114.24C290 105.92 281.25 104 270 104C255 104 245 112 245 120C245 131.2 256.25 134.72 270 136.0C283.75 137.28 295 140.8 295 152C295 160 285 168 270 168C258.75 168 250 166.08 245 157.76 M318 104V200 M350 104A32.0 32.0 0 0 1 350 168A32.0 32.0 0 0 1 350 104 M412 74V150Q412 168 430 168H438 M396 104H436" fill="none" stroke="#efeaff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <p class="count num" id="count" aria-live="polite">01 / 06</p>
   <nav class="topr" aria-label="快捷">
-    <button class="btn btn-s" type="button" id="menuBtn" aria-haspopup="dialog"><b>目录</b><small>Menu</small></button>
-    <button class="btn btn-p btn-sm" type="button" data-enquire><b>询价</b><i class="arr" aria-hidden="true"></i></button>
+    <button class="lnk" type="button" data-enquire><b>询价</b><i class="arr" aria-hidden="true"></i></button>
   </nav>
   <ol class="prog" id="prog" aria-label="页面"></ol>
-  <button class="btn btn-s motion" type="button" id="motionBtn" aria-pressed="false"><b>动效</b><small id="motionState">开</small></button>
   <canvas class="pxfx" id="pxfx" aria-hidden="true"></canvas>
 </div>
 
 <!-- 询价 -->
 <dialog class="modal" id="enquire" aria-labelledby="enqT">
-  <button class="btn btn-s esc" type="button" data-close><b>关闭</b><small>Close</small></button>
+  <button class="lnk esc" type="button" data-close><b>关闭</b><small>Close</small></button>
   <div class="m-card panel">
     <span class="rule" aria-hidden="true"></span>
     <h2 id="enqT">询价</h2>
@@ -113,7 +130,7 @@
       </div>
       <div class="m-row">
         <p class="m-done" id="enqDone" role="status"></p>
-        <button class="btn btn-p" type="submit"><b>提交</b><small>Send</small><i class="arr" aria-hidden="true"></i></button>
+        <button class="lnk" type="submit"><b>提交</b><small>Send</small><i class="arr" aria-hidden="true"></i></button>
       </div>
     </form>
   </div>
@@ -121,7 +138,7 @@
 
 <!-- 目录 -->
 <dialog class="modal" id="menu" aria-labelledby="menuT">
-  <button class="btn btn-s esc" type="button" data-close><b>关闭</b><small>Close</small></button>
+  <button class="lnk esc" type="button" data-close><b>关闭</b><small>Close</small></button>
   <div class="m-card panel m-menu">
     <p class="lat m-head" id="menuT">目录 · Menu</p>
     <ul id="menuList"></ul>
@@ -130,7 +147,7 @@
 
 <!-- 播放 -->
 <dialog class="modal player" id="player" aria-label="播放">
-  <button class="btn btn-s esc" type="button" data-close><b>关闭</b><small>Close</small></button>
+  <button class="lnk esc" type="button" data-close><b>关闭</b><small>Close</small></button>
   <figure class="p-box">
     <div class="p-frame" id="pFrame"><video id="pVideo" controls playsinline webkit-playsinline preload="metadata" poster="media/stills/270-1.webp"></video><p class="p-note lat" id="pNote"></p></div>
     <figcaption><b id="pTitle"></b><span class="lat" id="pMeta"></span></figcaption>

@@ -26,7 +26,7 @@ export function createPixels(canvas) {
         const sweep = ((i % cols) / cols) * .5 + (Math.floor(i / cols) / rows) * .2;
         cells[i * 3] = sweep * .55 + Math.random() * .2;          // 出现
         cells[i * 3 + 1] = cells[i * 3] + .25 + Math.random() * .2; // 消失
-        cells[i * 3 + 2] = Math.random() < .12 ? 1 : 0;            // 琥珀色
+        cells[i * 3 + 2] = Math.random() < .12 ? 1 : 0;            // 淡紫色
       }
       bursts.push({ x: r.left, y: r.top, cell, cols, cells, start: now + delay, el, shown: false });
       el.classList.remove('shown');
@@ -55,9 +55,9 @@ export function createPixels(canvas) {
       if (!b.shown && p > .35) { b.shown = true; b.el.classList.add('shown'); }
       if (p >= 1) { if (!b.shown) b.el.classList.add('shown'); return false; }
       const { cells, cols, cell } = b, n = cells.length / 3;
-      g.fillStyle = 'rgba(246,242,234,.7)';
+      g.fillStyle = 'rgba(239,234,255,.7)';
       for (let i = 0; i < n; i++) { const t0 = cells[i * 3]; if (p < t0 || p > cells[i * 3 + 1] || cells[i * 3 + 2]) continue; g.fillRect(b.x + (i % cols) * cell, b.y + Math.floor(i / cols) * cell, cell - 1, cell - 1); }
-      g.fillStyle = 'rgba(239,194,63,.85)';
+      g.fillStyle = 'rgba(201,184,255,.9)';
       for (let i = 0; i < n; i++) { const t0 = cells[i * 3]; if (p < t0 || p > cells[i * 3 + 1] || !cells[i * 3 + 2]) continue; g.fillRect(b.x + (i % cols) * cell, b.y + Math.floor(i / cols) * cell, cell - 1, cell - 1); }
       return true;
     });
@@ -65,7 +65,7 @@ export function createPixels(canvas) {
       q.life += dt; if (q.life > q.max) return false;
       q.x += q.vx * dt / 16; q.y += q.vy * dt / 16; q.vx *= .95; q.vy *= .95;
       g.globalAlpha = 1 - q.life / q.max;
-      g.fillStyle = q.c ? '#efc23f' : '#f6f2ea';
+      g.fillStyle = q.c ? '#c9b8ff' : '#efeaff';
       g.fillRect(Math.round(q.x - q.sz / 2), Math.round(q.y - q.sz / 2), q.sz, q.sz);
       g.globalAlpha = 1;
       return true;
