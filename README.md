@@ -1,6 +1,6 @@
 # SPT Studio · 网站复刻技能与模板
 
-**[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。固定入口目前指向光盘影像库。
+**[手机打开最新官网](https://busyddbb.github.io/spt-studio-preview/)**。固定入口目前指向「渔火片头 · 动态影像官网」。
 
 ## 独立模块 · 光盘影像库
 
@@ -15,13 +15,14 @@
 <!-- curated:start -->
 | 模板 | 在线预览 | 可编辑快照 |
 | --- | --- | --- |
-| 光盘影像库 | [查看](https://busyddbb.github.io/spt-studio-preview/film-library/) | [spt-jewel-film-library-v01](网站复刻工作台/模板库/spt-jewel-film-library-v01) |
+| 渔火片头 · 动态影像官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-film-credits-v01/) | [spt-film-credits-v01](网站复刻工作台/模板库/spt-film-credits-v01) |
 | 逐帧放映 · 蓝底大字 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
+| 光盘影像库 | [查看](https://busyddbb.github.io/spt-studio-preview/film-library/) | [spt-jewel-film-library-v01](网站复刻工作台/模板库/spt-jewel-film-library-v01) |
 <!-- curated:end -->
 
 [完整模板库](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
 
-旧模板只留这两个，新模板一律照[模板格式](.agents/skills/ben-site-template/模板格式.md)做。首页的手机收藏地址保持固定。
+旧模板保留光盘影像库和逐帧放映，新模板一律照[模板格式](.agents/skills/ben-site-template/模板格式.md)做。首页的手机收藏地址保持固定。
 
 ## 本地使用
 

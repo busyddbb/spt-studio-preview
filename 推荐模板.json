@@ -1,5 +1,5 @@
 {
-  "latest": "spt-jewel-film-library-v01",
+  "latest": "spt-film-credits-v01",
   "styles": {
     "frame-by-frame": {
       "id": "spt-editorial-v05",
@@ -10,6 +10,11 @@
       "title": "光盘影像库",
       "id": "spt-jewel-film-library-v01",
       "preview": "film-library/"
+    },
+    "film-credits": {
+      "id": "spt-film-credits-v01",
+      "title": "渔火片头 · 动态影像官网",
+      "preview": "templates/spt-film-credits-v01/"
     }
   }
 }
