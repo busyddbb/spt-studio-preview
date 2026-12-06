@@ -110,14 +110,14 @@ function cycleStack() {
   leaving.dataset.pos = '-1';
   top = (top + 1) % cards.length;
   cards.forEach((c, i) => { if (c !== leaving) { const p = (i - top + cards.length) % cards.length; c.dataset.pos = String(p); c.setAttribute('aria-hidden', p ? 'true' : 'false'); } });
-  setTimeout(() => { leaving.style.transition = 'none'; leaving.dataset.pos = '4'; leaving.offsetHeight; leaving.style.transition = ''; layoutStack(); }, 900);
+  setTimeout(() => { leaving.style.transition = 'none'; leaving.dataset.pos = '4'; leaving.offsetHeight; leaving.style.transition = ''; layoutStack(); }, 500);
   const r = leaving.getBoundingClientRect(), o = px.origin();
   if (!rm) px.scatter(r.left - o.left + r.width / 2, r.top - o.top + 10, 18);
   const arriving = cards.find(c => c.dataset.pos === '3');
-  if (arriving && !rm) setTimeout(() => { if (SCENES[cur] === 'intro') px.burst(arriving, 0); }, 420);
+  if (arriving && !rm) setTimeout(() => { if (SCENES[cur] === 'intro') px.burst(arriving, 0); }, 230);
 }
 layoutStack();
-function stackRun(on) { clearInterval(stackT); if (on && !paused && !rm) stackT = setInterval(cycleStack, 2800); }
+function stackRun(on) { clearInterval(stackT); if (on && !paused && !rm) stackT = setInterval(cycleStack, 1500); }
 
 // 无 WebGL 时的背景
 function fillStack(el, list, gray) {

@@ -115,7 +115,7 @@ body[data-scene="enter"] .enter-hint i::after{animation-play-state:running}
 
 /* ---------- 服务卡堆 ---------- */
 .stack{--ch:min(112px,11.5vh);--gap:12px;position:absolute;left:50%;top:50%;width:min(460px,calc(100% - 40px));height:calc(4*var(--ch) + 3*var(--gap));transform:translate(-50%,-54%)}
-.card{position:absolute;left:0;right:0;top:0;height:var(--ch);display:flex;gap:18px;align-items:stretch;padding:6px 20px 6px 6px;transition:transform .9s var(--ease),opacity .9s var(--ease)}
+.card{position:absolute;left:0;right:0;top:0;height:var(--ch);display:flex;gap:18px;align-items:stretch;padding:6px 20px 6px 6px;transition:transform .5s var(--ease),opacity .5s var(--ease)}
 .card .th{width:calc(var(--ch) - 12px);flex:none;border-radius:2px;overflow:hidden;background:#000}
 .card .th img{width:100%;height:100%;object-fit:cover}
 .card .tx{position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;flex:1}
