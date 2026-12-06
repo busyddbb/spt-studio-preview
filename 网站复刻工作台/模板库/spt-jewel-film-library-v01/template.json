@@ -32,10 +32,10 @@
     "site/library.js": "96d57ceda81bb5cdb8918f8a814e06655df2527ea2081c723afd5713c6e4b1ee",
     "site/vendor/LICENSE": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
     "site/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "site/works.js": "54bb816f0264c31608e5f3a53fe28b51923d2e9f151a7ae9d6587839ad607420",
-    "制作记录.md": "4f63d9b2ad3c5f25ee016eb5156c091a1cc49b6ade5f2d1883cd79e89e6b16fe",
+    "site/works.js": "98b4d54e203a5592b6e6c57080e40ea465a5f90b3930815f5b466a787b1477c7",
+    "制作记录.md": "b6b975a4af50992f5a40c2005377036f1dc39667487f2668a8f04ad6036bf215",
     "验收/浏览器.mjs": "563b4ecf2441efdbb80348710932872e15f3cc5859e2f255db9ac6d069605283",
     "验收/交互录屏.mjs": "08e895cfe95a242c7c9e87bb8beb10864a9a94e9e4eda86b2167c7eaf3936e0a",
-    "验收/本地验收.json": "3cd6a0bddcec1f94b07f3ec03138e3a75a1a02e974dc0c22ed396b249d602a5b"
+    "验收/本地验收.json": "813cac199b50c780fd005dfa620fc77b85d7d5275ffa1c93f58813cf251bbbf6"
   }
 }
