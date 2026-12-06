@@ -41,7 +41,7 @@ window.SPT_FILMS = [
   },
   {
     "id": 268,
-    "title": "日丰安全卫士",
+    "title": "安全卫士",
     "genre": "品牌 IP 动画",
     "duration": "00:21",
     "color": "#9ec3dc",
