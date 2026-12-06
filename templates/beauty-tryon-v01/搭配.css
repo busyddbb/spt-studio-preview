@@ -1,0 +1,125 @@
+/* 字体：原样 = Cormorant Garamond + Noto Serif SC + Noto Sans SC + DM Mono；
+   白研 = Inter Tight + Noto Sans SC + IBM Plex Mono；
+   刊色 = Bodoni Moda + Noto Serif SC + Noto Sans SC + Space Mono */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=DM+Mono:wght@400;500&family=Inter+Tight:ital,wght@0,400..800;1,400..800&family=IBM+Plex+Mono:wght@400;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Space+Mono:wght@400;700&display=swap");
+
+:root{
+  /* 不随搭配变：页边、错开一档、货架宽 */
+  --边: clamp(16px, 3.2vw, 44px);
+  --错开: 60ms;
+  --货架宽: 430px;
+}
+
+/* 原样：暖光化妆镜。暖黑底、奶油字、黄铜强调；拱形镜、一排圆灯泡；衬线标题 + 斜体拉丁小字；慢慢停住 */
+[data-搭配="原样"]{
+  --底: #17110e;
+  --面: #201814;
+  --字: #f3e6d8;
+  --字次: rgba(243,230,216,.58);
+  --线: rgba(243,230,216,.16);
+  --强调: #e2a66b;
+  --暗: #070505;
+  --灯色: #ffd7a3;
+  --片调: 1.04 1.0 0.94;
+  --片对比: 1.02;
+  --灯泡数: 7;
+  --灯泡宽: 15px;
+  --灯泡高: 15px;
+  --灯泡圆: 50%;
+  --灯泡边: 0 0 0 0 transparent;
+  --镜圆: 999px 999px 22px 22px / 34% 34% 22px 22px;
+  --镜框: 0 0 0 1px rgba(226,166,107,.35), 0 0 0 7px rgba(32,24,20,1), 0 0 0 8px rgba(226,166,107,.22);
+  --金属亮: #f6dcae;
+  --金属中: #c99a5b;
+  --金属暗: #6e4a24;
+  --标滤镜: none;
+  --标题字体: "Cormorant Garamond", "Noto Serif SC", serif;
+  --中标题字体: "Noto Serif SC", serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "Cormorant Garamond", serif;
+  --小字样式: italic;
+  --等宽字体: "DM Mono", monospace;
+  --标题字重: 600;
+  --缓动-主: cubic-bezier(.16, 1, .3, 1);
+  --缓动-弹: cubic-bezier(.22, 1.2, .36, 1);
+  --时长-快: 300ms;
+  --时长-中: 720ms;
+  --时长-慢: 1400ms;
+  --进场距离: 26px;
+}
+
+/* 白研：冷白实验室。灰白底、近黑字、青色强调；直角镜、一根长灯管；无衬线 + 等宽小字；利落短促 */
+[data-搭配="白研"]{
+  --底: #eceeed;
+  --面: #f7f8f7;
+  --字: #111416;
+  --字次: rgba(17,20,22,.55);
+  --线: rgba(17,20,22,.14);
+  --强调: #0b7fa3;
+  --暗: #050607;
+  --灯色: #e9f4ff;
+  --片调: 0.97 1.0 1.04;
+  --片对比: 1.06;
+  --灯泡数: 1;
+  --灯泡宽: min(52vw, 380px);
+  --灯泡边: 0 0 0 1px rgba(17,20,22,.28);
+  --灯泡高: 6px;
+  --灯泡圆: 3px;
+  --镜圆: 4px;
+  --镜框: 0 0 0 1px rgba(17,20,22,.18);
+  --金属亮: #fbfbfb;
+  --金属中: #c9ced2;
+  --金属暗: #7a8288;
+  --标滤镜: invert(1);
+  --标题字体: "Inter Tight", "Noto Sans SC", sans-serif;
+  --中标题字体: "Noto Sans SC", sans-serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "IBM Plex Mono", monospace;
+  --小字样式: normal;
+  --等宽字体: "IBM Plex Mono", monospace;
+  --标题字重: 700;
+  --缓动-主: cubic-bezier(.4, 0, .2, 1);
+  --缓动-弹: cubic-bezier(.4, 0, .2, 1);
+  --时长-快: 180ms;
+  --时长-中: 420ms;
+  --时长-慢: 820ms;
+  --进场距离: 12px;
+}
+
+/* 刊色：大红刊物。口红红底、墨黑字、奶白强调；整块方镜、三颗大灯泡；粗衬线斜体大字 + 等宽小字；带回弹 */
+[data-搭配="刊色"]{
+  --底: #b81e17;
+  --面: #a01812;
+  --字: #fff3e8;
+  --字次: rgba(255,243,232,.66);
+  --线: rgba(255,243,232,.28);
+  --强调: #140806;
+  --暗: #0d0303;
+  --灯色: #fff0dc;
+  --片调: 1.02 0.99 0.97;
+  --片对比: 1.12;
+  --灯泡数: 3;
+  --灯泡宽: 26px;
+  --灯泡高: 26px;
+  --灯泡圆: 50%;
+  --灯泡边: 0 0 0 0 transparent;
+  --镜圆: 0;
+  --镜框: 12px 12px 0 #140806;
+  --金属亮: #3b3b3b;
+  --金属中: #161616;
+  --金属暗: #000000;
+  --标滤镜: none;
+  --标题字体: "Bodoni Moda", "Noto Serif SC", serif;
+  --中标题字体: "Noto Serif SC", serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "Space Mono", monospace;
+  --小字样式: normal;
+  --等宽字体: "Space Mono", monospace;
+  --标题字重: 900;
+  --缓动-主: cubic-bezier(.34, 1.56, .64, 1);
+  --缓动-弹: cubic-bezier(.34, 1.56, .64, 1);
+  --时长-快: 260ms;
+  --时长-中: 640ms;
+  --时长-慢: 1000ms;
+  --进场距离: 40px;
+}

@@ -20,6 +20,11 @@
       "id": "spt-film-list-v01",
       "title": "片单放映 · 点片换场的 AI 影像官网",
       "preview": "templates/spt-film-list-v01/"
+    },
+    "beauty-tryon": {
+      "id": "beauty-tryon-v01",
+      "title": "开灯试色 · 美业上妆对比网页",
+      "preview": "templates/beauty-tryon-v01/"
     }
   }
 }

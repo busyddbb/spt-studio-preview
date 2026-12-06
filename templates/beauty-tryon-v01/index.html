@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN" class="暗">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-字="页名">SPT Studio</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#0b0908">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="media/brand/favicon.svg">
+<link rel="stylesheet" href="搭配.css">
+<link rel="stylesheet" href="css/样式.css">
+</head>
+<body>
+<a class="跳" href="#色号"><span data-字="跳过"></span></a>
+
+<header class="顶">
+  <a class="标" href="#台" data-滚到><span class="标图" data-图="字标" role="img" aria-label="SPT Studio"></span><small data-字="字标英"></small></a>
+  <nav class="导" aria-label="页内">
+    <ul>
+      <template data-列表="导航"><li><a data-链="去" data-滚到><span data-字="中"></span><small data-字="英"></small></a></li></template>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- 01 镜前：先黑，拉灯绳开灯；开灯后试色、对比、转角度 -->
+  <section class="台" id="台" aria-label="试色">
+    <div class="晕" aria-hidden="true"></div>
+    <div class="镜区">
+      <div class="灯排" aria-hidden="true"></div>
+      <div class="镜" tabindex="0" aria-roledescription="可转动">
+        <canvas class="脸" role="img"><span data-字="脸说明"></span></canvas>
+        <span class="镜光" aria-hidden="true"></span>
+        <div class="分" role="slider" tabindex="-1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+          <span class="分线"></span><span class="分把"></span>
+          <span class="分签 左"><b>A</b><em class="分名A" data-字="素颜"></em></span>
+          <span class="分签 右"><b>B</b><em data-字="当前"></em></span>
+        </div>
+      </div>
+      <ol class="角度">
+        <template data-列表="角度"><li><button type="button" class="角"><span class="角图"><img data-图="小图" alt="" loading="lazy" decoding="async"></span><span data-字="中"></span><small data-字="英"></small></button></li></template>
+      </ol>
+    </div>
+
+    <div class="货架">
+      <div class="类" role="tablist">
+        <template data-列表="类别"><button type="button" role="tab" class="类钮" aria-selected="false"><span data-字="中"></span><small data-字="英"></small></button></template>
+      </div>
+      <div class="色排" role="radiogroup"></div>
+      <p class="色名" aria-live="polite"><b class="色中"></b><span class="色码"></span><small class="色质"></small></p>
+      <label class="浓"><span class="浓字"><span data-字="浓度"></span><small data-字="浓度英"></small></span><input type="range" min="0" max="100" value="80"><output class="浓数">80</output></label>
+      <div class="动作">
+        <button type="button" class="动 对比钮" aria-pressed="false"><i class="符 符分" aria-hidden="true"></i><span data-字="对比"></span><small data-字="对比英"></small></button>
+        <button type="button" class="动 存钮"><i class="符 符存" aria-hidden="true"></i><span data-字="存"></span><small data-字="存英"></small></button>
+        <button type="button" class="动 卸钮"><i class="符 符卸" aria-hidden="true"></i><span data-字="卸"></span><small data-字="卸英"></small></button>
+      </div>
+      <div class="最近">
+        <p class="最近名"><span data-字="最近"></span><small data-字="最近英"></small></p>
+        <ol class="近排"></ol>
+      </div>
+    </div>
+
+    <div class="绳区" aria-hidden="false">
+      <svg class="绳" aria-hidden="true"><path class="绳线" d="M0 0"/></svg>
+      <button type="button" class="坠"><span class="读屏" data-字="开灯"></span><span class="坠体"></span></button>
+      <span class="暗标标图" data-图="字标" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- 02 色号表 -->
+  <section class="段 色号" id="色号" aria-labelledby="色号题">
+    <header class="段头"><h2 id="色号题" data-字="色号标题"></h2><small data-字="色号英"></small></header>
+    <div class="色表"></div>
+  </section>
+
+  <!-- 03 妆容 -->
+  <section class="段 妆容" id="妆容" aria-labelledby="妆容题">
+    <header class="段头"><h2 id="妆容题" data-字="妆容标题"></h2><small data-字="妆容英"></small></header>
+    <ol class="妆排">
+      <template data-列表="妆容"><li class="妆"><button type="button" class="妆钮"><span class="妆图"><img alt="" class="妆照"></span><span class="妆名"><b data-字="名"></b><small data-字="英"></small></span><span class="妆点"></span></button></li></template>
+    </ol>
+  </section>
+
+  <!-- 04 预约 -->
+  <section class="段 预约" id="预约" aria-labelledby="预约题">
+    <header class="段头"><h2 id="预约题" data-字="预约标题"></h2><small data-字="预约英"></small></header>
+    <form class="约表" novalidate>
+      <label class="格"><span data-字="称呼"></span><input name="称呼" autocomplete="off"></label>
+      <fieldset class="格 项">
+        <legend data-字="项目"></legend>
+        <div class="项排">
+          <template data-列表="项目"><label class="项钮"><input type="radio" name="项目"><span data-字="中"></span><small data-字="英"></small></label></template>
+        </div>
+      </fieldset>
+      <label class="格"><span data-字="日期"></span><input type="date" name="日期"></label>
+      <button type="submit" class="交"><span data-字="提交"></span><small data-字="提交英"></small><i class="符 符箭" aria-hidden="true"></i></button>
+      <output class="交示" data-字="提交提示" hidden></output>
+    </form>
+  </section>
+</main>
+
+<footer class="底">
+  <span class="底标图" data-图="字标" role="img" aria-label="SPT Studio"></span>
+  <a data-链="回顶" data-滚到><span data-字="回顶"></span><small data-字="回顶英"></small></a>
+  <small data-字="版权"></small>
+</footer>
+
+<script src="内容.js"></script>
+<script src="填.js"></script>
+<script src="js/台.js"></script>
+</body>
+</html>

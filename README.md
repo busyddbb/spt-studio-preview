@@ -19,6 +19,7 @@
 | 逐帧放映 · 蓝底大字 | [查看](https://busyddbb.github.io/spt-studio-preview/v05/) | [spt-editorial-v05](网站复刻工作台/模板库/spt-editorial-v05) |
 | 光盘影像库 | [查看](https://busyddbb.github.io/spt-studio-preview/film-library/) | [spt-jewel-film-library-v01](网站复刻工作台/模板库/spt-jewel-film-library-v01) |
 | 片单放映 · 点片换场的 AI 影像官网 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/spt-film-list-v01/) | [spt-film-list-v01](网站复刻工作台/模板库/spt-film-list-v01) |
+| 开灯试色 · 美业上妆对比网页 | [查看](https://busyddbb.github.io/spt-studio-preview/templates/beauty-tryon-v01/) | [beauty-tryon-v01](网站复刻工作台/模板库/beauty-tryon-v01) |
 <!-- curated:end -->
 
 [完整模板库](网站复刻工作台/模板库) · [推荐目录](推荐模板.json)
