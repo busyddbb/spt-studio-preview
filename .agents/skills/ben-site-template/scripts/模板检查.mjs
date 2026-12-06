@@ -92,7 +92,7 @@ export function 检查(目标, 选项 = {}) {
       const 位 = path.join(站, 件);
       if (!有(位)) return 报(槽名, `找不到 ${件}`, '把图放进 site/media，路径从 site/ 算');
       const 尺 = 图尺寸(位);
-      if (!尺) return 报(槽名, `${件} 读不出宽高`, '换成 PNG、JPEG 或 WebP');
+      if (!尺) return 报(槽名, `${件} 读不出宽高`, '换成 PNG、JPEG、WebP，或带 viewBox 的 SVG');
       核比例(槽名, 尺.宽, 尺.高, 格.比例, '图', 格.主体);
       if (格.最小宽 && 尺.宽 < 格.最小宽) 报(槽名, `${件} 宽 ${尺.宽}，最少 ${格.最小宽}`, '换原图或重新生成，不要用截帧放大');
     }
@@ -257,6 +257,15 @@ export function 图尺寸(文件) {
     if (块 === 'VP8 ') return {宽: b.readUInt16LE(26) & 0x3fff, 高: b.readUInt16LE(28) & 0x3fff};
     if (块 === 'VP8L') { const [b0, b1, b2, b3] = b.subarray(21, 25); return {宽: 1 + (((b1 & 0x3f) << 8) | b0), 高: 1 + (((b3 & 0xf) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6))}; }
     if (块 === 'VP8X') return {宽: 1 + b.readUIntLE(24, 3), 高: 1 + b.readUIntLE(27, 3)};
+  }
+  // SVG：读根标签的 viewBox，没有就读 width / height
+  const 文 = b.subarray(0, 4096).toString('utf8');
+  const 根 = 文.match(/<svg\b[^>]*>/i)?.[0];
+  if (根) {
+    const vb = 根.match(/\bviewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+    if (vb) return {宽: +vb[1], 高: +vb[2]};
+    const w = 根.match(/\bwidth=["']([\d.]+)/i), h = 根.match(/\bheight=["']([\d.]+)/i);
+    if (w && h) return {宽: +w[1], 高: +h[1]};
   }
   return null;
 }

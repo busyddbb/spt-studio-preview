@@ -1,0 +1,117 @@
+/* 字体：原样 = Archivo + Noto Sans SC；纸本 = Fraunces + Noto Serif SC + Noto Sans SC + IBM Plex Mono；夜蓝 = Bricolage Grotesque + ZCOOL QingKe HuangYou + Noto Sans SC + Space Mono */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,500..900;1,100..125,500..900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@600;700;900&family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,500..900&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=ZCOOL+QingKe+HuangYou&family=Space+Mono:wght@400;700&display=swap");
+
+:root{
+  /* 不随搭配变的节奏：颗粒步进、提示线一圈、环字一圈、片墙/流程/卡片的循环 */
+  --颗粒周期: .9s;
+  --颗粒步进: steps(6);
+  --像素步进: steps(3);
+  --提示线周期: 2.4s;
+  --环字周期: 46s;
+}
+
+/* 原样：纯黑底、骨白字、白色强调；宽体斜西文 + 黑体中文；快出慢停 */
+[data-搭配="原样"] {
+  --底: #0a0a0a;
+  --字: #f4f4f2;
+  --强调: #ffffff;
+  --字次: #a3a3a0;
+  --字弱: #6b6b68;
+  --面板: #141414;
+  --面板2: #1c1c1b;
+  --挡板: #0a0a0a;
+  --片垫: #b4b4b4;
+  --片透: .88;
+  --颗粒透明: .2;
+  --像素色: rgba(206,206,204,.7);
+  --像素亮: rgba(255,255,255,.95);
+  --标题字体: "Noto Sans SC", sans-serif;
+  --正文字体: "Archivo", "Noto Sans SC", sans-serif;
+  --小字字体: "Archivo", "Noto Sans SC", sans-serif;
+  --西文字体: "Archivo", sans-serif;
+  --西文样式: italic;
+  --西文宽: 120%;
+  --西文字重: 900;
+  --标题字重: 900;
+  --缓动-主: cubic-bezier(.22,.7,.12,1);
+  --缓动-出: cubic-bezier(.2,.8,.2,1);
+  --缓动-推: cubic-bezier(.16,1,.3,1);
+  --时长-快: 200ms;
+  --时长-中: 500ms;
+  --时长-慢: 900ms;
+  --时长-换屏: 800ms;
+  --进场距离: 14px;
+}
+
+/* 纸本：暖纸底、墨字、朱红强调；衬线中文 + 斜体衬线西文 + 等宽小字；缓进缓出，换屏慢一拍 */
+[data-搭配="纸本"] {
+  --片墙上字: #f6f1e6;
+  --片墙上字次: rgba(246,241,230,.78);
+  --片墙上强调: #f6f1e6;
+  --空心描边: 0px;
+  --空心填色: color-mix(in srgb, var(--字) 18%, transparent);
+  --底: #ece5d6;
+  --字: #1d1a15;
+  --强调: #b3361f;
+  --字次: #5f574b;
+  --字弱: #8d8473;
+  --面板: #f5f0e4;
+  --面板2: #e3dac7;
+  --挡板: #ece5d6;
+  --片垫: #3a342b;
+  --片透: .94;
+  --颗粒透明: .1;
+  --像素色: rgba(29,26,21,.55);
+  --像素亮: rgba(179,54,31,.9);
+  --标题字体: "Noto Serif SC", serif;
+  --正文字体: "Noto Serif SC", serif;
+  --小字字体: "IBM Plex Mono", "Noto Sans SC", monospace;
+  --西文字体: "Fraunces", serif;
+  --西文样式: italic;
+  --西文宽: 100%;
+  --西文字重: 600;
+  --标题字重: 900;
+  --缓动-主: cubic-bezier(.65,0,.35,1);
+  --缓动-出: cubic-bezier(.45,0,.2,1);
+  --缓动-推: cubic-bezier(.7,0,.25,1);
+  --时长-快: 320ms;
+  --时长-中: 700ms;
+  --时长-慢: 1200ms;
+  --时长-换屏: 1100ms;
+  --进场距离: 24px;
+}
+
+/* 夜蓝：深蓝底、冷白字、荧光柠檬强调；方块大字 + 窄体西文 + 等宽小字；快、带回弹 */
+[data-搭配="夜蓝"] {
+  --空心描边: 0px;
+  --空心填色: color-mix(in srgb, var(--字) 18%, transparent);
+  --底: #0b1636;
+  --字: #e8eeff;
+  --强调: #d4ff3a;
+  --字次: #9fb0d9;
+  --字弱: #61719b;
+  --面板: #12204a;
+  --面板2: #1a2b5c;
+  --挡板: #0b1636;
+  --片垫: #8aa0d8;
+  --片透: .86;
+  --颗粒透明: .16;
+  --像素色: rgba(159,176,217,.7);
+  --像素亮: rgba(212,255,58,.95);
+  --标题字体: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "Space Mono", "Noto Sans SC", monospace;
+  --西文字体: "Bricolage Grotesque", sans-serif;
+  --西文样式: normal;
+  --西文宽: 75%;
+  --西文字重: 800;
+  --标题字重: 400;
+  --缓动-主: cubic-bezier(.34,1.56,.64,1);
+  --缓动-出: cubic-bezier(.25,1.4,.5,1);
+  --缓动-推: cubic-bezier(.3,1.25,.4,1);
+  --时长-快: 160ms;
+  --时长-中: 380ms;
+  --时长-慢: 700ms;
+  --时长-换屏: 600ms;
+  --进场距离: 36px;
+}

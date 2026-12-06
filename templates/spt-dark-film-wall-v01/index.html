@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-字="页名">SPT STUDIO</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="media/brand/favicon.svg">
+<link rel="stylesheet" href="搭配.css">
+<link rel="stylesheet" href="样式.css">
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+
+  <!-- 01 入口：黑挡板挖出字标的字母，片子从字母里透出来 -->
+  <section class="scene s-enter" data-scene="enter" aria-label="入口">
+    <div class="grain" aria-hidden="true"></div>
+    <p class="enter-lines" data-px data-字="入口小字"></p>
+    <p class="enter-hint" aria-hidden="true"><span class="lat hint-fine"><b data-字="滚动提示"></b> <span data-字="滚动提示英"></span></span><span class="lat hint-touch"><b data-字="上滑提示"></b> <span data-字="上滑提示英"></span></span><i></i></p>
+    <h1 class="wordmark" data-字="页名"></h1>
+    <p class="hb-studio" aria-hidden="true" data-字="副字标"></p>
+  </section>
+
+  <!-- 02 服务 -->
+  <section class="scene s-intro" data-scene="intro" aria-label="服务">
+    <div class="fb fb-stack" aria-hidden="true"></div>
+    <div class="stack" id="stack" aria-live="polite">
+      <template data-列表="服务"><article class="card panel"><div class="th"><img data-图="图" alt=""></div><div class="tx"><p class="row lat"><span data-字="类"></span><span class="num"></span></p><h3 data-字="词"></h3><p class="en" data-字="英"></p></div></article></template>
+    </div>
+    <div class="ttl" data-px><h2 data-字="服务标题"></h2><p class="lat" data-字="服务英"></p></div>
+  </section>
+
+  <!-- 03 类型 -->
+  <section class="scene s-cloud s-formats" data-scene="cloud" aria-label="类型">
+    <div class="fm-img" aria-hidden="true"><img alt="" decoding="async"></div>
+    <ul class="fm" id="formats">
+      <template data-列表="类型"><li class="fm-row"><span class="sr-only"><span data-字="中"></span> <span data-字="英"></span></span><div class="fm-track" aria-hidden="true"></div><img class="fm-src" data-图="图" alt="" hidden></li></template>
+    </ul>
+    <div class="ttl" data-px><h2 data-字="类型标题"></h2><p class="lat" data-字="类型英"></p></div>
+  </section>
+
+  <!-- 04 作品：弯曲片墙（WebGL）；没有 WebGL 时是平面片墙 -->
+  <section class="scene s-works" data-scene="works" aria-label="作品">
+    <div class="grid-css" id="gridCss"></div>
+    <ul class="sr-only" id="worksList">
+      <template data-列表="作品"><li><button type="button"><span data-字="标题"></span> · <span data-字="类型"></span> · <span data-字="片长"></span><img data-图="封面" alt="" hidden><video data-片="片段" muted loop playsinline preload="none" hidden></video></button></li></template>
+    </ul>
+    <div class="ttl" data-px><h2 data-字="作品标题"></h2><p class="lat" data-字="作品英"></p></div>
+  </section>
+
+  <!-- 05 工具 -->
+  <section class="scene s-tools" data-scene="tools" aria-label="工具">
+    <div class="tl-wrap">
+      <div class="tl-canvas" data-px>
+        <h3 data-字="画布名"></h3>
+        <p class="sup" data-字="画布说明"></p>
+        <p class="tl-line" data-字="画布一句"></p>
+        <p class="tl-en" data-字="画布英"></p>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="pipe-body">
+        <div class="pipe-line" aria-hidden="true"></div>
+        <div class="pipe-track" aria-hidden="true"><div class="pipe-run"><i class="pipe-mark"></i></div></div>
+        <ol class="pipe-nodes">
+          <template data-列表="流程"><li class="node"><span class="dot"><i></i></span><span class="lab"><b data-字="中"></b><small class="lat" data-字="英"></small></span><span class="th"><img data-图="图" alt="" decoding="async"><i class="dz"></i></span></li></template>
+        </ol>
+        </div>
+        <div class="tl-pub" data-px>
+          <h3 data-字="发布名"></h3>
+          <p class="pub-sub"><span data-字="发布说明"></span> <span class="tl-en" data-字="发布英"></span></p>
+          <p class="pub-row" data-字="发布平台"></p>
+        </div>
+      </div>
+      <div class="tl-mem" data-px>
+        <p class="mem-h"><b data-字="会员"></b> <span class="lat" data-字="会员英"></span> <span class="mem-soon"><span data-字="会员状态"></span> <span class="lat" data-字="会员状态英"></span></span></p>
+        <p class="mem-row"><template data-列表="会员"><span class="mem-it"><span data-字="中"></span> <span class="lat" data-字="英"></span></span></template></p>
+      </div>
+    </div>
+    <div class="ttl" data-px><h2 data-字="工具标题"></h2><p class="lat" data-字="工具英"></p></div>
+  </section>
+
+  <!-- 06 询价 -->
+  <section class="scene s-close" data-scene="studio" aria-label="询价">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 1000 1000"><defs><path id="ringPath" d="M500,500 m-410,0 a410,410 0 1,1 820,0 a410,410 0 1,1 -820,0"/></defs>
+        <text><textPath href="#ringPath" textLength="2570" lengthAdjust="spacing" data-字="环字"></textPath></text>
+      </svg>
+    </div>
+    <div class="close-info">
+      <p class="ci-name" data-字="收尾名"></p>
+      <p class="sup" data-字="收尾说明"></p>
+      <button class="lnk lnk-xl" data-px data-enquire type="button"><b data-字="询价"></b><i class="arr" aria-hidden="true"></i></button>
+      <p class="ci-copy" data-字="版权"></p>
+    </div>
+    <div class="strip strip-close" id="closeStrip"></div>
+    <div class="ttl" data-px><h2 data-字="联系标题"></h2><p class="lat" data-字="联系英"></p></div>
+  </section>
+
+  <!-- 常驻 -->
+  <a class="brand" href="#/enter" data-链="首页"><i aria-hidden="true" data-图="字标"></i><span class="sr-only" data-字="页名"></span></a>
+  <nav class="topr" aria-label="快捷">
+    <button class="lnk" type="button" data-enquire><b data-字="询价"></b><i class="arr" aria-hidden="true"></i></button>
+  </nav>
+  <ol class="prog" id="prog" aria-label="页面"></ol>
+  <canvas class="pxfx" id="pxfx" aria-hidden="true"></canvas>
+</div>
+
+<!-- 询价 -->
+<dialog class="modal" id="enquire" aria-labelledby="enqT">
+  <button class="lnk esc" type="button" data-close><b data-字="关闭"></b><small data-字="关闭英"></small></button>
+  <div class="m-card panel">
+    <span class="rule" aria-hidden="true"></span>
+    <h2 id="enqT" data-字="询价"></h2>
+    <p class="lat m-sub" data-字="询价英"></p>
+    <form id="enqForm" novalidate>
+      <div class="fields">
+        <label><span class="sr-only" data-字="称呼"></span><input name="n" autocomplete="off"></label>
+        <label><span class="sr-only" data-字="项目"></span><input name="p" autocomplete="off"></label>
+      </div>
+      <div class="m-row">
+        <p class="m-done" id="enqDone" role="status"></p>
+        <span hidden id="enqMsg" data-字="提交提示"></span>
+        <button class="lnk" type="submit"><b data-字="提交"></b><small data-字="提交英"></small><i class="arr" aria-hidden="true"></i></button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- 目录（⌘K） -->
+<dialog class="modal" id="menu" aria-labelledby="menuT">
+  <button class="lnk esc" type="button" data-close><b data-字="关闭"></b><small data-字="关闭英"></small></button>
+  <div class="m-card panel m-menu">
+    <p class="lat m-head" id="menuT" data-字="目录"></p>
+    <ul id="menuList">
+      <template data-列表="目录"><li><button type="button"><span class="n num"></span><span class="zh" data-字="中"></span><span class="en lat" data-字="英"></span></button></li></template>
+    </ul>
+  </div>
+</dialog>
+
+<!-- 播放 -->
+<dialog class="modal player" id="player" aria-label="播放">
+  <button class="lnk esc" type="button" data-close><b data-字="关闭"></b><small data-字="关闭英"></small></button>
+  <figure class="p-box">
+    <div class="p-frame" id="pFrame"><video id="pVideo" controls playsinline webkit-playsinline preload="metadata"></video><p class="p-note lat" id="pNote"></p></div>
+    <figcaption><b id="pTitle"></b><span class="lat" id="pMeta"></span></figcaption>
+  </figure>
+  <span hidden id="pPreview" data-字="预览标"></span>
+  <span hidden id="pError" data-字="播放出错"></span>
+</dialog>
+
+<script src="内容.js"></script>
+<script src="填.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
