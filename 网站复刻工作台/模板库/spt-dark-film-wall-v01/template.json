@@ -1,0 +1,475 @@
+{
+  "id": "spt-dark-film-wall-v01",
+  "title": "暗场片墙 · 字里放片的 AI 影像官网",
+  "名称": "暗场片墙 · 字里放片的 AI 影像官网",
+  "版本": "v01",
+  "version": "v01",
+  "状态": "模板实测通过后发布",
+  "status": "可编辑模板",
+  "入口": "site/index.html",
+  "entry": "site/index.html",
+  "适用": "做 AI 影像、广告片、短剧的内容工作室单页官网：六屏整屏切换。首屏一块挡板挖出品牌字标，片子从字母里放出来，离开时字母推近到满屏；服务卡片轮换、类型大字跑马灯、可拖可逛的弯曲片墙（WebGL）、工具流水线、转圈大字收尾和询价窗。",
+  "usage": "改 site/内容.js 换品牌、字标、影片、服务、类型、流程和搭配（?搭配=纸本 可临时看别的一套），图、片段、字标放 site/media；浏览器标签图标在 site/media/brand/favicon.svg。页面用 ES 模块，要用本地服务器打开（如 python3 -m http.server）。改完跑 node .agents/skills/ben-site-template/scripts/模板检查.mjs <项目目录>。",
+  "origin": "SPT Studio 原创",
+  "搭配列表": [
+    "原样",
+    "纸本",
+    "夜蓝"
+  ],
+  "默认搭配": "原样",
+  "槽位表": {
+    "字": {
+      "页名": {
+        "最多字数": 16,
+        "行数": 1,
+        "说明": "浏览器标题、读屏用的品牌名、角标替代文字"
+      },
+      "副字标": {
+        "最多字数": 10,
+        "行数": 1,
+        "说明": "首屏字母右下角的一行小字，拉丁字母"
+      },
+      "入口小字": {
+        "最多字数": 40,
+        "行数": 4,
+        "说明": "首屏左上四行小字，用 \\n 分行"
+      },
+      "滚动提示": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "滚动提示英": {
+        "最多字数": 8,
+        "行数": 1
+      },
+      "上滑提示": {
+        "最多字数": 4,
+        "行数": 1,
+        "说明": "触屏手机上显示"
+      },
+      "上滑提示英": {
+        "最多字数": 8,
+        "行数": 1
+      },
+      "服务标题": {
+        "最多字数": 4,
+        "行数": 1,
+        "说明": "每屏左下大标题，2 个字最好看"
+      },
+      "服务英": {
+        "最多字数": 40,
+        "行数": 1
+      },
+      "类型标题": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "类型英": {
+        "最多字数": 20,
+        "行数": 1
+      },
+      "作品标题": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "作品英": {
+        "最多字数": 20,
+        "行数": 1
+      },
+      "工具标题": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "工具英": {
+        "最多字数": 24,
+        "行数": 1
+      },
+      "画布名": {
+        "最多字数": 14,
+        "行数": 1,
+        "说明": "工具屏第一个产品名，拉丁字母大字"
+      },
+      "画布说明": {
+        "最多字数": 12,
+        "行数": 1
+      },
+      "画布一句": {
+        "最多字数": 14,
+        "行数": 1
+      },
+      "画布英": {
+        "最多字数": 40,
+        "行数": 1
+      },
+      "发布名": {
+        "最多字数": 14,
+        "行数": 1
+      },
+      "发布说明": {
+        "最多字数": 10,
+        "行数": 1
+      },
+      "发布英": {
+        "最多字数": 30,
+        "行数": 1
+      },
+      "发布平台": {
+        "最多字数": 30,
+        "行数": 1,
+        "说明": "用 · 隔开"
+      },
+      "会员": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "会员英": {
+        "最多字数": 12,
+        "行数": 1
+      },
+      "会员状态": {
+        "最多字数": 6,
+        "行数": 1
+      },
+      "会员状态英": {
+        "最多字数": 8,
+        "行数": 1
+      },
+      "联系标题": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "联系英": {
+        "最多字数": 24,
+        "行数": 1
+      },
+      "收尾名": {
+        "最多字数": 14,
+        "行数": 1
+      },
+      "收尾说明": {
+        "最多字数": 14,
+        "行数": 1
+      },
+      "询价": {
+        "最多字数": 4,
+        "行数": 1,
+        "说明": "右上角按钮、收尾大按钮、询价窗标题共用"
+      },
+      "询价英": {
+        "最多字数": 24,
+        "行数": 1
+      },
+      "版权": {
+        "最多字数": 30,
+        "行数": 1
+      },
+      "环字": {
+        "最多字数": 48,
+        "行数": 1,
+        "说明": "收尾屏转圈的大字，结尾留一个空格，首尾能接上；按一整圈排开，字数接近 38 个时字距最匀"
+      },
+      "称呼": {
+        "最多字数": 6,
+        "行数": 1,
+        "说明": "询价窗第一格的提示字"
+      },
+      "项目": {
+        "最多字数": 8,
+        "行数": 1,
+        "说明": "询价窗第二格的提示字"
+      },
+      "提交": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "提交英": {
+        "最多字数": 8,
+        "行数": 1
+      },
+      "提交提示": {
+        "最多字数": 16,
+        "行数": 1,
+        "说明": "点提交后显示的一句；模板不发信"
+      },
+      "关闭": {
+        "最多字数": 4,
+        "行数": 1
+      },
+      "关闭英": {
+        "最多字数": 8,
+        "行数": 1
+      },
+      "目录": {
+        "最多字数": 12,
+        "行数": 1
+      },
+      "预览标": {
+        "最多字数": 8,
+        "行数": 1,
+        "说明": "播放器左上角的标，模板只放片段"
+      },
+      "播放出错": {
+        "最多字数": 12,
+        "行数": 1
+      }
+    },
+    "图": {
+      "字标": {
+        "比例": "149:53",
+        "最小宽": 0,
+        "主体": "整张就是字母，viewBox 贴着字母外框",
+        "留字": "不留；字母本身就是首屏片子的窗口",
+        "提示词": "不用生图：品牌字标的矢量 SVG，每个字母一条 <path>（带洞的字母用 fill-rule=evenodd），viewBox 贴着字母外框，不带底色、描边和文字对象",
+        "说明": "首屏挡板按它挖洞，左上角标也用它（颜色跟搭配的字色）。换成别的字标时，把比例改成新 viewBox 的宽:高；字母越粗片子露得越多"
+      }
+    },
+    "片": {},
+    "链": {
+      "首页": {
+        "说明": "左上角标点了回到哪，一般就是 #/enter"
+      }
+    },
+    "列表": {
+      "作品": {
+        "最少": 3,
+        "最多": 12,
+        "说明": "片墙、收尾片条、播放器、首屏字母里的片子都读这个列表。每项还可写 画面（这部片的几张定帧路径，比例不限，片墙上轮着贴）、竖片、裁黑边、首屏 {序, 起, 裁, 焦点, 竖屏焦点, 只竖屏}，见 内容.js 顶部说明",
+        "项": {
+          "字": {
+            "标题": {
+              "最多字数": 10,
+              "行数": 1,
+              "说明": "片墙卡、收尾片条、播放器都用"
+            },
+            "类型": {
+              "最多字数": 8,
+              "行数": 1
+            },
+            "片长": {
+              "最多字数": 5,
+              "行数": 1,
+              "说明": "分:秒"
+            }
+          },
+          "图": {
+            "封面": {
+              "比例": "16:9",
+              "最小宽": 480,
+              "主体": "居中",
+              "留字": "下方三分之一会压片名渐变，别放关键内容",
+              "提示词": "16:9，片子里最有代表性的一帧，主体居中，不带字幕和台标",
+              "说明": "收尾片条和播放器定帧用；竖片也做成 16:9：中间放原画，两边用同一帧放大虚化垫底"
+            }
+          },
+          "片": {
+            "片段": {
+              "比例": "16:9",
+              "最长毫秒": 8000,
+              "最大MB": 1,
+              "静音循环": true,
+              "说明": "片子里最好看的 5–8 秒，去掉音轨，H.264、600 宽左右；竖片两边垫虚化做成 16:9；不放整片，播放器标「7 秒预览」"
+            }
+          }
+        }
+      },
+      "服务": {
+        "最少": 3,
+        "最多": 8,
+        "说明": "服务屏卡片一张张往上翻，最多同时看到四张",
+        "项": {
+          "字": {
+            "类": {
+              "最多字数": 14,
+              "行数": 1,
+              "说明": "卡片左上小字，如 内容 CONTENT"
+            },
+            "词": {
+              "最多字数": 9,
+              "行数": 1,
+              "说明": "卡片大字"
+            },
+            "英": {
+              "最多字数": 20,
+              "行数": 1
+            }
+          },
+          "图": {
+            "图": {
+              "比例": "1:1",
+              "最小宽": 300,
+              "主体": "居中",
+              "留字": "不压字",
+              "提示词": "1:1 方图，这项服务做出来的一帧成片，主体居中，不带字"
+            }
+          }
+        }
+      },
+      "类型": {
+        "最少": 3,
+        "最多": 6,
+        "说明": "每行一个类型，中文实心、英文空心交替跑马灯；指着一行时身后浮出这张图",
+        "项": {
+          "字": {
+            "中": {
+              "最多字数": 6,
+              "行数": 1
+            },
+            "英": {
+              "最多字数": 22,
+              "行数": 1
+            }
+          },
+          "图": {
+            "图": {
+              "比例": "21:9",
+              "最小宽": 640,
+              "主体": "居中",
+              "留字": "四周会被软边遮罩吃掉，主体放中间",
+              "提示词": "21:9 超宽画幅，这个类型片子里的一帧，主体在正中，四周安静，不带字"
+            }
+          }
+        }
+      },
+      "流程": {
+        "最少": 3,
+        "最多": 6,
+        "说明": "工具屏一排步骤，小点沿线走一圈依次点亮",
+        "项": {
+          "字": {
+            "中": {
+              "最多字数": 4,
+              "行数": 1
+            },
+            "英": {
+              "最多字数": 12,
+              "行数": 1
+            }
+          },
+          "图": {
+            "图": {
+              "比例": "16:9",
+              "最小宽": 480,
+              "主体": "居中",
+              "留字": "不压字",
+              "提示词": "16:9，这一步的产出画面（如分镜、生成结果、剪辑时间线），主体居中，不带字"
+            }
+          }
+        }
+      },
+      "会员": {
+        "最少": 0,
+        "最多": 5,
+        "说明": "工具屏右下一行，用 · 连起来",
+        "项": {
+          "字": {
+            "中": {
+              "最多字数": 8,
+              "行数": 1
+            },
+            "英": {
+              "最多字数": 14,
+              "行数": 1
+            }
+          }
+        }
+      },
+      "目录": {
+        "最少": 6,
+        "最多": 6,
+        "说明": "⌘K 目录和底部页码的名字，按六屏顺序：入口、服务、类型、作品、工具、询价",
+        "项": {
+          "字": {
+            "中": {
+              "最多字数": 4,
+              "行数": 1
+            },
+            "英": {
+              "最多字数": 10,
+              "行数": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "directories": [],
+  "files": {
+    "site/index.html": "2ff4e8306c3ce7aacb31ec2d9824544d257192192251d25eddb5b1742bbe5969",
+    "site/js/formats.js": "770f1b88df064fba38785874c3a1ff047d495ae075ff149548240500fa7c9d00",
+    "site/js/gl.js": "6c7d2419a36fac22ea34afab5de5ce2099dcd1c0de652929ab1d25a9fc82f947",
+    "site/js/hero-b.js": "a8067f957dc6c2637c2bece454b2fe52162047277ac13dc0c0191c154803abab",
+    "site/js/main.js": "d83ab680abde0ea1ea6a7eb9ff2dabb7786388cf41819ec15a12f048f5304c0a",
+    "site/js/pixels.js": "84e9f316ab46a5c8ec443e997a24cdb951c66ca16fb457fe8edbcc027906dad2",
+    "site/js/vendor/three.module.min.js": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+    "site/media/brand/favicon.svg": "8b5662a545da343577725e7f514a03042f80d7eb7f1a0039ce663877d9ac28b0",
+    "site/media/brand/字标.svg": "500f09efdedaaa2b309b8d27559bb511d4970fac660c24767b229ad56152ab21",
+    "site/media/cards/card-1.webp": "e41d911e8ade7d7659a273a8259dbbfdfc8e4903ca5cbc037118b2dbed2a1adf",
+    "site/media/cards/card-2.webp": "42b99a91cbb2dc69f951a17682c0bcdaa53900bda9653cbe2d8d993066eb8cd3",
+    "site/media/cards/card-3.webp": "1f0ff1dbbe3858c257b1157ee0c9f2fd8f1b1fa287c0f009f5dccba36fc7541b",
+    "site/media/cards/card-4.webp": "7da5987bce467b4d8c4a936cc53480a6da7498b1dcc1ee46bd2ded2836e50d8c",
+    "site/media/cards/card-5.webp": "cf09192fe8cc721307ef4effae1a6261ff0b507d983abc6ef20778ac2958e824",
+    "site/media/clips/film-01.mp4": "7e288e706f85f1320b3b63f5bfb5a9c7d247423b777d466b48d47b90350a5e41",
+    "site/media/clips/film-02.mp4": "f251521fcdbce98485a91fcdbe7c81d96555929f2d6e13479ffce50edded14e8",
+    "site/media/clips/film-03.mp4": "7e1e6a7013d3831dcf9ed8ea947dc41b2095f5e1c5af34bc853727acc267a6b2",
+    "site/media/clips/film-04.mp4": "ee66e11af93ee52304b76b151183c4dafeaa9fccc5e324d1810e61b18b1cc281",
+    "site/media/clips/film-05.mp4": "7d2faf13b810dfb456188dafcf5f93a5ac828317112d84e2b2d6e048e7751b45",
+    "site/media/clips/film-07.mp4": "e07e162263c8393a3c57600acde71a8864363aecca152c07410c106e91823fcf",
+    "site/media/clips/film-08.mp4": "09065dd326714a3a0f5d7ef07eff2488e0eba35be5159c4d472052cc8b25c3db",
+    "site/media/covers/film-01.webp": "cfa0a8d13b3a62936be86c58ddc484f0a5ec09d7e0fcd026ff532226ca655bb2",
+    "site/media/covers/film-02.webp": "d81cb9737f2ec449385ddedf235e53bbb6af5bf49cb092e929502f009a3fa09a",
+    "site/media/covers/film-03.webp": "e9e862116e6dc464f978a864c13f1d1041fd281cbf0a46c009e4310b5621c23b",
+    "site/media/covers/film-04.webp": "500288d26ec5fe520bcd468eabffa4e67a3d801f9611a1a9edd7d834895c12c7",
+    "site/media/covers/film-05.webp": "cc12ea4b193959fc17c95e1b71901028631cf7ab8f3ffebdbeefba7289b8c687",
+    "site/media/covers/film-07.webp": "1adc2697c6876901cef5c6794cb90edbd846d6c38104645109b2f5ff7448654e",
+    "site/media/covers/film-08.webp": "be4878ecb3325ece14e37a93eeb4d384597eb28094387b2f96fbfcb9e58bca14",
+    "site/media/rows/row-1.webp": "42ecf51e7cb76197e11a66e2013a73000edef2c4e6c3abd024c5e12854621017",
+    "site/media/rows/row-2.webp": "7355e1fde2937784bd8a32fb89b43cd08d6cca08300a452abc286b293c836242",
+    "site/media/rows/row-3.webp": "e765a1b3c65cb553e411ac5b5ab4665c23df10efa427598c9dd835a302f90001",
+    "site/media/rows/row-4.webp": "74bdc652e588a40b5e2e87ccbf14cd9b6100c1cb45791ae78d7425c3a0939584",
+    "site/media/rows/row-5.webp": "8c444826f910b80971ec35f7f3baf93fb24a94c6ad3d63982763b981697cecd5",
+    "site/media/steps/step-1.webp": "d8d71a9f8f7d44ec54c97bc19c09eeddacf7ba75c644af133a796b80206966e7",
+    "site/media/steps/step-2.webp": "1d17c619cd3adf9c1161f4f577c669441801c1427d1f5e3c8c23bc73b312ba5b",
+    "site/media/steps/step-3.webp": "5d4f92642e583d0531613e3a961df0d07994c586c5d5342314d780784b4e2ae6",
+    "site/media/steps/step-4.webp": "cc12ea4b193959fc17c95e1b71901028631cf7ab8f3ffebdbeefba7289b8c687",
+    "site/media/steps/step-5.webp": "37fc69b529eb00a86f811eb4b6c98eadb6a9332a7a83a1fcc4d45a5006babd01",
+    "site/media/stills/267-1.webp": "411959b7d4a345856287c3057fc2a3a6fb2a3e1b1cef4c7aa8eff7fdf2bf72c3",
+    "site/media/stills/267-2.webp": "4669d9f67a50d70153e18dd33d77e43cb552ed07ce2fb59db1bba509c0341f5e",
+    "site/media/stills/267-4.webp": "44dc48d119b9bcc1a2f51cfba56314d45f05dad91123dbb22bf8935b2ccee005",
+    "site/media/stills/269-1.webp": "541d5cd371d796938611ae89fe3fdf27e466af54a7a7c9e1d9d1e4c8140c47c2",
+    "site/media/stills/269-2.webp": "c52cff35bd4e920c4291d7dba05daa0bac6c85362d28b213e4fbb6ab12d59351",
+    "site/media/stills/269-3.webp": "b3a221b6adbc64f7f1a93745c9b5c69922da9e8de6d03c8ac8152a6146159eec",
+    "site/media/stills/269-4.webp": "5d5294d0dfc93ce620dddd0ceeb93d338501714d018daf51a858a95e086a1df7",
+    "site/media/stills/270-1.webp": "0bbf3dacdd66f8bb11566ba9582911ac4977153b45a28a6fb8bf5359379a9d5e",
+    "site/media/stills/270-2.webp": "80eaca8ea2611de8fe54cefda27f29d61a8d157d9dc9d6ed86a83c68d4920b4d",
+    "site/media/stills/270-3.webp": "6cba769366c1709d04bfb1cbdd38eb00e063c273028dfc7af3d09263c9ab7375",
+    "site/media/stills/270-4.webp": "94cbd34d8836d5110e64ca05ca65ecdc5d28ecacb3ebfc7c91cf219b2989731c",
+    "site/media/stills/271-1.webp": "c845617d09a32ad89200210c828f2146a7d170181e1536e2de0151bf72954319",
+    "site/media/stills/271-2.webp": "f3cc58960cb45ea0ea8062f98e227a6344802ad42cac9d776444f535dcf31b96",
+    "site/media/stills/271-3.webp": "3143eac37a3eb0b941be0ca4c4fb656c6bcd3cf7aecfa22dfa94c5e21d67c250",
+    "site/media/stills/271-4.webp": "c8823e9cb9de80ec67dc44b36621a16851b44bbb33f68d8cff0b23af8bb4be68",
+    "site/media/stills/272-1.webp": "8f741f65f6c17a45da5009cfa0138db1bcbeead113de47b2bab778b3b0b3b0fb",
+    "site/media/stills/272-2.webp": "5be30063e11c1dea369dae10ad3a53f8983ea6643d90c725f386db6e7f6cb2cf",
+    "site/media/stills/272-3.webp": "61bbab09acfc12944ebea9ad4b2ad587b2db8332040e1cd80766e577c073b896",
+    "site/media/stills/272-4.webp": "31aa55b53621d7095d95d8443c302b731a45e8d6702e00f8925c4f1332ad6196",
+    "site/media/stills/282-1.webp": "e14736a459112f2bbf4b0ba06fc0c335d46bdb457198bb72bab32276975c1225",
+    "site/media/stills/282-2.webp": "243cfe3b9eca2828ba6bb30f1b10bd0f691539322d878b46afc60e50a78a0387",
+    "site/media/stills/282-3.webp": "173790456b8331f1fcce7929b4ff6fff5f917db2936d08a7f5a5c123fefd55f4",
+    "site/media/stills/282-4.webp": "068b86dc2d6fcbc762b9dcd9715af66931e481c44f45239b32315da85e37678f",
+    "site/media/stills/343-1.webp": "1b5d93e05009363d96353086d0d6297d26d3f316b96b0db453d033b27ba83067",
+    "site/media/stills/343-2.webp": "d87826ddea16a1e4e7018ff5218bebda7995bc669780e7998eb93442f5ee3505",
+    "site/media/stills/343-3.webp": "bb45db00188f4b47f5f97e6ced3ecdf0f94c9ba3db1a7deb89d03216606205bc",
+    "site/media/stills/343-4.webp": "8ca467a68d346492e3f509baccd65feb1a47756e4fe2d3f270147bec9d9c8eb4",
+    "site/内容.js": "8826fab6c76dc63c274a37398f5b5510649492ac9195e4215408913f7cf23b0f",
+    "site/填.js": "bc4b8dde91217b22d5bfa2bf4ee941790d1843de63de29929297561b24611271",
+    "site/搭配.css": "ae039c3f946ddf7423ffd97a8d22f4d490c6d8e5aa2e4d6068fed3cdde704e7e",
+    "site/样式.css": "7a66625f359ac22fe4bb46ff734e844fbc9867aff7b3ce0251dbaa7203036538",
+    "动效清单.json": "5a3266c2c1e018324d4a584a12834baec4640a688c099a6ea4e4b1479ead577d",
+    "验证/内容-换.js": "344509d19e3dc4a077f49116a44678ff2cdb2b749cf35af9ef5fd0773bb5106a"
+  },
+  "检查记录": [
+    {
+      "日期": "2026-12-05",
+      "结果": "模板检查全过（入库时自动跑）"
+    }
+  ]
+}
