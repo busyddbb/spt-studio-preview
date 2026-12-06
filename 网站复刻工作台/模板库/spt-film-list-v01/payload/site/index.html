@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-字="页名">SPT STUDIO</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="media/brand/favicon.svg">
+<link rel="stylesheet" href="搭配.css">
+<link rel="stylesheet" href="css/样式.css">
+</head>
+<body>
+<a class="skip" href="#studio"><span data-字="跳过"></span></a>
+
+<!-- 顶栏：字标 + 方括号小字导航 -->
+<header class="top" id="top">
+  <a class="logo" href="#work" data-滚到><img data-图="字标" alt="" width="301" height="141"></a>
+  <nav class="nav" aria-label="页内">
+    <ul class="nav-l">
+      <template data-列表="导航"><li><a class="br" data-链="去" data-滚到><span data-字="中"></span> <span class="lat" data-字="英"></span></a></li></template>
+    </ul>
+    <p class="nav-r">
+      <span class="br br-static"><span data-字="所在"></span> <span class="lat" data-字="所在英"></span></span>
+      <button type="button" class="br" data-开表><span data-字="询价"></span> <span class="lat" data-字="询价英"></span></button>
+    </p>
+  </nav>
+  <button type="button" class="br menu-b" aria-expanded="false" aria-controls="menu"><span data-字="目录"></span></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <ul></ul>
+</div>
+
+<main>
+  <!-- 01 片单：整屏放片，两列片单压在画面上，点片名换片 -->
+  <section class="hero" id="work" aria-label="片单">
+    <div class="screen" aria-hidden="true">
+      <div class="layer"><div class="layer-in"><img class="poster" alt=""><video muted loop playsinline preload="auto"></video><i class="tint t1"></i><i class="tint t2"></i><i class="tint t3"></i></div></div>
+      <div class="layer"><div class="layer-in"><img class="poster" alt=""><video muted loop playsinline preload="auto"></video><i class="tint t1"></i><i class="tint t2"></i><i class="tint t3"></i></div></div>
+      <i class="scrim"></i>
+    </div>
+
+    <div class="lists">
+      <div class="col" data-组="广告">
+        <h2 class="chip"><span data-字="广告标签"></span> <span class="lat" data-字="广告英"></span></h2>
+        <ol class="rows">
+          <template data-列表="广告"><li class="row"><button type="button" class="row-b"><span class="num lat"></span><span class="t" data-字="标题"></span><span class="bar" aria-hidden="true"><i></i></span><span class="run" aria-hidden="true"></span></button><span class="src" hidden><span data-字="类型"></span><span data-字="片长"></span><img data-图="封面" alt="" loading="lazy"><img data-图="缩略" alt="" loading="lazy"><video data-片="片段" muted loop playsinline preload="none"></video><video data-片="小片段" muted loop playsinline preload="none"></video></span></li></template>
+        </ol>
+      </div>
+      <div class="col" data-组="长片">
+        <h2 class="chip"><span data-字="长片标签"></span> <span class="lat" data-字="长片英"></span></h2>
+        <ol class="rows">
+          <template data-列表="长片"><li class="row"><button type="button" class="row-b"><span class="num lat"></span><span class="t" data-字="标题"></span><span class="bar" aria-hidden="true"><i></i></span><span class="run" aria-hidden="true"></span></button><span class="src" hidden><span data-字="类型"></span><span data-字="片长"></span><img data-图="封面" alt="" loading="lazy"><img data-图="缩略" alt="" loading="lazy"><video data-片="片段" muted loop playsinline preload="none"></video><video data-片="小片段" muted loop playsinline preload="none"></video></span></li></template>
+        </ol>
+      </div>
+    </div>
+
+    <aside class="info" aria-live="polite">
+      <div class="info-l">
+        <dl class="facts">
+          <div><dt class="br"><span data-字="信息类型"></span></dt><dd class="f-type"></dd></div>
+          <div><dt class="br"><span data-字="信息时长"></span></dt><dd class="f-len lat"></dd></div>
+          <div><dt class="br"><span data-字="信息制作"></span></dt><dd class="lat" data-字="制作方"></dd></div>
+        </dl>
+        <p class="step">
+          <button type="button" class="go" data-步="-1"><span data-字="上一部"></span> <span class="lat" data-字="上一部英"></span></button>
+          <span class="count lat" aria-hidden="true"></span>
+          <button type="button" class="go" data-步="1"><span data-字="下一部"></span> <span class="lat" data-字="下一部英"></span></button>
+        </p>
+      </div>
+      <div class="info-r">
+        <h1 class="title" aria-label=""><span class="ti"></span></h1>
+        <button type="button" class="thumb" data-步="1" tabindex="-1" aria-hidden="true">
+          <img alt="" decoding="async">
+          <span class="thumb-k lat"><span class="k-next" data-字="缩略标"></span><span class="k-peek" data-字="预览标"></span></span>
+          <i class="flash"></i>
+        </button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 02 工作室：彩色场 + 满宽大字，字里嵌一段小片 -->
+  <section class="studio" id="studio" aria-labelledby="studio-h">
+    <i class="blob" aria-hidden="true"></i>
+    <div class="st-top">
+      <p class="st-k br"><span data-字="工作室标"></span> <span class="lat" data-字="工作室英"></span></p>
+      <div class="st-copy">
+        <p class="st-p" data-字="介绍一"></p>
+        <p class="st-p" data-字="介绍二"></p>
+        <p class="st-s" data-字="介绍小"></p>
+      </div>
+    </div>
+    <p class="st-bar"><span class="br" data-字="条左"></span><span class="br" data-字="条中"></span><span class="br" data-字="条右"></span></p>
+    <div class="big" id="big">
+      <div class="big-clip" aria-hidden="true"><video data-片="工作室片" data-图="工作室封" muted loop playsinline preload="none"></video></div>
+      <h2 class="big-h" id="studio-h">
+        <span class="ln" style="--序:0"><span class="lt" data-字="大字1"></span></span>
+        <span class="ln" style="--序:1"><span class="lt" data-字="大字2"></span></span>
+        <span class="ln" style="--序:2"><span class="lt" data-字="大字3"></span></span>
+        <span class="ln" style="--序:3"><span class="lt"><em data-字="斜体词"></em> <span data-字="大字4"></span></span></span>
+        <span class="ln" style="--序:4"><span class="lt" data-字="大字5"></span></span>
+      </h2>
+    </div>
+    <p class="st-end"><a class="br" href="#contact" data-滚到><span data-字="导航联系"></span></a><span class="st-q">— <span data-字="尾句"></span> <em data-字="尾句英"></em></span></p>
+  </section>
+
+  <!-- 03 类型：滚动中换场 -->
+  <section class="formats" id="formats" aria-labelledby="fm-h">
+    <div class="fm-pin">
+      <p class="fm-k br"><span data-字="类型标题"></span> <span class="lat" data-字="类型标题英"></span></p>
+      <h2 class="sr-only" id="fm-h" data-字="类型标题"></h2>
+      <ol class="fm-names">
+        <template data-列表="类型"><li class="fm-n"><span class="fm-no lat"></span><span class="fm-zh" data-字="中"></span><span class="fm-en lat" data-字="英"></span><span class="src" hidden><img data-图="封面" alt="" loading="lazy"><video data-片="片段" muted loop playsinline preload="none"></video></span></li></template>
+      </ol>
+      <div class="fm-win" aria-hidden="true">
+        <div class="fm-view">
+          <div class="layer"><div class="layer-in"><img class="poster" alt=""><video muted loop playsinline preload="none"></video></div></div>
+          <div class="layer"><div class="layer-in"><img class="poster" alt=""><video muted loop playsinline preload="none"></video></div></div>
+        </div>
+        <p class="fm-cap"><span class="fm-cur lat"></span><span class="fm-line"><i></i></span><span class="fm-all lat"></span></p>
+      </div>
+      <ul class="fm-claims">
+        <li data-字="主张一"></li>
+        <li data-字="主张二"></li>
+        <li data-字="主张三"></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 04 联系：一边活动影像，一边字 -->
+  <section class="contact" id="contact" aria-labelledby="ct-h">
+    <div class="ct-film">
+      <video data-片="联系片" data-图="联系封" muted loop playsinline preload="none"></video>
+      <div class="ct-card">
+        <img data-图="卡图" alt="" loading="lazy">
+        <p><b data-字="卡名"></b><span data-字="卡小"></span></p>
+      </div>
+    </div>
+    <div class="ct-text">
+      <h2 class="ct-big">
+        <span class="ln" style="--序:0"><span class="lt" data-字="联系大字1"></span></span>
+        <span class="ln" style="--序:1"><span class="lt" data-字="联系大字2"></span></span>
+        <span class="ln" style="--序:2"><span class="lt"><span data-字="联系大字3"></span> <em data-字="联系斜体"></em></span></span>
+      </h2>
+      <p class="ct-h" id="ct-h" data-字="联系中"></p>
+      <dl class="ct-rows">
+        <div><dt data-字="所在标"></dt><dd data-字="所在值"></dd></div>
+        <div><dt data-字="报价标"></dt><dd data-字="报价值"></dd></div>
+        <div><dt data-字="内容标"></dt><dd data-字="内容值"></dd></div>
+      </dl>
+      <p class="ct-go"><button type="button" class="link" data-开表><span data-字="发起"></span> <span class="lat" data-字="发起英"></span> <i aria-hidden="true">↗</i></button></p>
+      <footer class="ct-foot">
+        <span data-字="版权"></span>
+        <a href="#work" data-滚到><span data-字="回顶"></span> <span class="lat" data-字="回顶英"></span></a>
+        <span class="lat" data-字="页名"></span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- 询价小窗：模板不发信，提交后显示一句 -->
+<div class="form-w" id="form" role="dialog" aria-modal="true" aria-labelledby="form-h" hidden>
+  <form class="form" novalidate>
+    <p class="form-top"><b id="form-h" data-字="发起"></b><button type="button" class="link" data-关表><span data-字="关闭"></span></button></p>
+    <label><span class="br" data-字="称呼"></span><input name="称呼" autocomplete="off"></label>
+    <label><span class="br" data-字="项目"></span><textarea name="项目" rows="3"></textarea></label>
+    <p class="form-end"><button type="submit" class="link"><span data-字="提交"></span> <span class="lat" data-字="提交英"></span> <i aria-hidden="true">→</i></button><span class="form-ok" role="status" data-字="提交提示" hidden></span></p>
+  </form>
+</div>
+
+<div class="cursor" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+
+<script src="内容.js"></script>
+<script src="填.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -15,6 +15,11 @@
       "id": "spt-dark-film-wall-v01",
       "title": "暗场片墙 · 字里放片的 AI 影像官网",
       "preview": "templates/spt-dark-film-wall-v01/"
+    },
+    "film-list": {
+      "id": "spt-film-list-v01",
+      "title": "片单放映 · 点片换场的 AI 影像官网",
+      "preview": "templates/spt-film-list-v01/"
     }
   }
 }
