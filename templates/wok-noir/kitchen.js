@@ -64,6 +64,22 @@
     const r=dialog.getBoundingClientRect();
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
   });
+  const featured = document.querySelector('.menu-photos');
+  for (const id of ['033', '054', '003']) {
+    const dish = dishes.find(item => item.id === id);
+    if (!dish?.photo) continue;
+    const card = element('button', 'photo-choice');
+    card.type = 'button';
+    const photo = element('img');
+    photo.src = dish.photo;
+    photo.alt = '';
+    photo.loading = 'lazy';
+    const caption = element('span', 'caption');
+    caption.append(element('span', '', dish.name), element('span', 'amount', dish.price));
+    card.append(photo, caption);
+    card.addEventListener('click', () => showPhoto(dish, card));
+    featured.append(card);
+  }
   const groups=new Map();
   const rows=[];
   const normalize=value=>value.toLowerCase().replace(/[.’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -94,6 +110,7 @@
   }
   function filter(){
     const words=normalize(search.value).split(' ').filter(Boolean);
+    featured.hidden = Boolean(select.value || words.length);
     const visible=new Set();
     let count=0;
     for(const dish of rows){

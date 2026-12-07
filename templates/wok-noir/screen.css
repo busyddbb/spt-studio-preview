@@ -22,3 +22,17 @@ dialog{border:1px solid #5c574b;padding:0;background:#161612;color:var(--ink);wi
 }
 @media(max-width:720px) and (orientation:portrait){.film{top:6%;bottom:22%}.film video{object-position:54% 50%}}
 @media(min-width:721px){.film::after{background:linear-gradient(90deg,rgba(6,8,7,.93),rgba(6,8,7,.79) 22%,rgba(6,8,7,.58) 36%,rgba(6,8,7,.16) 52%,transparent 69%),linear-gradient(0deg,rgba(6,7,6,.89),rgba(6,7,6,.35) 24%,transparent 58%,rgba(7,8,7,.6) 100%)}}
+
+.wordmark .logo {width:42px;height:42px}
+.wordmark span {font:500 14px/1 "House Sans",Arial,sans-serif;letter-spacing:0}
+.menu-photos {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px);margin:32px 0}
+.photo-choice {display:block;min-width:0;padding:0;text-align:left}
+.photo-choice img {display:block;width:100%;aspect-ratio:5/4;object-fit:cover}
+.caption {display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px;font:600 clamp(20px,2vw,32px)/1.1 "House Serif",Georgia,serif}
+.caption .amount {font:500 14px "House Sans",Arial,sans-serif;color:var(--ember);white-space:nowrap}
+.photo-choice:hover .caption>span:first-child {text-decoration:underline;text-underline-offset:4px}
+footer {display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);justify-content:start;column-gap:clamp(28px,6vw,100px)}
+.front-door {display:block;width:100%;height:auto;max-height:300px;object-fit:contain;object-position:left center}
+.visit-copy address {font-style:normal;margin:18px 0 0;line-height:1.5}
+.footlinks {margin-top:12px}
+@media(max-width:720px){.menu-photos{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:13px;padding:2px 2px 10px;margin:22px -2px 12px}.photo-choice{flex:0 0 76%;scroll-snap-align:start}.caption{font-size:22px}.wordmark .logo{width:34px;height:34px}footer{grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}.visit-copy h2{font-size:34px}.visit-copy address{margin-top:10px}.footlinks{flex-wrap:wrap;gap:4px 14px}}
