@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember Wok | Chinese Kitchen &amp; Menu</title>
+<meta name="description" content="Browse the Chinese menu at Ember Wok. Explore the dishes, see prices and find the restaurant.">
+<meta property="og:type" content="website"><meta property="og:title" content="Ember Wok | Breath of the wok"><meta property="og:description" content="From the flame to the table. Explore the menu."><meta property="og:image" content="media/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/mark.svg"><link rel="preload" as="image" href="media/wok-fire.jpg"><link rel="preload" as="font" href="media/fonts/Cormorant-Garamond-italic-600.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="screen.css">
+</head>
+<body><a class="skip" href="#menu">Skip to menu</a>
+<main>
+<section class="cinema" id="kitchen" aria-labelledby="film-title">
+<div class="film" aria-hidden="true"><video muted loop playsinline preload="none" poster="media/wok-fire.jpg" data-src="media/wok-fire.mp4"></video></div>
+<header class="nav"><a class="wordmark" href="#kitchen"><span>Ember Wok</span></a><nav aria-label="Main navigation"><a href="#menu">Menu</a><a href="../../">Templates</a></nav></header>
+<div class="headline"><h1 id="film-title">Breath of<br><em>the wok.</em></h1><a class="explore" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div>
+<button class="playback" type="button" aria-label="Play film"><span class="control-symbol" aria-hidden="true"></span><span class="control-name">Play film</span></button>
+</section>
+<section class="menu" id="menu" aria-labelledby="menu-title">
+<div class="menu-intro"><h2 id="menu-title">The menu<span>.</span></h2><div class="tools"><label class="search"><span class="lens" aria-hidden="true"></span><input type="search" autocomplete="off" aria-label="Search dishes" placeholder="Search dishes"></label><label class="category"><span class="sr">Category</span><select aria-label="Category"></select></label></div></div>
+<p id="count" role="status" class="count"></p><div class="groups"></div>
+<div class="empty" hidden><p>No dishes match your search.</p><button type="button">Clear filters</button></div>
+</section>
+</main>
+<footer><div><h2>Ember Wok</h2></div><div class="footlinks"><a href="#kitchen">Back to the film ↑</a></div></footer>
+<dialog aria-labelledby="dish-name"><button class="close" aria-label="Close dish details">×</button><img class="plate" alt="Selected dish"><div class="info"><h2 id="dish-name"></h2><p class="price"></p><p class="note"></p></div></dialog>
+<script src="menu-data.js"></script><script src="kitchen.js"></script></body></html>

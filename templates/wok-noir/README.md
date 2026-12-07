@@ -1,0 +1,2 @@
+# Wok Noir
+An English-language cinematic restaurant template. Download this folder and open index.html locally, or use the live gallery. Edit menu-data.js for dishes, categories, prices and portions. Set photo to a relative image path to enable the dish photo viewer. The public menu is illustrative. Replace the brand, social metadata and poster when adapting the site. The silent film loops while visible. Reduced motion starts with a still and a manual play button. Film and font credits are in licenses/.
