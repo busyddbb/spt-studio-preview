@@ -1,0 +1,161 @@
+
+
+
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;900&family=JetBrains+Mono&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif&family=IBM+Plex+Mono&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Space+Mono&display=swap");
+
+:root {
+  --页边: clamp(16px, 4vw, 56px);
+  --错开: 70ms;
+}
+
+[data-搭配="暗房"] {
+  --底: #0c0c0b;
+  --面: #181715;
+  --字: #eee8dc;
+  --淡: rgba(238, 232, 220, .56);
+  --强调: #ff5b23;
+  --片滤镜: grayscale(.35) contrast(1.08) brightness(.78);
+  --标题字体: "Anton", "Noto Serif SC", serif;
+  --标题字重: 900;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "JetBrains Mono", monospace;
+  --缓动-主: cubic-bezier(.16, 1, .3, 1);
+  --时长-快: 180ms;
+  --时长-中: 420ms;
+  --时长-慢: 900ms;
+  --进场距离: 48px;
+}
+
+[data-搭配="纸本"] {
+  --底: #efebe3;
+  --面: #e4ded2;
+  --字: #171512;
+  --淡: rgba(23, 21, 18, .56);
+  --强调: #2b48ff;
+  --片滤镜: sepia(.22) saturate(.85) brightness(1.02);
+  --标题字体: "Instrument Serif", "Noto Serif SC", serif;
+  --标题字重: 600;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "IBM Plex Mono", monospace;
+  --缓动-主: cubic-bezier(.65, 0, .35, 1);
+  --时长-快: 220ms;
+  --时长-中: 560ms;
+  --时长-慢: 1200ms;
+  --进场距离: 24px;
+}
+
+[data-搭配="蓝调"] {
+  --底: #0e1530;
+  --面: #18214a;
+  --字: #e9edff;
+  --淡: rgba(233, 237, 255, .58);
+  --强调: #c8ff3c;
+  --片滤镜: saturate(1.25) hue-rotate(-12deg) brightness(.82);
+  --标题字体: "Big Shoulders Display", "Noto Sans SC", sans-serif;
+  --标题字重: 900;
+  --正文字体: "Noto Sans SC", sans-serif;
+  --小字字体: "Space Mono", monospace;
+  --缓动-主: cubic-bezier(.3, 1.5, .5, 1);
+  --时长-快: 140ms;
+  --时长-中: 320ms;
+  --时长-慢: 700ms;
+  --进场距离: 80px;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--底); color: var(--字); font-family: var(--正文字体); font-synthesis: none; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img, video { display: block; max-width: 100%; }
+.小字 { font-family: var(--小字字体); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+
+.顶 { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--页边); color: #fff; mix-blend-mode: difference; }
+.字标 { font-family: var(--标题字体); font-size: 20px; letter-spacing: .02em; }
+.导航 { display: flex; gap: 28px; }
+.导航 a { position: relative; }
+.导航 a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform var(--时长-中) var(--缓动-主); }
+.导航 a:hover::after, .导航 a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+
+.首屏 { position: relative; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(8px, 1.6vh, 18px); padding: 0 var(--页边) clamp(24px, 5vh, 56px); }
+.首屏片 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--片滤镜); transform: scale(calc(1.08 + var(--滚, 0) * .12)); transform-origin: 50% 60%; animation: 显 var(--时长-慢) var(--缓动-主) backwards; }
+.首屏::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, var(--底) 97%); pointer-events: none; }
+.首屏 > .行 { position: relative; z-index: 1; animation: 升 var(--时长-慢) var(--缓动-主) backwards; animation-delay: calc(var(--行, 0) * var(--错开) + var(--时长-快)); }
+.眉题 { color: var(--淡); }
+.大字 { display: inline-block; font-family: var(--标题字体); font-weight: var(--标题字重); line-height: .8; text-transform: uppercase; letter-spacing: -.01em; transform: translateX(calc(var(--滚, 0) * -14vw)); }
+.标题行 { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap; }
+.标题 { font-family: var(--标题字体); font-weight: var(--标题字重); font-size: clamp(36px, 6.4vw, 96px); line-height: 1.05; letter-spacing: .02em; }
+.副题 { max-width: 24em; color: var(--淡); font-size: 15px; line-height: 1.75; }
+
+
+.作品 { padding: clamp(72px, 12vh, 140px) var(--页边) 40px; }
+.段头 { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--淡); }
+.段标题 { font-family: var(--标题字体); font-weight: var(--标题字重); font-size: clamp(28px, 4vw, 56px); }
+.片单 { list-style: none; }
+.片 { border-bottom: 1px solid color-mix(in srgb, var(--字) 18%, transparent); }
+.片头 { position: relative; width: 100%; display: grid; grid-template-columns: 48px 64px 1fr auto 72px 24px; align-items: center; gap: 20px; padding: 14px 8px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; isolation: isolate; }
+.片头::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--强调); transform: scaleX(0); transform-origin: left; transition: transform var(--时长-中) var(--缓动-主); }
+.片头:hover::before, .片头:focus-visible::before { transform: scaleX(1); }
+.片头:hover, .片头:focus-visible { color: var(--底); outline: none; }
+.片头 > * { transition: color var(--时长-快) var(--缓动-主); }
+.封框 { width: 64px; height: 64px; }
+.封 { width: 100%; height: 100%; object-fit: cover; transform-origin: left center; transition: transform var(--时长-中) var(--缓动-主); }
+.片头:hover .封 { transform: scale(1.5) rotate(-3deg); }
+.名 { font-family: var(--标题字体); font-weight: var(--标题字重); font-size: clamp(20px, 2.6vw, 34px); letter-spacing: .02em; }
+.类, .序, .长 { opacity: .8; }
+.长 { text-align: right; }
+.加 { position: relative; width: 16px; height: 16px; justify-self: end; transition: transform var(--时长-中) var(--缓动-主); }
+.加::before, .加::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: currentColor; }
+.加::after { transform: rotate(90deg); }
+.片.开 .加 { transform: rotate(45deg); }
+.详 { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--时长-中) var(--缓动-主); }
+.详 > div { overflow: hidden; }
+.详 p { padding: 4px 8px 22px calc(48px + 64px + 48px); max-width: 52em; color: var(--淡); line-height: 1.8; }
+.片.开 .详 { grid-template-rows: 1fr; }
+.片头:active { transform: scale(.99); transition: transform var(--时长-快) var(--缓动-主); }
+
+
+.联系 { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(24px, 5vw, 80px); align-items: end; padding: clamp(80px, 14vh, 160px) var(--页边); }
+.联系字 { display: grid; gap: 22px; }
+.撑 { width: 100%; }
+.联系标题 { display: inline-block; font-family: var(--标题字体); font-weight: var(--标题字重); line-height: 1; }
+.联系文 { max-width: 26em; color: var(--淡); line-height: 1.8; }
+.按钮 { justify-self: start; padding: 14px 26px; border: 1px solid var(--字); border-radius: 999px; font-family: var(--小字字体); font-size: 13px; letter-spacing: .06em; transition: background-color var(--时长-快) var(--缓动-主), color var(--时长-快) var(--缓动-主), transform var(--时长-快) var(--缓动-主); }
+.按钮:hover, .按钮:focus-visible { background: var(--强调); border-color: var(--强调); color: var(--底); outline: none; }
+.按钮:active { transform: scale(.96); }
+.联系图 { position: relative; overflow: hidden; aspect-ratio: 4 / 5; }
+.联系图 img { width: 100%; height: 100%; object-fit: cover; filter: var(--片滤镜); }
+.联系图::after { content: ""; position: absolute; inset: 0; background: var(--强调); transform-origin: top; transition: transform var(--时长-慢) var(--缓动-主); }
+.联系图.见::after, html:not(.js) .联系图::after { transform: scaleY(0); }
+
+.底栏 { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px var(--页边) 36px; border-top: 1px solid color-mix(in srgb, var(--字) 18%, transparent); }
+
+
+.js [data-进场]:not(.联系图) { transition: opacity var(--时长-慢) var(--缓动-主), transform var(--时长-慢) var(--缓动-主); transition-delay: calc(var(--批, 0) * var(--错开)); }
+.js [data-进场]:not(.见):not(.联系图) { opacity: 0; transform: translateY(var(--进场距离)); }
+
+@keyframes 升 { from { opacity: 0; transform: translateY(var(--进场距离)); } }
+@keyframes 显 { from { opacity: 0; } }
+
+@media (max-width: 720px) {
+  .导航 { gap: 18px; }
+  .片头 { grid-template-columns: 28px 52px 1fr 48px 16px; gap: 12px; padding: 12px 4px; }
+  .片头 .类 { display: none; }
+  .名 { font-size: 17px; }
+  .封框 { width: 52px; height: 52px; }
+  .详 p { padding: 0 4px 18px calc(28px + 52px + 24px); }
+  .联系 { grid-template-columns: 1fr; }
+  .联系图 { max-width: 320px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js [data-进场] { opacity: 1 !important; transform: none !important; }
+  .首屏片, .大字 { transform: none; }
+  .联系图::after { transform: scaleY(0); }
+}
