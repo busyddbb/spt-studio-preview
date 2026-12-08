@@ -46,9 +46,9 @@
     return node;
   };
   let opener;
-  function showPhoto(dish,button){
+  function showPhoto(dish,button,source = dish.photo){
     opener=button;
-    dialog.querySelector('img').src=dish.photo;
+    dialog.querySelector('img').src=source;
     dialog.querySelector('img').alt=dish.name;
     dialog.querySelector('h2').textContent=dish.name;
     dialog.querySelector('.price').textContent=dish.price;
@@ -63,6 +63,28 @@
     const r=dialog.getBoundingClientRect();
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
   });
+  const featuredDishes = ['037', '003', '093'].map(id => dishes.find(dish => dish.id === id));
+  const feature = document.querySelector('.menu-feature');
+  const photoButton = feature.querySelector('.feature-details');
+  const featurePhoto = feature.querySelector('.feature-photo');
+  const featureName = feature.querySelector('.feature-name');
+  const featurePrice = feature.querySelector('.feature-price');
+  let selectedDish = 0;
+
+  function selectFeatured(index) {
+    selectedDish = (index + featuredDishes.length) % featuredDishes.length;
+    const dish = featuredDishes[selectedDish];
+    featurePhoto.src = 'media/feature/' + dish.id + '.webp';
+    featureName.textContent = dish.name;
+    featurePrice.textContent = [dish.price, dish.note].filter(Boolean).join(' · ');
+    photoButton.setAttribute('aria-label', 'View ' + dish.name + ' details, ' + featurePrice.textContent);
+  }
+
+  feature.querySelector('.feature-prev').addEventListener('click', () => selectFeatured(selectedDish - 1));
+  feature.querySelector('.feature-next').addEventListener('click', () => selectFeatured(selectedDish + 1));
+  photoButton.addEventListener('click', () => showPhoto(featuredDishes[selectedDish], photoButton, featurePhoto.src));
+  selectFeatured(0);
+
   const chapters = [
     {key:'dim-sum', title:'Dim sum & starters', categories:['Appetizers']},
     {key:'wok', title:'Wok & barbecue', categories:['Chinese B.B.Q','Beef Dishes','Beef/Pork','Poultry']},
@@ -98,18 +120,29 @@
     return card;
   }
 
-  function renderGroup(category, items, fold, first, needsTitle) {
-    const section = element(fold ? 'details' : 'section','dish-group');
-    if (fold) {
-      const summary = element('summary','group-toggle');
-      summary.append(element('span','',category),element('span','group-total',quantity(items.length)));
-      section.append(summary);
-      section.open = first;
-    } else if (needsTitle) {
-      section.append(element('h3','',category));
+  function chapterDirectory() {
+    const directory = element('ul', 'chapter-directory');
+    for (const chapter of chapters) {
+      const item = element('li');
+      const link = element('a', 'chapter-link');
+      link.href = '#menu/' + chapter.key;
+
+      const total = dishes.filter(dish => chapter.categories.includes(dish.category)).length;
+      const arrow = element('span', 'chapter-arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      link.append(element('span', 'chapter-title', chapter.title),
+        element('span', 'chapter-count', quantity(total)), arrow);
+      item.append(link);
+      directory.append(item);
     }
-    const illustrated = element('div','dish-grid');
-    const others = element('div','dish-lines');
+    return directory;
+  }
+
+  function renderGroup(category, items, showTitle) {
+    const section = element('section', 'dish-group');
+    if (showTitle) section.append(element('h3', '', category));
+    const illustrated = element('div', 'dish-grid');
+    const others = element('div', 'dish-lines');
     for (const item of items) (item.photo ? illustrated : others).append(dishCard(item));
     if (illustrated.childElementCount) section.append(illustrated);
     if (others.childElementCount) section.append(others);
@@ -119,45 +152,108 @@
   function render() {
     const terms = normalize(search.value).split(' ').filter(Boolean);
     const browsing = !currentChapter && !terms.length;
-    heading.textContent = terms.length ? 'Search results' : currentChapter?.title || 'The menu';
+    menu.dataset.view = browsing ? 'directory' : 'results';
     back.hidden = browsing;
-    groups.replaceChildren();
     empty.hidden = true;
     status.hidden = browsing;
-    if (browsing) status.textContent = '';
+    if (browsing) {
+      heading.textContent = 'Menu';
+      status.textContent = '';
+      groups.replaceChildren(chapterDirectory());
+      return;
+    }
 
+    heading.textContent = terms.length ? 'Search results' : currentChapter.title;
     const matches = dishes.filter(dish => terms.length
       ? terms.every(term => normalize(dish.name + ' ' + dish.category).includes(term))
-      : !currentChapter || currentChapter.categories.includes(dish.category));
+      : currentChapter.categories.includes(dish.category));
     status.textContent = quantity(matches.length);
     empty.hidden = matches.length > 0;
     const categories = [...new Set(matches.map(dish => dish.category))];
-    for (const category of categories) {
-      groups.append(renderGroup(category,matches.filter(dish => dish.category === category),
-        !terms.length && categories.length > 1, category === categories[0], Boolean(terms.length)));
+    groups.replaceChildren(...categories.map(category =>
+      renderGroup(category, matches.filter(dish => dish.category === category),
+        categories.length > 1 || terms.length > 0)));
+  }
+
+  function focusMenu(target = heading) {
+    const body = menu.querySelector('.menu-body');
+    body.scrollIntoView({block: 'start'});
+    target.focus({preventScroll: true});
+    if (target !== heading) target.scrollIntoView({block: 'nearest'});
+  }
+
+  // Keep the input under the user's finger when the feature photo enters or leaves the layout.
+  function keepSearchPosition(oldTop) {
+    const field = search.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const first = (viewport?.offsetTop || 0) + 8;
+    const last = first + (viewport?.height || innerHeight) - field.height - 16;
+    const target = Math.min(Math.max(oldTop, first), last);
+    window.scrollBy(0, field.top - target);
+  }
+
+  let clearingAt = null;
+  let menuOpener = null;
+  function route(moveFocus, previousHash = '') {
+    const [path, query] = location.hash.split('?');
+    const previousChapter = currentChapter;
+    currentChapter = chapters.find(chapter => path === '#menu/' + chapter.key) || null;
+    search.value = path.startsWith('#menu') ? new URLSearchParams(query).get('q') || '' : '';
+    render();
+    if (!moveFocus) return;
+    if (clearingAt !== null) {
+      search.focus({preventScroll: true});
+      keepSearchPosition(clearingAt);
+      clearingAt = null;
+    } else if (path === '#visit') {
+      document.getElementById('visit').scrollIntoView();
+      document.getElementById('visit-heading').focus({preventScroll: true});
+    } else if (path.startsWith('#menu') || (!path && (previousChapter || previousHash.includes('?q=')))) {
+      const returning = previousChapter && !currentChapter && !search.value;
+      const sourceLink = returning && groups.querySelector('a[href="#menu/' + previousChapter.key + '"]');
+      focusMenu(sourceLink || heading);
+    } else if (!path && previousHash === '#menu' && menuOpener) {
+      menuOpener.focus({preventScroll: true});
     }
   }
 
-  function route(moveFocus) {
-    const hash = location.hash;
-    currentChapter = chapters.find(chapter => hash === '#menu/' + chapter.key) || null;
-    search.value = '';
-    menu.hidden = !(hash === '#menu' || hash.startsWith('#menu/'));
-    if (!menu.hidden) render();
-    if (moveFocus && (hash === '#menu' || hash.startsWith('#menu/'))) {
-      menu.scrollIntoView();
-      heading.focus({preventScroll:true});
-    } else if (moveFocus && hash === '#visit') {
-      document.getElementById('visit').scrollIntoView();
+  function updateSearch() {
+    const oldTop = search.getBoundingClientRect().top;
+    const oldView = menu.dataset.view;
+    const [path, oldQuery] = location.hash.split('?');
+    const hadSearch = new URLSearchParams(oldQuery).has('q');
+    const base = currentChapter ? '#menu/' + currentChapter.key : '#menu';
+    if (normalize(search.value)) {
+      const hash = base + '?' + new URLSearchParams({q: search.value});
+      if (hadSearch) history.replaceState(history.state, '', hash);
+      else history.pushState({fromMenuSearch: true}, '', hash);
+    } else if (hadSearch && history.state?.fromMenuSearch) {
+      clearingAt = oldTop;
+      history.back();
+      return;
+    } else if (hadSearch) {
+      history.replaceState(null, '', path);
     }
+    render();
+    if (oldView !== menu.dataset.view) keepSearchPosition(oldTop);
   }
-  window.addEventListener('hashchange',() => route(true));
-  back.addEventListener('click',() => {
-    if (location.hash === '#menu') route(true);
+
+  menu.hidden = false;
+  window.addEventListener('hashchange', event => route(true, new URL(event.oldURL).hash));
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="#menu"]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!menu.contains(link)) menuOpener = link;
+    if (location.hash === '#menu') {
+      event.preventDefault();
+      route(true);
+    }
   });
-  search.addEventListener('input',render);
-  empty.querySelector('button').addEventListener('click',()=>{
-    search.value = ''; render(); search.focus();
+  search.addEventListener('input', updateSearch);
+  empty.querySelector('button').addEventListener('click', () => {
+    search.value = '';
+    search.focus({preventScroll: true});
+    updateSearch();
   });
-  route(location.hash.startsWith('#menu'));
+  route(location.hash.startsWith('#menu') || location.hash === '#visit');
 })();

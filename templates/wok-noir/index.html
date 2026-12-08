@@ -5,39 +5,75 @@
 <title>Amazing Kitchen | Chinese Food near Union Square, San Francisco</title>
 <meta name="description" content="Browse the Chinese menu at Amazing Kitchen in San Francisco. Explore the dishes, see prices and find the restaurant.">
 <meta property="og:type" content="website"><meta property="og:title" content="Amazing Kitchen | San Francisco"><meta property="og:description" content="Browse our menu or visit us at 101 Cyril Magnin St, San Francisco."><meta property="og:image" content="media/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://amazingkitchen101.com/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Amazing Kitchen","servesCuisine":"Chinese","address":{"@type":"PostalAddress","streetAddress":"101 Cyril Magnin St","addressLocality":"San Francisco","addressRegion":"CA","postalCode":"94102","addressCountry":"US"}}
+</script>
 <link rel="icon" href="media/logo.png"><link rel="preload" as="image" href="media/wok-fire.jpg"><link rel="preload" as="font" href="media/fonts/Cormorant-Garamond-italic-600.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="visit.css">
+<noscript><style>
+  .menu .menu-feature, .playback, .menu .search {display:none}
+  .menu .menu-inner {display:block}
+  .menu-fallback {text-decoration:underline; text-underline-offset:4px}
+</style></noscript>
 </head>
 <body><a class="skip" href="#menu">Skip to menu</a>
 <main>
 <section class="cinema" id="kitchen" aria-labelledby="film-title">
 <div class="film" aria-hidden="true"><video muted loop playsinline preload="none" poster="media/wok-fire.jpg" data-src="media/wok-fire.mp4"></video></div>
-<header class="nav"><a class="wordmark" href="#visit" aria-label="Find Amazing Kitchen in San Francisco"><img class="logo" src="media/logo.png" alt=""><span>San Francisco</span></a><nav aria-label="Main navigation"><a href="#menu">Menu</a><a href="#visit">Visit</a></nav></header>
+<header class="nav"><a class="wordmark" href="#visit" aria-label="Find Amazing Kitchen in San Francisco"><img class="logo" src="media/logo.png" alt="" aria-hidden="true"><span>San Francisco</span></a><nav aria-label="Main navigation"><a href="#menu">Menu</a><a href="#visit">Visit</a></nav></header>
 <div class="headline"><h1 id="film-title">Amazing<br><em>Kitchen</em></h1><a class="explore" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div>
 <button class="playback" type="button" aria-label="Play film"><span class="control-symbol" aria-hidden="true"></span><span class="control-name">Play film</span></button>
 </section>
-<section class="special" aria-labelledby="special-name">
-  <div class="special-inner">
-    <div class="special-image"><img src="media/dish-033.webp" width="880" height="704" alt="Wok-fried cumin beef and peppers on a white plate" loading="lazy"></div>
-    <div class="special-copy">
-      <h2 id="special-name">Cumin <em>Beef</em></h2>
-      <p class="special-price">$17.50</p>
-      <a class="full-menu" href="#menu">View full menu <span aria-hidden="true">→</span></a>
+<section class="menu" id="menu" data-view="directory" aria-labelledby="menu-title">
+  <div class="menu-inner">
+    <div class="menu-feature" role="region" aria-label="Featured dishes">
+      <button type="button" class="feature-details" aria-haspopup="dialog">
+        <img class="feature-photo" alt="" aria-hidden="true" src="media/feature/037.webp" width="1650" height="1320" loading="lazy">
+        <span class="feature-caption" aria-live="polite" aria-atomic="true">
+          <span class="feature-name"></span>
+          <span class="feature-price"></span>
+        </span>
+      </button>
+      <div class="feature-controls" role="group" aria-label="Change featured dish">
+        <button type="button" class="feature-prev" aria-label="Previous dish">←</button>
+        <button type="button" class="feature-next" aria-label="Next dish">→</button>
+      </div>
+    </div>
+    <div class="menu-body">
+      <a class="back-menu" href="#menu" hidden>← Full menu</a>
+      <div class="menu-intro">
+        <h2 id="menu-title" tabindex="-1">Menu</h2>
+        <label class="search"><span class="lens" aria-hidden="true"></span><input type="search" autocomplete="off" aria-label="Search all dishes" placeholder="Search dishes"></label>
+      </div>
+      <noscript><a class="menu-fallback" href="https://amazingkitchen101.com/menu">See the restaurant menu</a></noscript>
+      <p id="count" class="count" role="status"></p>
+      <div class="groups"></div>
+      <div class="empty" hidden><p>No dishes match your search.</p><button type="button">Clear search</button></div>
     </div>
   </div>
 </section>
-<section class="menu" id="menu" hidden aria-labelledby="menu-title">
-<div class="menu-inner">
-<a class="back-menu" href="#menu" hidden>← Full menu</a>
-<div class="menu-intro"><h2 id="menu-title" tabindex="-1">The menu</h2>
-<label class="search"><span class="lens" aria-hidden="true"></span><input type="search" autocomplete="off" aria-label="Search all dishes" placeholder="Search dishes"></label></div>
-
-<p id="count" class="count" role="status"></p>
-<div class="groups"></div>
-<div class="empty" hidden><p>No dishes match your search.</p><button type="button">Clear search</button></div>
-</div>
-</section>
 </main>
-<footer id="visit"><img class="front-door" loading="lazy" src="media/storefront.webp" alt="The entrance on Cyril Magnin Street with the yellow Amazing Kitchen sign on the right" width="427" height="600"><div class="visit-copy"><h2>Find us</h2><address>101 Cyril Magnin St<br>San Francisco, CA 94102</address><p>Open daily · 11:00 am – 9:30 pm</p><div class="footlinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=Amazing+Kitchen+101+Cyril+Magnin+St+San+Francisco+CA">Directions ↗</a><a href="https://amazingkitchen101.com/menu">Order online ↗</a></div></div></footer>
+<footer id="visit" aria-labelledby="visit-heading">
+  <div class="visit-card">
+    <img class="visit-door" src="media/storefront.webp" alt="Amazing Kitchen’s entrance, with the yellow sign beside the door" width="427" height="600" loading="lazy">
+    <div class="visit-location">
+      <h2 id="visit-heading" tabindex="-1">Visit us</h2>
+      <address>
+        <span class="visit-street">101 Cyril Magnin St.</span>
+        <span class="visit-city">San Francisco, CA 94102</span>
+      </address>
+    </div>
+    <div class="visit-details">
+      <div class="visit-hours hours"><span>Open daily</span> <span>11:00 am – 9:30 pm</span></div>
+      <div class="footlinks">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Amazing+Kitchen+101+Cyril+Magnin+St+San+Francisco+CA">Get directions <span aria-hidden="true">↗</span></a>
+        <a href="https://amazingkitchen101.com/menu">Order online <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+</footer>
 <dialog aria-labelledby="dish-name"><button class="close" aria-label="Close dish details">×</button><img class="plate" alt="Selected dish"><div class="info"><h2 id="dish-name"></h2><p class="price"></p><p class="note"></p></div></dialog>
 <script src="menu-data.js"></script><script src="kitchen.js"></script></body></html>
