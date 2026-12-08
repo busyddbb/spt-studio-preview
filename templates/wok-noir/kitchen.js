@@ -64,15 +64,14 @@
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
   });
   const chapters = [
-    {key:'dim-sum', title:'Dim sum & starters', categories:['Appetizers'], plates:['009','007']},
-    {key:'wok', title:'Wok & barbecue', categories:['Chinese B.B.Q','Beef Dishes','Beef/Pork','Poultry'], plates:['037']},
-    {key:'seafood', title:'Seafood', categories:['Seafood'], plates:['054']},
-    {key:'greens', title:'Greens & tofu', categories:['Vegetables / Tofu Dishes'], plates:['066']},
-    {key:'rice', title:'Rice & noodles', categories:['Fried Rice','Noodle Soup','Chow Mein / Chow Fun'], plates:['069']},
-    {key:'soup', title:'Soup', categories:['Soup'], plates:['019']}
+    {key:'dim-sum', title:'Dim sum & starters', categories:['Appetizers']},
+    {key:'wok', title:'Wok & barbecue', categories:['Chinese B.B.Q','Beef Dishes','Beef/Pork','Poultry']},
+    {key:'seafood', title:'Seafood', categories:['Seafood']},
+    {key:'greens', title:'Greens & tofu', categories:['Vegetables / Tofu Dishes']},
+    {key:'rice', title:'Rice & noodles', categories:['Fried Rice','Noodle Soup','Chow Mein / Chow Fun']},
+    {key:'soup', title:'Soup', categories:['Soup']}
   ];
   const menu = document.querySelector('#menu');
-  const covers = menu.querySelector('.chapter-covers');
   const groups = menu.querySelector('.groups');
   const back = menu.querySelector('.back-menu');
   const heading = document.querySelector('#menu-title');
@@ -81,26 +80,6 @@
   const normalize = text => text.toLowerCase().replace(/[.’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const quantity = n => n + (n === 1 ? ' dish' : ' dishes');
   let currentChapter = null;
-
-  for (const chapter of chapters) {
-    const link = element('a','cover cover-' + chapter.key);
-    link.href = '#menu/' + chapter.key;
-    const text = element('span','cover-text');
-    text.append(element('span','cover-name',chapter.title),
-      element('span','cover-count',quantity(dishes.filter(item => chapter.categories.includes(item.category)).length)));
-    link.append(text);
-    chapter.plates.forEach((id,index) => {
-      const image = element('img','cover-plate plate-' + (index+1));
-      image.src = 'media/menu/plate-' + id + '.webp';
-      image.alt = '';
-      image.loading = 'lazy';
-      link.append(image);
-    });
-    const arrow = element('span','cover-arrow','↗');
-    arrow.setAttribute('aria-hidden','true');
-    link.append(arrow);
-    covers.append(link);
-  }
 
   function dishCard(dish) {
     const card = element(dish.photo ? 'button' : 'div',dish.photo ? 'dish-card' : 'dish-line');
@@ -141,16 +120,15 @@
     const terms = normalize(search.value).split(' ').filter(Boolean);
     const browsing = !currentChapter && !terms.length;
     heading.textContent = terms.length ? 'Search results' : currentChapter?.title || 'The menu';
-    covers.hidden = !browsing;
     back.hidden = browsing;
     groups.replaceChildren();
     empty.hidden = true;
     status.hidden = browsing;
-    if (browsing) { status.textContent = ''; return; }
+    if (browsing) status.textContent = '';
 
     const matches = dishes.filter(dish => terms.length
       ? terms.every(term => normalize(dish.name + ' ' + dish.category).includes(term))
-      : currentChapter.categories.includes(dish.category));
+      : !currentChapter || currentChapter.categories.includes(dish.category));
     status.textContent = quantity(matches.length);
     empty.hidden = matches.length > 0;
     const categories = [...new Set(matches.map(dish => dish.category))];
@@ -164,10 +142,13 @@
     const hash = location.hash;
     currentChapter = chapters.find(chapter => hash === '#menu/' + chapter.key) || null;
     search.value = '';
-    render();
+    menu.hidden = !(hash === '#menu' || hash.startsWith('#menu/'));
+    if (!menu.hidden) render();
     if (moveFocus && (hash === '#menu' || hash.startsWith('#menu/'))) {
       menu.scrollIntoView();
       heading.focus({preventScroll:true});
+    } else if (moveFocus && hash === '#visit') {
+      document.getElementById('visit').scrollIntoView();
     }
   }
   window.addEventListener('hashchange',() => route(true));
@@ -178,5 +159,5 @@
   empty.querySelector('button').addEventListener('click',()=>{
     search.value = ''; render(); search.focus();
   });
-  route(location.hash.startsWith('#menu/'));
+  route(location.hash.startsWith('#menu'));
 })();
