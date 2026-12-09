@@ -11,10 +11,6 @@
   const filmButton = hero.querySelector('.wok-play');
   const table = document.querySelector('.table');
   const tablePin = table.querySelector('.table-pin');
-  const photo = table.querySelector('.photo-stage');
-  const choices = table.querySelector('.dish-choices');
-  const counter = table.querySelector('.counter');
-  
   const dialog = document.querySelector('.photo-dialog');
   const api = window.NoodleStudio;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,83 +19,15 @@
   const smooth = t => t*t*(3-2*t);
   const range = (value,start,end) => smooth(clamp((value-start)/(end-start)));
   const rad = Math.PI/180;
-  const images = [];
-  let selected = -1, platePosition = -1, dishFrame = 0;
   let heroPosition = -1, intro = 1, baseAngle = 0, baseLift = 0, angleOffset = 0, liftOverride = null;
   let pointer = null, liftFrame = 0, turnFrame = 0, introFrame = 0, scrollFrame = 0;
   let mounted = false, inView = true, filmRequested = false, pausedByUser = false, lastPlay = null;
   let lastDrawAngle = null, lastDrawLift = null, pastHero = false, lastMotion = null;
   const screenReaderValue = n => Math.round(Math.atan2(Math.sin(n),Math.cos(n))/rad);
 
-  for(const [index,dish] of picks.entries()){
-    const image = index ? new Image() : photo.querySelector('img');
-    if(index){
-      image.src = dish.photo;image.alt = '';image.decoding='async';image.loading='lazy';
-      photo.insertBefore(image,photo.querySelector('.expand'));
-    }
-    image.style.zIndex = String(index);
-    images.push(image);
-    const button = document.createElement('button');
-    button.className='dish-choice';button.type='button';
-    const name=document.createElement('span'),price=document.createElement('span');
-    name.className='dish-text';name.textContent=dish.name;price.className='dish-detail';price.textContent=dish.price;
-    button.append(name,price);choices.append(button);
-    button.addEventListener('click',()=>chooseDish(index));
-  }
-  function drawDishes(position){
-    position=clamp(position,0,picks.length-1);
-    if(Math.abs(position-platePosition)<.0001)return;
-    platePosition=position;
-    table.style.setProperty('--journey',String((position+1)/picks.length));
-    const target=Math.round(position);
-    if(selected!==target){
-      selected=target;
-      choices.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',i===selected));
-      counter.textContent=String(target+1).padStart(2,'0')+' / 04';
-      photo.setAttribute('aria-label','Enlarge '+picks[target].name);
-    }
-    for(const [i,img] of images.entries()){
-      const distance=i-position, absolute=Math.abs(distance);
-      img.style.visibility=absolute<1?'visible':'hidden';
-      if(absolute>=1)continue;
-      // Each dish travels on its own plane, with a visible gutter between photographs.
-      const bend=reduce.matches?0:-distance*15;
-      img.style.transform='perspective(1100px) translateX('+(distance*108).toFixed(2)+'%) rotateY('+bend.toFixed(2)+'deg) scale('+(1-.075*absolute).toFixed(4)+')';
-    }
-    table.dataset.dish=String(target);
-  }
+  const gallery = window.AKDishGallery.mount(table, {dishes: picks, dialog, reduced: reduce});
   function travel(track,pin){return Math.max(1,track.offsetHeight-pin.offsetHeight);}
   function fraction(track,pin){return clamp(-track.getBoundingClientRect().top/travel(track,pin));}
-  function chooseDish(index){
-    if(table.classList.contains('scrub')){
-      const start=window.scrollY+table.getBoundingClientRect().top;
-      // The photo stays composed while the page advances to its next exposure.
-      window.scrollTo({top:start+travel(table,tablePin)*(.09+index*.82/(picks.length-1)),behavior:reduce.matches?'auto':'smooth'});
-      return;
-    }
-    cancelAnimationFrame(dishFrame);
-    if(reduce.matches){drawDishes(index);return;}
-    const start=performance.now(),from=platePosition;
-    function animate(now){
-      const t=clamp((now-start)/360);
-      drawDishes(from+(index-from)*smooth(t));
-      if(t<1)dishFrame=requestAnimationFrame(animate);
-    }
-    dishFrame=requestAnimationFrame(animate);
-  }
-  drawDishes(0);
-  photo.addEventListener('click',()=>{
-    const dish=picks[selected],img=dialog.querySelector('img');img.src=dish.photo;img.alt=dish.name;
-    dialog.querySelector('h2').textContent=dish.name;dialog.querySelector('.photo-price').textContent=dish.price;
-    dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
-  });
-  dialog.querySelector('button').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>photo.focus({preventScroll:true}));
-  dialog.addEventListener('click',e=>{
-    if(e.target!==dialog)return;
-    const box=dialog.getBoundingClientRect();
-    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
-  });
 
   function paintPose(){
     if(!mounted)return;
@@ -153,7 +81,7 @@
     scrollFrame=0;
     const scrub=hero.classList.contains('scrub');
     setHero(scrub?fraction(hero,studio):0,scrub);
-    if(table.classList.contains('scrub'))drawDishes(clamp((fraction(table,tablePin)-.09)/.82)*(picks.length-1));
+    if(table.classList.contains('scrub'))gallery.update(fraction(table,tablePin));
   }
   function queueScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll);}
   function setLayout(){
