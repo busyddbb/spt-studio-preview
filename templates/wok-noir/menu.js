@@ -11,33 +11,29 @@
   const empty = menu.querySelector('.akm-empty');
   const visit = document.querySelector('.akm-visit');
   const dialog = document.querySelector('.akm-dialog');
-  const tools = menu.querySelector('.akm-tools');
-  const rail = tools.querySelector('.akm-rail');
-  const index = document.querySelector('#akm-category-dialog');
-  const indexButton = tools.querySelector('.akm-show-index');
-  const sourceCategories = [
+  const chapters = [
     ["lunch-special-combo","Lunch Special Combo"],
-    ["appetizers","Appetizers"],
-    ["chinese-bbq","Chinese B.B.Q"],
-    ["soup","Soup"],
-    ["beef-dishes","Beef Dishes"],
-    ["beef-pork","Beef/Pork"],
-    ["poultry","Poultry"],
-    ["seafood","Seafood"],
-    ["vegetables-tofu","Vegetables / Tofu Dishes"],
-    ["fried-rice","Fried Rice"],
-    ["noodle-soup","Noodle Soup"],
-    ["chow-mein-chow-fun","Chow Mein / Chow Fun"],
+    ["appetizers","Appetizers","007"],
+    ["chinese-bbq","Chinese B.B.Q","011"],
+    ["soup","Soup","016"],
+    ["beef-dishes","Beef Dishes","023"],
+    ["beef-pork","Beef/Pork","033"],
+    ["poultry","Poultry","037"],
+    ["seafood","Seafood","047"],
+    ["vegetables-tofu","Vegetables / Tofu Dishes","066"],
+    ["fried-rice","Fried Rice","069"],
+    ["noodle-soup","Noodle Soup","078"],
+    ["chow-mein-chow-fun","Chow Mein / Chow Fun","093"],
     ["beverage","Beverage"],
-  ].map(([key,title]) => ({key,title,categories:[title]}));
+  ].map(([key,title,cover]) => ({key,title,cover,categories:[title]}));
   const legacy = [
     {key:'dim-sum', title:'Appetizers', categories:['Appetizers']},
     {key:'wok', title:'Wok & barbecue', categories:['Chinese B.B.Q','Beef Dishes','Beef/Pork','Poultry']},
     {key:'greens', title:'Vegetables / Tofu Dishes', categories:['Vegetables / Tofu Dishes']},
     {key:'rice', title:'Rice & noodles', categories:['Fried Rice','Noodle Soup','Chow Mein / Chow Fun']}
   ];
-  const allRoutes = new Map([...sourceCategories,...legacy].map(route => [route.key,route]));
-  const byTitle = new Map(sourceCategories.map(category => [category.title,category]));
+  const allRoutes = new Map([...chapters,...legacy].map(route => [route.key,route]));
+  const byTitle = new Map(chapters.map(category => [category.title,category]));
   // The restaurant's pickup catalog (amazingkitchen101.com/menu, December 9, 2026).
   // Its 100 à la carte rows already match menu-data.js. Keep lunch and beverages separate.
   const additional = {
@@ -111,7 +107,7 @@
       ["Coke", "$2.99"],
     ],
   };
-  const items = sourceCategories.flatMap(({title}) => {
+  const items = chapters.flatMap(({title}) => {
     if (additional[title]) {
       return additional[title].map(([name,price,note='']) => ({category:title,name,price,note,photo:''}));
     }
@@ -162,6 +158,24 @@
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
 
+  function directory() {
+    const links = make('ul','akm-categories');
+    for (const chapter of chapters) {
+      const li = make('li');
+      const link = make('a','akm-category');
+      link.href = '#menu/' + chapter.key;
+      const chapterItems = items.filter(dish => dish.category === chapter.title);
+      const cover = chapter.cover && chapterItems.find(dish => dish.id === chapter.cover);
+      const arrow = make('span','akm-cat-arrow','↗');
+      arrow.setAttribute('aria-hidden','true');
+      link.append(make('span','akm-cat-title',chapter.title), make('span','akm-cat-count',quantity(chapterItems.length)));
+      if (cover?.photo) link.append(image(cover.photo,'akm-cat-photo'));
+      link.append(arrow);
+      li.append(link);
+      links.append(li);
+    }
+    return links;
+  }
   function menuRow(dish) {
     const row = make(dish.photo ? 'button' : 'div','akm-row');
     if (dish.photo) {
@@ -178,161 +192,119 @@
     row.append(copy);
     return row;
   }
-  const groupCounts = new Map(sourceCategories.map(group => [group.title,items.filter(dish => dish.category === group.title).length]));
-  for (const category of sourceCategories) {
-    const hash = '#menu/' + category.key;
-    const tab = make('a','akm-category',category.title);
-    tab.href = hash;
-    tab.dataset.key = category.key;
-    rail.append(tab);
-    const link = make('a','akm-index-link');
-    link.href = hash;
-    link.dataset.key = category.key;
-    link.append(make('span','',category.title),make('span','akm-cat-count',String(groupCounts.get(category.title))));
-    index.querySelector('nav').append(link);
-  }
-  const tabs = [...rail.children];
-  let activeKey = '';
-  function markCategory(key) {
-    if (key === activeKey) return;
-    activeKey = key;
-    for (const link of [...tabs,...index.querySelectorAll('a')]) {
-      if (link.dataset.key === key) link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
-    }
-    const tab = tabs.find(link => link.dataset.key === key);
-    if (!tab) return;
-    const a = tab.getBoundingClientRect();
-    const r = rail.getBoundingClientRect();
-    if (a.left < r.left) rail.scrollLeft += a.left - r.left;
-    else if (a.right > r.right) rail.scrollLeft += a.right - r.right;
-  }
   let selected = null;
-  let only = false;
-  let sections = [];
-  let rendered = null;
   function render() {
-    const query = normalize(field.value);
-    const scoped = selected && (only || selected.categories.length > 1);
-    const token = JSON.stringify([query,scoped ? selected.key : '']);
-    if (rendered === token) return;
-    rendered = token;
-    const browse = !query && !scoped;
+    const words = normalize(field.value).split(' ').filter(Boolean);
+    const browse = !selected && !words.length;
     menu.dataset.mode = browse ? 'directory' : 'results';
     back.hidden = browse;
-    heading.textContent = query ? 'Search results' : scoped ? selected.title : 'Menu';
-    let matches = items;
-    if (query) {
-      const terms = query.split(' ');
-      const allWords = text => terms.every(word => text.includes(word));
-      const named = terms.length > 1 ? items.filter(dish => allWords(normalize(dish.name))) : [];
+    empty.hidden = true;
+    if (browse) {
+      heading.textContent = 'Menu';
+      total.textContent = quantity(items.length);
+      list.replaceChildren(directory());
+      return;
+    }
+    let matches;
+    if (words.length) {
+      const allWords = text => words.every(word => text.includes(word));
+      const named = words.length > 1 ? items.filter(dish => allWords(normalize(dish.name))) : [];
+      // An explicit dish match takes precedence over a mixed section such as Beef/Pork.
       matches = named.length ? named : items.filter(dish => allWords(searchable.get(dish)));
-    } else if (scoped) {
+    } else {
       matches = items.filter(dish => selected.categories.includes(dish.category));
     }
+    heading.textContent = words.length ? 'Search results' : selected.title;
     total.textContent = quantity(matches.length);
     empty.hidden = matches.length > 0;
-    sections = [];
-    for (const category of sourceCategories) {
-      const categoryItems = matches.filter(dish => dish.category === category.title);
-      if (!categoryItems.length) continue;
+    const groups = new Map();
+    for (const dish of matches) {
+      if (!groups.has(dish.category)) groups.set(dish.category,[]);
+      groups.get(dish.category).push(dish);
+    }
+    const sections = [];
+    for (const [category,dishes] of groups) {
       const section = make('section','akm-section');
-      section.dataset.key = category.key;
-      const groupHeader = make('header','akm-group-head');
-      const title = make('h3');
-      const filter = make('a','akm-only-link',category.title);
-      filter.href = '#menu/' + category.key + '?only=1';
-      filter.setAttribute('aria-label','Show only ' + category.title);
-      const arrow = make('span','akm-filter-arrow','↗');
-      arrow.setAttribute('aria-hidden','true');
-      filter.append(arrow);
-      title.append(filter);
-      groupHeader.append(title,make('span','akm-group-count',quantity(categoryItems.length)));
-      if (!scoped || query || selected.categories.length > 1) section.append(groupHeader);
-      section.tabIndex = -1;
-      section.setAttribute('aria-label',category.title);
+      if (groups.size > 1 || words.length) section.append(make('h3','',category));
       const rows = make('div','akm-rows');
-      rows.append(...categoryItems.map(menuRow));
+      rows.append(...dishes.map(menuRow));
       section.append(rows);
       sections.push(section);
     }
     list.replaceChildren(...sections);
-    markCategory(sections[0]?.dataset.key || '');
   }
 
+  // Preserve the input's viewport position when the directory gives way to results.
   function positionField(y) {
     const rect = field.getBoundingClientRect();
     const first = (window.visualViewport?.offsetTop || 0) + 8;
     const last = first + (window.visualViewport?.height || innerHeight) - rect.height - 16;
     window.scrollBy(0,rect.top - Math.min(Math.max(y,first),last));
   }
-  function goTo(element, focus = element) {
-    element.scrollIntoView({block:'start'});
-    focus.focus({preventScroll:true});
+  function focusSection(section, target) {
+    section.scrollIntoView({block:'start'});
+    target.focus({preventScroll:true});
+    if (target !== heading && target !== visit?.querySelector('h2')) target.scrollIntoView({block:'nearest'});
   }
   let clearingAt = null;
   let trigger = null;
   let categoryIntent = '';
-  let jumpY = null;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const target = entry.target === tools ? rail : visit;
+      const target = entry.target === list ? list.querySelector('.akm-categories') : visit;
       if (motion.matches) target?.classList.add('akm-arrive');
       observer.unobserve(entry.target);
     }
-  },{rootMargin:'0px 0px -8% 0px'}) : null;
-  observer?.observe(tools);
+  }, {rootMargin:'0px 0px -8% 0px'}) : null;
+
+  // An explicit anchor or search opens immediately. Only natural scroll reveals the directory and street number.
+  observer?.observe(list);
   if (visit) observer?.observe(visit);
+  menu.addEventListener('click',event => {
+    const link = event.target.closest('a.akm-category');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) categoryIntent = link.hash;
+  });
   function route(moveFocus, previousHash = '') {
-    jumpY = null;
     const [path,query] = location.hash.split('?');
-    const params = new URLSearchParams(query);
-    const previous = selected;
+    const previousChapter = selected;
     const isMenu = path === '#menu' || path.startsWith('#menu/') || path === '#dish-index';
     selected = path.startsWith('#menu/') ? allRoutes.get(path.slice(6)) || null : null;
-    only = Boolean(selected && params.get('only') === '1');
-    field.value = isMenu ? params.get('q') || '' : '';
-    if (isMenu) observer?.unobserve(tools);
+    field.value = isMenu ? new URLSearchParams(query).get('q') || '' : '';
+    if (isMenu) observer?.unobserve(list);
     if (path === '#visit' && visit) observer?.unobserve(visit);
     render();
+    if (selected && categoryIntent === path && motion.matches) list.firstElementChild?.classList.add('akm-arrive');
+    categoryIntent = '';
     if (!moveFocus) return;
-    const showGroup = selected && !only && selected.categories.length === 1 && !field.value;
-    const group = showGroup && sections.find(section => section.dataset.key === byTitle.get(selected.categories[0]).key);
     if (clearingAt !== null) {
       field.focus({preventScroll:true});
       positionField(clearingAt);
       clearingAt = null;
-    } else if (group) {
-      goTo(group);
-      jumpY = window.scrollY;
-      markCategory(group.dataset.key);
-      if (categoryIntent && motion.matches) {
-        group.classList.remove('akm-arrive');
-        void group.offsetWidth;
-        group.classList.add('akm-arrive');
+    } else if (isMenu || (!path && (previousChapter || new URLSearchParams(previousHash.split('?')[1]).has('q')))) {
+      let target = heading;
+      if (!field.value && new URLSearchParams(previousHash.split('?')[1]).has('q')) target = field;
+      else if (!selected && !field.value && previousChapter) {
+        const category = byTitle.get(previousChapter.categories[0]);
+        target = list.querySelector('a[href="#menu/' + category.key + '"]') || heading;
       }
-    } else if (isMenu || (!path && (previous || previousHash.includes('q=')))) {
-      const cameFromSearch = new URLSearchParams(previousHash.split('?')[1]).has('q');
-      const priorTab = previous && !selected && !field.value && tabs.find(tab => tab.dataset.key === byTitle.get(previous.categories[0]).key);
-      goTo(menu,cameFromSearch && !field.value ? field : priorTab || heading);
+      focusSection(menu,target);
     } else if (path === '#visit' && visit) {
-      goTo(visit,visit.querySelector('h2'));
+      focusSection(visit,visit.querySelector('h2'));
     } else if (!path && trigger && ['#menu','#dish-index','#visit'].includes(previousHash)) {
       trigger.focus({preventScroll:true});
     }
-    categoryIntent = '';
   }
   function search() {
-    jumpY = null;
     const y = field.getBoundingClientRect().top;
+    const mode = menu.dataset.mode;
     const [path,query] = location.hash.split('?');
-    const params = new URLSearchParams(query);
-    const hadQuery = params.has('q');
+    const hadQuery = new URLSearchParams(query).has('q');
     if (normalize(field.value)) {
-      observer?.unobserve(tools);
+      observer?.unobserve(list);
       const base = selected ? '#menu/' + selected.key : '#menu';
+      const params = new URLSearchParams(query);
       params.set('q',field.value);
       const hash = base + '?' + params;
       if (hadQuery) history.replaceState(history.state,'',hash);
@@ -342,65 +314,31 @@
       history.back();
       return;
     } else if (hadQuery) {
+      const params = new URLSearchParams(query);
       params.delete('q');
-      history.replaceState(null,'',path + (params.size ? '?' + params : ''));
+      history.replaceState(null,'',path + (params.toString() ? '?' + params : ''));
     }
     render();
-    positionField(y);
+    if (mode !== menu.dataset.mode) positionField(y);
   }
   field.addEventListener('input',search);
-  tools.querySelector('.akm-find').addEventListener('click',() => goTo(menu,field));
-  empty.querySelector('button').addEventListener('click',() => {
+  empty.querySelector('button').addEventListener('click', () => {
     field.value = '';
     field.focus({preventScroll:true});
     search();
   });
-  indexButton.addEventListener('click',() => {
-    index.showModal();
-    (index.querySelector('[aria-current]') || index.querySelector('a')).focus({preventScroll:true});
-  });
-  index.querySelector('button').addEventListener('click',() => index.close());
-  index.addEventListener('click',event => {
-    if (event.target !== index) return;
-    const rect = index.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) index.close();
-  });
   window.addEventListener('hashchange',event => {
     if (dialog.open) dialog.close();
-    if (index.open) index.close();
     route(true,new URL(event.oldURL).hash);
   });
   document.addEventListener('click',event => {
-    const link = event.target.closest('a[href]');
+    const link = event.target.closest('a[href="#menu"],a[href="#dish-index"],a[href="#visit"]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const href = link.getAttribute('href');
-    if (!href?.startsWith('#menu') && href !== '#dish-index' && href !== '#visit') return;
-    if (link.closest('.akm-tools,.akm-index-dialog,.akm-group-head')) categoryIntent = href;
-    else if (!menu.contains(link) && !visit?.contains(link)) trigger = link;
-    if (index.open) index.close();
-    if (location.hash === href) {
+    if (!menu.contains(link) && !visit?.contains(link)) trigger = link;
+    if (location.hash === link.hash) {
       event.preventDefault();
       route(true);
     }
   });
-  let frame = 0;
-  function syncScroll() {
-    frame = 0;
-    if (!sections.length || menu.getBoundingClientRect().bottom <= 0) return;
-    // A short final section may reach the document's scroll limit before its anchor aligns.
-    if (jumpY !== null && Math.abs(window.scrollY - jumpY) < 2) return;
-    jumpY = null;
-    // Use the same anchor offset as scrollIntoView, tolerating fractional layout pixels.
-    const edge = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 2;
-    let match = sections[0];
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top > edge) break;
-      match = section;
-    }
-    markCategory(match.dataset.key);
-  }
-  window.addEventListener('scroll',() => {
-    if (!frame) frame = requestAnimationFrame(syncScroll);
-  },{passive:true});
   route(Boolean(location.hash));
 })();
