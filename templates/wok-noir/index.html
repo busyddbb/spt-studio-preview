@@ -1,79 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amazing Kitchen | Chinese Food near Union Square, San Francisco</title>
-<meta name="description" content="Browse the Chinese menu at Amazing Kitchen in San Francisco. Explore the dishes, see prices and find the restaurant.">
-<meta property="og:type" content="website"><meta property="og:title" content="Amazing Kitchen | San Francisco"><meta property="og:description" content="Browse our menu or visit us at 101 Cyril Magnin St, San Francisco."><meta property="og:image" content="media/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://amazingkitchen101.com/">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Restaurant","name":"Amazing Kitchen","servesCuisine":"Chinese","address":{"@type":"PostalAddress","streetAddress":"101 Cyril Magnin St","addressLocality":"San Francisco","addressRegion":"CA","postalCode":"94102","addressCountry":"US"}}
-</script>
-<link rel="icon" href="media/logo.png"><link rel="preload" as="image" href="media/wok-fire.jpg"><link rel="preload" as="font" href="media/fonts/Cormorant-Garamond-italic-600.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="screen.css">
-<link rel="stylesheet" href="menu.css">
-<link rel="stylesheet" href="visit.css">
-<noscript><style>
-  .menu .menu-feature, .playback, .menu .search {display:none}
-  .menu .menu-inner {display:block}
-  .menu-fallback {text-decoration:underline; text-underline-offset:4px}
-</style></noscript>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#65282d">
+<title>Amazing Kitchen | Chinese Food in San Francisco</title>
+<meta name="description" content="Explore the Chinese menu at Amazing Kitchen in San Francisco. Find dumplings, wok dishes and noodle soups, prices and directions to Union Square.">
+<meta property="og:type" content="website"><meta property="og:title" content="Amazing Kitchen · San Francisco"><meta property="og:description" content="Chinese cooking in Union Square. Explore our dishes, menu and location."><meta property="og:image" content="media/share.jpg">
+<link rel="canonical" href="https://amazingkitchen101.com/"><link rel="icon" href="media/logo.png">
+<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="motion.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Amazing Kitchen","servesCuisine":"Chinese","address":{"@type":"PostalAddress","streetAddress":"101 Cyril Magnin St","addressLocality":"San Francisco","addressRegion":"CA","postalCode":"94102","addressCountry":"US"}}</script>
 </head>
-<body><a class="skip" href="#menu">Skip to menu</a>
+<body>
+<a class="skip-menu" href="#menu">Skip to menu</a>
 <main>
-<section class="cinema" id="kitchen" aria-labelledby="film-title">
-<div class="film" aria-hidden="true"><video muted loop playsinline preload="none" poster="media/wok-fire.jpg" data-src="media/wok-fire.mp4"></video></div>
-<header class="nav"><a class="wordmark" href="#visit" aria-label="Find Amazing Kitchen in San Francisco"><img class="logo" src="media/logo.png" alt="" aria-hidden="true"><span>San Francisco</span></a><nav aria-label="Main navigation"><a href="#menu">Menu</a><a href="#visit">Visit</a></nav></header>
-<div class="headline"><h1 id="film-title">Amazing<br><em>Kitchen</em></h1><a class="explore" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div>
-<button class="playback" type="button" aria-label="Play film"><span class="control-symbol" aria-hidden="true"></span><span class="control-name">Play film</span></button>
+<div class="hero-scroll" id="top">
+<section class="studio" aria-labelledby="brand-name">
+<script>
+  (() => {
+    const section = document.currentScript.parentElement;
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motion && innerHeight >= (innerWidth <= 700 ? 635 : 565)) section.parentElement.classList.add('scrub');
+    if (motion && (!location.hash || location.hash === '#top')) section.classList.add('enter');
+  })();
+</script>
+  <header class="house-nav">
+    <a class="monogram" href="#top" aria-label="Amazing Kitchen home"><img src="media/logo.png" alt="" width="43" height="43"><span>Amazing Kitchen</span></a>
+    <nav aria-label="Main navigation"><a href="#menu">Menu</a><a href="#visit">Visit</a><a href="https://amazingkitchen101.com/menu">Order online <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <div class="hero-body">
+    <div class="hero-title">
+      <p class="location">Union Square <span>/</span> San Francisco</p>
+      <h1 id="brand-name"><span><b>Amazing</b></span><span><b>Kitchen</b></span></h1>
+      <a class="menu-cta" href="#wok"><span>Explore the kitchen</span><span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="sculpture">
+      <div class="model-stage">
+        <picture class="model-poster"><source media="(max-width:700px)" srcset="media/noodles-small.webp"><img src="media/noodles-wide.webp" alt="A red bowl with golden noodles lifted by silver chopsticks." fetchpriority="high"></picture>
+        <canvas class="noodle-gl" role="slider" aria-label="Rotate the noodle bowl" aria-orientation="horizontal" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" tabindex="-1" hidden></canvas>
+      </div>
+      <figcaption class="model-controls" hidden>
+        <div class="turn-group"><button type="button" data-turn="-1" aria-label="Rotate bowl left">←</button><span class="drag-label">Drag to spin</span><button type="button" data-turn="1" aria-label="Rotate bowl right">→</button></div>
+        <button class="lift" type="button"><span class="lift-icon" aria-hidden="true">↑</span> Lift noodles</button>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="wok-room" aria-hidden="true"><video muted playsinline loop preload="none" poster="media/wok-fire.jpg" data-src="media/wok-fire.mp4"></video></div>
+  <div class="wok-copy"><h2>At the wok</h2><a href="#dishes">Explore dishes <span aria-hidden="true">↓</span></a></div>
+  <button class="wok-play" type="button" hidden>Pause film</button>
 </section>
-<section class="menu" id="menu" data-view="directory" aria-labelledby="menu-title">
-  <div class="menu-inner">
-    <div class="menu-feature" role="region" aria-label="Featured dishes">
-      <button type="button" class="feature-details" aria-haspopup="dialog">
-        <img class="feature-photo" alt="" aria-hidden="true" src="media/feature/037.webp" width="1650" height="1320" loading="lazy">
-        <span class="feature-caption" aria-live="polite" aria-atomic="true">
-          <span class="feature-name"></span>
-          <span class="feature-price"></span>
-        </span>
-      </button>
-      <div class="feature-controls" role="group" aria-label="Change featured dish">
-        <button type="button" class="feature-prev" aria-label="Previous dish">←</button>
-        <button type="button" class="feature-next" aria-label="Next dish">→</button>
-      </div>
+<span class="wok-stop" id="wok" aria-hidden="true"></span>
+</div>
+<section class="table" id="dishes" aria-labelledby="table-title">
+<script>
+  if (document.querySelector('.hero-scroll').classList.contains('scrub')) document.currentScript.parentElement.classList.add('scrub');
+</script>
+  <div class="table-pin"><div class="table-inner">
+    <div class="table-head"><h2 id="table-title">On the table</h2><span class="counter" aria-hidden="true">01 / 04</span></div>
+    <div class="table-layout">
+      <button type="button" class="photo-stage" aria-label="Enlarge Kung Pao Prawns" aria-haspopup="dialog"><img src="media/dish-054.webp" width="880" height="660" alt="Kung Pao Prawns on a white plate"><span class="expand" aria-hidden="true">↗</span></button>
+      <div class="dish-selector"><div class="dish-choices" role="group" aria-label="Select a dish"></div></div>
     </div>
-    <div class="menu-body">
-      <a class="back-menu" href="#menu" hidden>← Full menu</a>
-      <div class="menu-intro">
-        <h2 id="menu-title" tabindex="-1">Menu</h2>
-        <label class="search"><span class="lens" aria-hidden="true"></span><input type="search" autocomplete="off" aria-label="Search all dishes" placeholder="Search dishes"></label>
+  </div>
+</div>
+</section>
+<dialog class="photo-dialog" aria-labelledby="photo-name"><button class="photo-close" type="button" aria-label="Close dish photograph">×</button><img width="880" height="660" alt=""><div><h2 id="photo-name"></h2><span class="photo-price"></span></div></dialog>
+<section class="akm-menu" id="menu" data-mode="directory" aria-labelledby="akm-menu-title">
+  <div class="akm-layout" id="dish-index">
+    <header class="akm-intro">
+      <a class="akm-back" href="#menu" hidden><span aria-hidden="true">←</span> All categories</a>
+      <div class="akm-title-line">
+        <h2 id="akm-menu-title" tabindex="-1">Menu</h2>
+        <p class="akm-total" aria-live="polite"></p>
       </div>
-      <noscript><a class="menu-fallback" href="https://amazingkitchen101.com/menu">See the restaurant menu</a></noscript>
-      <p id="count" class="count" role="status"></p>
-      <div class="groups"></div>
-      <div class="empty" hidden><p>No dishes match your search.</p><button type="button">Clear search</button></div>
+      <label class="akm-search">
+        <span class="akm-glass" aria-hidden="true"></span>
+        <input type="search" aria-label="Search all dishes" placeholder="Search dishes" autocomplete="off">
+      </label>
+    </header>
+    <div class="akm-list"></div>
+    <div class="akm-empty" hidden>
+      <p>No dishes match your search.</p>
+      <button type="button">Clear search <span aria-hidden="true">↗</span></button>
     </div>
+    <noscript><p><a href="https://amazingkitchen101.com/menu">Browse the online menu ↗</a></p></noscript>
   </div>
 </section>
 </main>
-<footer id="visit" aria-labelledby="visit-heading">
-  <div class="visit-card">
-    <img class="visit-door" src="media/storefront.webp" alt="Amazing Kitchen’s entrance, with the yellow sign beside the door" width="427" height="600" loading="lazy">
-    <div class="visit-location">
-      <h2 id="visit-heading" tabindex="-1">Visit us</h2>
-      <address>
-        <span class="visit-street">101 Cyril Magnin St.</span>
-        <span class="visit-city">San Francisco, CA 94102</span>
+<footer class="akm-visit" id="visit" aria-labelledby="akm-visit-title">
+  <div class="akm-visit-inner">
+    <h2 id="akm-visit-title" tabindex="-1">Visit us</h2>
+    <div class="akm-visit-main">
+      <address class="akm-address">
+        <b class="akm-number">101</b>
+        <span class="akm-street">Cyril Magnin St.</span>
+        <span class="akm-city">San Francisco, CA 94102</span>
       </address>
+      <img class="akm-door" src="media/storefront.webp" alt="The entrance to Amazing Kitchen on Cyril Magnin Street" width="427" height="600" loading="lazy" decoding="async">
     </div>
-    <div class="visit-details">
-      <div class="visit-hours hours"><span>Open daily</span> <span>11:00 am – 9:30 pm</span></div>
-      <div class="footlinks">
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=Amazing+Kitchen+101+Cyril+Magnin+St+San+Francisco+CA">Get directions <span aria-hidden="true">↗</span></a>
+    <div class="akm-visit-bottom">
+      <p class="akm-hours"><span>Open daily</span> 11:00 AM – 9:30 PM</p>
+      <div class="akm-links">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Amazing+Kitchen+101+Cyril+Magnin+St+San+Francisco+CA">Directions <span aria-hidden="true">↗</span></a>
         <a href="https://amazingkitchen101.com/menu">Order online <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>
 </footer>
-<dialog aria-labelledby="dish-name"><button class="close" aria-label="Close dish details">×</button><img class="plate" alt="Selected dish"><div class="info"><h2 id="dish-name"></h2><p class="price"></p><p class="note"></p></div></dialog>
-<script src="menu-data.js"></script><script src="kitchen.js"></script></body></html>
+<dialog class="akm-dialog" aria-labelledby="akm-detail-title">
+  <button class="akm-close" type="button" aria-label="Close dish details">×</button>
+  <img class="akm-detail-photo" alt="" width="880" height="660">
+  <div class="akm-detail-caption">
+    <h2 id="akm-detail-title"></h2>
+    <p class="akm-detail-price"></p>
+    <p class="akm-detail-note" hidden></p>
+  </div>
+</dialog>
+
+<script src="menu-data.js"></script>
+<script src="menu.js"></script>
+<script src="noodle-studio.js"></script>
+<script src="house.js"></script>
+</body></html>
