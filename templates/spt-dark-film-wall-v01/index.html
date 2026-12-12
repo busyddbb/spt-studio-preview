@@ -22,8 +22,9 @@
       property="og:image"
     />
     <link href="../../atelier/mark.svg" rel="icon" />
-    <link href="../../atelier/core.css" rel="stylesheet" />
-    <link href="stage.css" rel="stylesheet" />
+    <link href="../../atelier/core.css?v=crew" rel="stylesheet" />
+    <link href="stage.css?v=crew" rel="stylesheet" />
+    <link href="pipeline.css" rel="stylesheet" />
     <link href="../../atelier/brief.css" rel="stylesheet" />
     <link
       href="https://busyddbb.github.io/spt-studio-preview/templates/spt-dark-film-wall-v01/"
@@ -341,7 +342,129 @@
         </div>
       </section>
     </main>
-    <section id="flow"></section>
+    <section id="flow" class="is-paused" aria-labelledby="crew-name">
+      <div class="crew-head">
+        <h2 class="section-title" id="crew-name">AI 影像工作流</h2>
+        <button
+          class="crew-watch"
+          data-film="270"
+          aria-label="播放《从渔火到世界之城》完整影片，1 分 54 秒"
+        >
+          <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
+            <path fill="currentColor" d="M1 0 13 7 1 14Z" />
+          </svg>
+          从渔火到世界之城 <time>01:54</time>
+        </button>
+      </div>
+      <div class="crew-tabs" role="group" aria-label="制作步骤"></div>
+      <div class="crew-set">
+        <figure class="crew-person director">
+          <div class="drawing">
+            <img
+              src="media/crew/kaia.webp"
+              alt="Kaia 在手写屏上绘制分镜"
+              width="768"
+              height="768"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption><b>Kaia</b><span>创意导演</span></figcaption>
+        </figure>
+        <div class="crew-station">
+          <div class="crew-aperture">
+            <div class="crew-sea" aria-hidden="true"></div>
+            <div class="crew-edit" aria-hidden="true"></div>
+            <video
+              class="crew-film"
+              muted
+              loop
+              playsinline
+              aria-hidden="true"
+              preload="none"
+              poster="media/stills/270-1.webp"
+            ></video>
+            <i class="crew-scan"></i>
+            <button
+              class="crew-open"
+              aria-label="播放从渔火到世界之城正片"
+              data-film="270"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path d="M5 3 17 10 5 17Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="crew-plate"><span></span><b></b></div>
+          <svg
+            class="crew-fork"
+            viewBox="0 0 150 95"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            fill="none"
+          >
+            <path d="M0 82H48Q64 82 64 66V0 M150 82H102Q86 82 86 66V0" />
+            <path class="packet" pathLength="100" d="M0 82H48Q64 82 64 66V0" />
+            <path
+              class="packet"
+              pathLength="100"
+              d="M86 0V66Q86 82 102 82H150"
+            />
+            <circle cx="1" cy="82" r="2.6" />
+            <circle cx="149" cy="82" r="2.6" />
+          </svg>
+        </div>
+        <figure class="crew-person editor">
+          <div class="drawing">
+            <img
+              src="media/crew/cat.webp"
+              alt="戴着小老虎头套的粉肠手持场记板"
+              width="768"
+              height="768"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption><b>粉肠</b><span>剪辑师</span></figcaption>
+        </figure>
+      </div>
+      <div class="crew-text">
+        <div>
+          <h3></h3>
+          <p></p>
+        </div>
+        <button class="crew-toggle">
+          <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+            <circle
+              cx="22"
+              cy="22"
+              r="20"
+              fill="none"
+              stroke="currentColor"
+              opacity=".18"
+            />
+            <circle
+              class="crew-meter"
+              cx="22"
+              cy="22"
+              r="20"
+              pathLength="1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-dasharray="1"
+              transform="rotate(-90 22 22)"
+            />
+            <path fill="currentColor"></path></svg
+          ><span></span>
+        </button>
+      </div>
+    </section>
     <footer class="end">
       <a aria-label="SPT Studio 首页" class="sign" href="../../index.html"
         ><span></span>Studio</a
@@ -349,8 +472,10 @@
       ><button data-brief="">项目合作　↗</button>
     </footer>
     <script src="../../film-library/works.js"></script>
-    <script src="../../atelier/core.js"></script>
+    <script src="../../atelier/core.js?v=crew"></script>
     <script src="stage.js"></script>
+    <script src="harbor.js"></script>
+    <script src="pipeline.js"></script>
     <script defer="" src="../../atelier/brief.js"></script>
   </body>
 </html>

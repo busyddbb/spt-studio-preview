@@ -21,8 +21,7 @@
     hover = -1,
     pointer = null,
     wheelTimer,
-    spin = 0,
-    speed = 0,
+    launch = null,
     mouseX = 0,
     mouseY = 0,
     mx = 0,
@@ -65,7 +64,7 @@
         f.genre +
         "，" +
         f.duration +
-        (selected === -1 ? "，按回车开盒" : "，按回车播放");
+        (selected === -1 ? "，按回车开盒播放" : "，即将放映");
       stage.style.setProperty("--wash", f.color + "85");
       if (fallback) {
         fallback.src = "covers/" + f.id + ".webp";
@@ -75,7 +74,7 @@
     request();
   }
   function request() {
-    if (!frame && !document.hidden && !screen.open && renderer)
+    if (!frame && !document.hidden && (launch || (!screen.open && renderer)))
       frame = requestAnimationFrame(draw);
   }
   function focusFilm(i) {
@@ -83,43 +82,90 @@
     target = active;
     describe();
   }
+  const status = screen.querySelector("p");
   function inspect(i) {
+    if (launch || screen.open) return;
     clearTimeout(wheelTimer);
     hover = -1;
     selected = i;
-    spin = 0;
-    speed = 0;
+    mouseX = mouseY = 0;
+    const f = films[i];
+    launch = {
+      start: performance.now(),
+      reveal: null,
+      origin: null,
+      attitude: null,
+    };
+    stage.style.cursor = "default";
+    screen.setAttribute("aria-label", f.title);
+    status.textContent = "";
+    movie.controls = false;
+    movie.preload = "auto";
+    movie.poster = "covers/" + f.id + ".webp";
+    movie.src = "films/" + f.id + ".mp4";
+    // Prime this same element within the click, keeping the soundtrack at frame zero.
+    movie.play().catch(() => {});
+    movie.pause();
     focusFilm(i);
   }
-  function rack() {
-    selected = -1;
-    hover = -1;
-    speed = 0;
-    spin = 0;
-    describe();
-  }
-  function project() {
-    const f = films[active];
-    screen.setAttribute("aria-label", f.title);
-    screen.querySelector("p").textContent = "";
-    movie.src = "films/" + f.id + ".mp4";
-    movie.poster = "covers/" + f.id + ".webp";
-    screen.showModal();
-    movie.play().catch(() => {});
-  }
-  movie.onended = () => screen.close();
-  movie.onerror = () => {
-    if (screen.open)
-      screen.querySelector("p").textContent = "影片载入失败，请关闭后重试。";
-  };
-  screen.onclose = () => {
+  function returnToShelf() {
+    launch = null;
+    selected = hover = -1;
     movie.pause();
     movie.removeAttribute("src");
+    movie.removeAttribute("poster");
+    movie.controls = true;
     movie.load();
-    last = 0;
+    screen.style.clipPath = movie.style.transform = "";
+    stage.style.removeProperty("--dusk");
+    stage.style.cursor = "";
+    open = last = 0;
     stage.focus({ preventScroll: true });
-    rack();
+    describe();
+  }
+  function project(take, now) {
+    take.reveal = now;
+    const aspect = movie.videoWidth / movie.videoHeight || 16 / 9;
+    // Crop into the first frame inside the hub; settle to the original aspect
+    // as the aperture clears the disc rim (especially for landscape on mobile).
+    take.crop = clamp(
+      Math.max((aspect * height) / width, width / (aspect * height)) * 0.46,
+      1.134,
+      1.85,
+    );
+    screen.style.clipPath = "circle(0px at 50% 50%)";
+    screen.showModal();
+    if (movie.error) {
+      movie.onerror();
+      return;
+    }
+    if (movie.readyState < 2) status.textContent = "影片载入中…";
+    movie.play().catch(async (err) => {
+      if (!screen.open || movie.error || err.name === "AbortError") return;
+      if (err.name !== "NotAllowedError") {
+        status.textContent = "轻触影片播放";
+        return;
+      }
+      movie.muted = true;
+      try {
+        await movie.play();
+      } catch {
+        if (screen.open && !movie.error) status.textContent = "轻触影片播放";
+      }
+    });
+  }
+  movie.onloadedmetadata = () => {
+    if (movie.videoHeight)
+      movie.style.setProperty("--ratio", movie.videoWidth / movie.videoHeight);
   };
+  movie.onplaying = () => {
+    status.textContent = "";
+  };
+  movie.onended = () => screen.close();
+  movie.onerror = () => {
+    if (screen.open) status.textContent = "影片载入失败，请关闭后重试。";
+  };
+  screen.onclose = returnToShelf;
   screen.onclick = (e) => {
     if (e.target === screen) screen.close();
   };
@@ -321,7 +367,9 @@
       antialias: true,
       powerPreference: "low-power",
     });
-    renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.max(1,2300/innerWidth)));
+    renderer.setPixelRatio(
+      Math.min(2, devicePixelRatio, Math.max(1, 2300 / innerWidth)),
+    );
     renderer.setClearColor(0, 0);
     renderer.domElement.setAttribute("aria-hidden", "true");
     stage.append(renderer.domElement);
@@ -572,16 +620,60 @@
   }
   function draw(now) {
     frame = 0;
-    if (!renderer || document.hidden || screen.open) return;
+    if (document.hidden || (screen.open && !launch)) return;
+    const take = launch;
+    const elapsed = take ? Math.max(0, now - take.start) / 1000 : 0;
+    const quiet = reduced.matches || !renderer;
+    const airborne = quiet ? 0 : clamp((elapsed - 0.78) / 1.08, 0, 1);
+    const depart = smooth(airborne);
+    let iris = 0;
+    if (take) {
+      const cue = quiet ? 0 : 1.84;
+      if (
+        take.reveal === null &&
+        elapsed >= cue &&
+        (movie.readyState >= 2 ||
+          movie.error ||
+          elapsed >= cue + (quiet ? 0.32 : 3.5))
+      )
+        project(take, now);
+      if (take.reveal !== null) {
+        if (!screen.open) return;
+        iris = quiet ? 1 : clamp((now - take.reveal) / 720, 0, 1);
+        const sweep = smooth(iris);
+        // Start with the real centre hole of the disc, then let the film fill the screen.
+        const radius = mix(
+          Math.min(width, height) * 0.059,
+          Math.hypot(width, height) * 0.51,
+          sweep,
+        );
+        screen.style.clipPath =
+          "circle(" + radius.toFixed(2) + "px at 50% 50%)";
+        movie.style.transform = "scale(" + mix(take.crop, 1, sweep) + ")";
+        if (iris >= 1) {
+          stage.style.setProperty("--dusk", "1");
+          movie.style.transform = screen.style.clipPath = "";
+          movie.controls = true;
+          launch = null;
+          return;
+        }
+      }
+      stage.style.setProperty(
+        "--dusk",
+        String(0.15 * depart + 0.85 * smooth(iris)),
+      );
+      request();
+    }
+    if (!renderer) return;
     if (!started) started = now;
     // At rest the table drifts very slowly; reserve full refresh for direct manipulation.
     if (
+      !take &&
       !reduced.matches &&
       now - started > 1900 &&
       Math.abs(position - target) < 0.001 &&
       (open === 0 || open === 1) &&
       !pointer &&
-      Math.abs(speed) < 0.12 &&
       Math.abs(mx - mouseX) < 0.01 &&
       Math.abs(my - mouseY) < 0.01 &&
       now - last < 32
@@ -589,29 +681,20 @@
       request();
       return;
     }
-    const dt = last ? clamp((now-last)/1000,0.001,0.24) : 0.016;
+    const dt = last ? clamp((now - last) / 1000, 0.001, 0.24) : 0.016;
     last = now;
     const instant = reduced.matches,
       delta = (k) => (instant ? 1 : 1 - Math.exp(-k * dt));
     position = mix(position, target, delta(pointer ? 24 : 9.5));
     mx = mix(mx, mouseX, delta(4));
     my = mix(my, mouseY, delta(4));
-    const expanding = selected >= 0;
-    open = instant
-      ? +expanding
-      : clamp(open + (expanding ? 1 : -1) * dt * 1.33, 0, 1);
+    open = take ? (instant ? 1 : clamp(elapsed / 0.79, 0, 1)) : 0;
     const isolate = smooth(open * 1.65),
-      unfolding = smooth((open - 0.27) / 0.73),
-      lift = smooth((open - 0.57) / 0.43);
+      unfolding = smooth((open - 0.27) / 0.73);
     const time = instant ? 0 : (now - started) * 0.001;
-    if (!pointer) {
-      spin += speed * dt;
-      speed *= Math.exp(-3.2 * dt);
-      if (Math.abs(speed) < 0.12)
-        spin = mix(spin, Math.round(spin / (2 * pi)) * 2 * pi, delta(3.6));
-    }
     for (const m of glints)
-      m.uniforms.phase.value = time * 0.57 + mx * 1.23 + my * 0.77;
+      m.uniforms.phase.value =
+        time * 0.57 + mx * 1.23 + my * 0.77 + 3.3 * depart;
     const center = selected === -1 ? active : selected;
     cases.forEach((a, i) => {
       const d = i - position,
@@ -654,27 +737,70 @@
         x += isolate * side * viewW * 0.79;
         yy += isolate * side * viewH * 0.47;
       }
+      if (current && airborne > 0) {
+        // The case falls away only after the disc has cleared the spindle.
+        const fall = smooth((airborne - 0.19) / 0.81);
+        yy -= fall * viewH * 0.84;
+        scale *= 1 - fall * 0.44;
+        rx -= fall * 0.4;
+        rz -= fall * 0.13;
+      }
       a.body.position.set(x + (1 - enter) * 1.35, yy + (1 - enter) * 0.65, z);
-      a.body.visible = current || (isolate < 1 && Math.abs(x) < viewW * .5 + 1.8*scale && Math.abs(yy) < viewH * .5 + 1.8*scale);
+      a.body.visible =
+        current ||
+        (isolate < 1 &&
+          Math.abs(x) < viewW * 0.5 + 1.8 * scale &&
+          Math.abs(yy) < viewH * 0.5 + 1.8 * scale);
       a.body.rotation.set(rx, ry - 0.59 * (1 - enter), rz);
       a.body.scale.setScalar(scale);
       a.insert.visible = current && wide && unfolding > 0.58;
       a.insert.material.opacity = 0.78 * smooth((unfolding - 0.58) / 0.42);
       a.lid.rotation.y = current ? -unfolding * (wide ? 2.945 : 1.72) : 0;
-      a.disc.position.z = 0.02 + (current ? 0.34 * lift : 0);
-      a.disc.rotation.set(
-        current ? -0.09 * lift : 0,
-        current ? 0.08 * lift : 0,
-        current ? spin + 2 * pi * smooth((open - 0.45) / 0.55) : 0,
-      );
+      a.disc.position.set(0.08, 0, 0.02);
+      a.disc.rotation.set(0, 0, 0);
+      a.disc.scale.setScalar(1);
+      if (current && take && open >= 0.91) {
+        // Store the exact world pose where the disc leaves the tray. Cancel the
+        // moving parent's transform so the record can pass in front of the lid.
+        a.body.updateMatrixWorld(true);
+        if (!take.origin || airborne === 0) {
+          take.origin = a.disc.position
+            .clone()
+            .applyMatrix4(a.body.matrixWorld);
+          take.attitude = a.body.quaternion.clone();
+          take.size = scale;
+        }
+        if (airborne > 0) {
+          const arc = Math.sin(pi * airborne) ** 2;
+          const center = take.origin
+            .clone()
+            .lerp(new T.Vector3(0, 0, 12), depart);
+          center.y += arc * Math.min(viewW, viewH) * 0.135;
+          center.x += arc * (wide ? 0.2 : -0.12);
+          center.z += 1.85 * smooth(airborne / 0.29) * (1 - depart);
+          a.disc.position.copy(a.body.worldToLocal(center));
+          const orient = take.attitude
+            .clone()
+            .slerp(new T.Quaternion(), depart);
+          const spin =
+            2 * pi * smooth(airborne) +
+            0.37 * Math.max(0, elapsed - 1.86) +
+            1.1 * smooth(iris);
+          orient.multiply(
+            new T.Quaternion().setFromEuler(
+              new T.Euler(-0.54 * arc, 0.29 * arc, -spin),
+            ),
+          );
+          a.disc.quaternion.copy(a.body.quaternion).invert().multiply(orient);
+          const radius =
+            mix(take.size * 0.846, Math.min(viewH, viewW) * 0.46, depart) +
+            smooth(iris) * Math.hypot(viewW, viewH) * 0.55;
+          a.disc.scale.setScalar(radius / (0.846 * scale));
+        }
+      }
     });
     renderer.render(scene, camera);
-    if (
-      !instant ||
-      Math.abs(position - target) > 0.002 ||
-      Math.abs(speed) > 0.02
-    )
-      request();
+    if (!instant || Math.abs(position - target) > 0.002) request();
   }
   function pick(e) {
     if (!renderer)
@@ -720,10 +846,9 @@
     { passive: false },
   );
   stage.onpointerdown = (e) => {
-    if (e.button !== 0 || pointer) return;
+    if (e.button !== 0 || pointer || selected !== -1) return;
     const hit = pick(e);
     clearTimeout(wheelTimer);
-    speed = 0;
     pointer = {
       id: e.pointerId,
       start: target,
@@ -731,15 +856,13 @@
       y: e.clientY,
       drag: false,
       hit,
-      spin,
-      lastX: e.clientX,
-      time: e.timeStamp,
     };
     hover = -1;
     if (stage.hasPointerCapture && e.isTrusted)
       stage.setPointerCapture(e.pointerId);
   };
   stage.onpointermove = (e) => {
+    if (selected !== -1) return;
     const m = pointer;
     if (!reduced.matches) {
       mouseX = (2 * e.clientX) / width - 1;
@@ -763,26 +886,8 @@
       dy = e.clientY - m.y;
     if (Math.hypot(dx, dy) > 6) m.drag = true;
     if (!m.drag) return;
-    if (selected < 0) {
-      const axis = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
-      moveTo(
-        m.start + axis / Math.max(96, Math.min(width * 0.2, height * 0.2)),
-      );
-    } else {
-      const k = 7 / Math.max(220, width * 0.42);
-      spin = m.spin + dx * k;
-      speed = reduced.matches
-        ? 0
-        : clamp(
-            (1000 * k * (e.clientX - m.lastX)) /
-              Math.max(8, e.timeStamp - m.time),
-            -10,
-            10,
-          );
-      m.lastX = e.clientX;
-      m.time = e.timeStamp;
-      request();
-    }
+    const axis = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
+    moveTo(m.start + axis / Math.max(96, Math.min(width * 0.2, height * 0.2)));
   };
   stage.onpointerup = (e) => {
     const m = pointer;
@@ -790,16 +895,8 @@
     pointer = null;
     const hit = m.hit;
     mouseX = mouseY = 0;
-    if (m.drag) {
-      if (selected === -1) focusFilm(Math.round(target));
-      else if (Math.abs(e.clientY - m.y) > height * 0.18) rack();
-      request();
-      return;
-    }
-    if (selected === -1) {
-      if (hit) inspect(hit.index);
-    } else if (hit && hit.type === "disc") project();
-    else rack();
+    if (m.drag) focusFilm(Math.round(target));
+    else if (hit) inspect(hit.index);
   };
   stage.onpointercancel = () => {
     pointer = null;
@@ -812,6 +909,10 @@
   };
   document.addEventListener("keydown", (e) => {
     if (screen.open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (launch) {
+      if (e.key === "Escape") returnToShelf();
+      return;
+    }
     if (
       [
         "ArrowLeft",
@@ -832,13 +933,11 @@
                 0,
                 films.length - 1,
               );
-      if (selected === -1) focusFilm(next);
-      else inspect(next);
+      focusFilm(next);
     } else if (e.key === "Enter" || e.key === " ") {
       if (e.repeat) return;
-      selected === -1 ? inspect(active) : project();
-    } else if (e.key === "Escape") rack();
-    else return;
+      inspect(active);
+    } else return;
     e.preventDefault();
   });
   document.addEventListener("visibilitychange", () => {

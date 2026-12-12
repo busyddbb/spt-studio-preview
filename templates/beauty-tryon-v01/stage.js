@@ -32,7 +32,16 @@
     childList: true,
     subtree: true,
   });
-  many(".品")[5]?.click();
+  // The cover look, applied with the same masks that drive every angle.
+  if (window.台) {
+    台.角("正");
+    台.选("眼影", "大地");
+    台.浓("眼影", 24);
+    台.选("腮红", "奶杏");
+    台.浓("腮红", 32);
+    台.选("口红", "樱桃");
+    台.浓("口红", 94);
+  }
   measure();
 
   function light() {

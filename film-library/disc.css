@@ -66,54 +66,54 @@ main:focus-visible {
   width: 1px;
   margin: 0;
 }
+main:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #060709;
+  opacity: var(--dusk, 0);
+  pointer-events: none;
+}
 dialog {
-  background: transparent;
+  background: #050506;
   max-width: none;
   max-height: none;
-  margin: auto;
+  margin: 0;
   border: 0;
   outline: 0;
   padding: 0;
-  width: fit-content;
-  overflow: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   color: white;
 }
 dialog::backdrop {
-  background: #050506e8;
-  backdrop-filter: blur(22px);
+  background: transparent;
 }
 dialog[open] {
-  animation: project 0.48s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+  display: grid;
+  place-items: center;
 }
-video {
+dialog video {
   display: block;
-  max-width: 92vw;
-  max-height: 86svh;
-  width: 90vw;
-  height: 84svh;
+  width: min(96vw, calc(90svh * var(--ratio, 1.77778)));
+  height: min(90svh, calc(96vw / var(--ratio, 1.77778)));
   object-fit: contain;
   outline: none;
-  background: #050505;
-  box-shadow: 0 28px 80px #0006;
+  background: #050506;
 }
 dialog p {
   position: absolute;
-  bottom: -5vh;
+  bottom: max(1.3svh, env(safe-area-inset-bottom));
   left: 0;
   width: 100%;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  pointer-events: none;
   text-align: center;
   margin: 0;
-}
-@keyframes project {
-  from {
-    opacity: 0.1;
-    transform: scale(0.92) translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  dialog[open] {
-    animation: none;
-  }
 }
 .fallback {
   position: absolute;

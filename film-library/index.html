@@ -9,7 +9,7 @@
     <title>透明光盘影像库 · SPT Studio</title>
     <meta
       name="description"
-      content="从八张光盘中挑选一部 SPT Studio 作品。滑动翻找，点开透明盒，再点盘面播放。"
+      content="从八张光盘中挑选一部 SPT Studio 作品。点开透明盒，光盘飞出，影片随即播放。"
     />
     <meta name="theme-color" content="#e6ebee" />
     <meta property="og:title" content="SPT Studio · 光盘影像库" />
@@ -28,10 +28,10 @@
       rel="canonical"
     />
     <link rel="stylesheet" href="../atelier/fonts.css" />
-    <link rel="stylesheet" href="disc.css" />
+    <link rel="stylesheet" href="disc.css?v=flight" />
     <script defer src="vendor/three.min.js"></script>
     <script defer src="works.js"></script>
-    <script defer src="disc.js"></script>
+    <script defer src="disc.js?v=flight"></script>
   </head>
   <body>
     <main
@@ -43,7 +43,7 @@
     >
       <h1 class="sr">SPT Studio 光盘影像库</h1>
       <p class="sr" id="instructions">
-        拖动或使用方向键选择影片。点光盘盒或按回车取出，点盘面或再次按回车播放。点击空白或按
+        拖动或使用方向键选择影片。点光盘盒或按回车即可开盒播放。下滑、点击影片外或按
         Escape 返回。
       </p>
       <p class="sr" id="film" aria-live="polite"></p>

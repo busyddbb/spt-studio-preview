@@ -431,23 +431,6 @@ details p {
   padding: 0 0 30px;
   color: #cfcfc6;
 }
-#flow {
-  --accent: var(--acid);
-  --flow-bg: #0a0b0b;
-  --tint: #566826;
-}
-#flow .cut,
-#flow .monitor {
-  border-radius: 0;
-}
-#flow .cut {
-  padding: 0;
-  box-shadow: none;
-  background: none;
-}
-#flow .monitor {
-  aspect-ratio: 2.35;
-}
 .end button {
   color: var(--acid);
 }
@@ -567,9 +550,6 @@ details p {
   .services summary {
     font-size: 19px;
   }
-  #flow .monitor {
-    aspect-ratio: 1.7;
-  }
 }
 @media (max-width: 365px) {
   .credit b {
@@ -617,16 +597,6 @@ details p {
 }
 .mask {
   clip-path: inset(1px);
-}
-#flow .line button:not([aria-current="true"]) i {
-  background: #292b2a;
-  color: #d8d8d2;
-}
-#flow .beam {
-  background: linear-gradient(90deg, #709b3b, var(--acid));
-}
-#flow .line button {
-  color: #d3d2ca;
 }
 @media (max-width: 800px) {
   .credit time {

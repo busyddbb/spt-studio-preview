@@ -86,10 +86,10 @@ html[data-搭配] {
   transition: filter 0.7s var(--缓动-主);
 }
 .warm .脸 {
-  filter: sepia(0.18) saturate(1.14);
+  filter: sepia(0.13) saturate(1.08) brightness(1.025);
 }
 .cool .脸 {
-  filter: hue-rotate(-9deg) saturate(0.9) brightness(1.065);
+  filter: hue-rotate(-5deg) saturate(0.91) brightness(1.045);
 }
 .orb {
   position: absolute;
@@ -644,6 +644,8 @@ html:not(.暗) .rouge {
 }
 /* Rouge Intime */
 html[data-搭配] {
+  --片调: 1.015 1.0 .988;
+  --片对比: 1.025;
   --底: #faf4ed;
   --面: #f5e8de;
   --字: #47141b;
