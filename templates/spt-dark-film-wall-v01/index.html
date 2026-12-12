@@ -24,7 +24,7 @@
     <link href="../../atelier/mark.svg" rel="icon" />
     <link href="../../atelier/core.css?v=crew" rel="stylesheet" />
     <link href="stage.css?v=crew" rel="stylesheet" />
-    <link href="pipeline.css" rel="stylesheet" />
+    <link href="pipeline.css?v=loom" rel="stylesheet" />
     <link href="../../atelier/brief.css" rel="stylesheet" />
     <link
       href="https://busyddbb.github.io/spt-studio-preview/templates/spt-dark-film-wall-v01/"
@@ -342,128 +342,93 @@
         </div>
       </section>
     </main>
-    <section id="flow" class="is-paused" aria-labelledby="crew-name">
-      <div class="crew-head">
-        <h2 class="section-title" id="crew-name">AI 影像工作流</h2>
-        <button
-          class="crew-watch"
-          data-film="270"
-          aria-label="播放《从渔火到世界之城》完整影片，1 分 54 秒"
-        >
-          <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
-            <path fill="currentColor" d="M1 0 13 7 1 14Z" />
-          </svg>
-          从渔火到世界之城 <time>01:54</time>
-        </button>
-      </div>
-      <div class="crew-tabs" role="group" aria-label="制作步骤"></div>
-      <div class="crew-set">
-        <figure class="crew-person director">
-          <div class="drawing">
-            <img
-              src="media/crew/kaia.webp"
-              alt="Kaia 在手写屏上绘制分镜"
-              width="768"
-              height="768"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <figcaption><b>Kaia</b><span>创意导演</span></figcaption>
-        </figure>
-        <div class="crew-station">
-          <div class="crew-aperture">
-            <div class="crew-sea" aria-hidden="true"></div>
-            <div class="crew-edit" aria-hidden="true"></div>
-            <video
-              class="crew-film"
-              muted
-              loop
-              playsinline
+    <section
+      id="flow"
+      class="is-paused"
+      aria-labelledby="loom-title"
+      data-step="0"
+    >
+      <header class="loom-head">
+        <h2 class="section-title" id="loom-title">AI 影像工作流</h2>
+        <div class="loom-actions">
+          <button class="loom-restart" aria-label="从头演示工作流" title="重播">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
-              preload="none"
-              poster="media/stills/270-1.webp"
-            ></video>
-            <i class="crew-scan"></i>
-            <button
-              class="crew-open"
-              aria-label="播放从渔火到世界之城正片"
-              data-film="270"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-              >
-                <path d="M5 3 17 10 5 17Z" fill="currentColor" />
-              </svg>
-            </button>
-          </div>
-          <div class="crew-plate"><span></span><b></b></div>
-          <svg
-            class="crew-fork"
-            viewBox="0 0 150 95"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            fill="none"
-          >
-            <path d="M0 82H48Q64 82 64 66V0 M150 82H102Q86 82 86 66V0" />
-            <path class="packet" pathLength="100" d="M0 82H48Q64 82 64 66V0" />
-            <path
-              class="packet"
-              pathLength="100"
-              d="M86 0V66Q86 82 102 82H150"
-            />
-            <circle cx="1" cy="82" r="2.6" />
-            <circle cx="149" cy="82" r="2.6" />
-          </svg>
+              <path d="M4 10a8.3 8.3 0 1 1 2 8M4 4v6h6" />
+            </svg>
+          </button>
+          <button class="loom-toggle" aria-label="暂停演示">
+            <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+              <circle
+                cx="20"
+                cy="20"
+                r="18"
+                fill="none"
+                stroke="currentColor"
+                opacity=".25"
+              />
+              <circle
+                class="loom-ring"
+                cx="20"
+                cy="20"
+                r="18"
+                fill="none"
+                stroke-width="1.7"
+                pathLength="1"
+                stroke-dasharray="1"
+                transform="rotate(-90 20 20)"
+              />
+              <path fill="currentColor" d="M15 14h3v12h-3zm7 0h3v12h-3z" />
+            </svg>
+          </button>
         </div>
-        <figure class="crew-person editor">
-          <div class="drawing">
-            <img
-              src="media/crew/cat.webp"
-              alt="戴着小老虎头套的粉肠手持场记板"
-              width="768"
-              height="768"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <figcaption><b>粉肠</b><span>剪辑师</span></figcaption>
-        </figure>
+      </header>
+      <div
+        class="loom-board"
+        role="group"
+        aria-label="AI 制作流程。点选工序查看分工，继续演示可查看任务如何流转。"
+      >
+        <svg
+          class="loom-rails"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        ></svg>
+        <canvas class="loom-light" aria-hidden="true"></canvas>
+        <div class="loom-nodes"></div>
       </div>
-      <div class="crew-text">
-        <div>
-          <h3></h3>
-          <p></p>
+      <div class="loom-base">
+        <div class="loom-log">
+          <span class="loom-count"></span>
+          <div class="loom-note">
+            <h3></h3>
+            <p></p>
+          </div>
         </div>
-        <button class="crew-toggle">
-          <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-            <circle
-              cx="22"
-              cy="22"
-              r="20"
-              fill="none"
-              stroke="currentColor"
-              opacity=".18"
-            />
-            <circle
-              class="crew-meter"
-              cx="22"
-              cy="22"
-              r="20"
-              pathLength="1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-dasharray="1"
-              transform="rotate(-90 22 22)"
-            />
-            <path fill="currentColor"></path></svg
-          ><span></span>
+        <button
+          class="loom-watch"
+          data-film="270"
+          aria-label="播放成片《从渔火到世界之城》"
+        >
+          <svg width="14" height="15" viewBox="0 0 14 15" aria-hidden="true">
+            <path fill="currentColor" d="M1 1 13 7.5 1 14Z" />
+          </svg>
+          观看成片 <time>01:54</time>
         </button>
       </div>
+      <noscript
+        ><p>
+          Kaia 统筹脚本。画面、声音和字幕分头制作，粉肠剪辑合成，最后审片交付。
+        </p></noscript
+      >
     </section>
     <footer class="end">
       <a aria-label="SPT Studio 首页" class="sign" href="../../index.html"
@@ -474,8 +439,8 @@
     <script src="../../film-library/works.js"></script>
     <script src="../../atelier/core.js?v=crew"></script>
     <script src="stage.js"></script>
-    <script src="harbor.js"></script>
-    <script src="pipeline.js"></script>
+    <script src="machines.js?v=loom"></script>
+    <script src="pipeline.js?v=loom"></script>
     <script defer="" src="../../atelier/brief.js"></script>
   </body>
 </html>
