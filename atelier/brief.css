@@ -1,0 +1,171 @@
+body:has(.inquiry[open]) {
+  overflow: hidden;
+}
+dialog.inquiry {
+  position: fixed;
+  inset: 0;
+  width: min(500px, 92vw);
+  margin: auto;
+  background: #fafafd;
+  color: #191c25;
+  max-height: 92svh;
+  padding: clamp(24px, 4vw, 38px);
+  border-radius: 29px;
+  box-sizing: border-box;
+  border: 0;
+  font:
+    460 15px/1.55 Forma,
+    -apple-system,
+    "PingFang SC",
+    sans-serif;
+  text-align: left;
+  letter-spacing: 0;
+  color-scheme: light;
+}
+.inquiry::backdrop {
+  background: #080c178c;
+  backdrop-filter: blur(15px);
+}
+.inquiry .dismiss {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 38px;
+  height: 38px;
+  background: #e9eaf0;
+  color: #303543;
+  font: 24px/1 Forma;
+  border-radius: 50%;
+}
+.inquiry .byline {
+  font:
+    11px Code,
+    "PingFang SC",
+    sans-serif;
+  letter-spacing: 0.05em;
+  margin: 6px 0 20px;
+}
+.inquiry h2 {
+  font:
+    640 30px/1.2 Forma,
+    -apple-system,
+    "PingFang SC",
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0 0 25px;
+}
+.inquiry label {
+  display: block;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.inquiry textarea,
+.inquiry select {
+  appearance: auto;
+  display: block;
+  width: 100%;
+  background: #eeeff4;
+  border: 0;
+  border-radius: 13px;
+  color: inherit;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 16px;
+  padding: 13px;
+  margin: 8px 0;
+}
+.inquiry textarea {
+  resize: vertical;
+}
+.ask-actions {
+  display: flex;
+  gap: 10px;
+}
+.inquiry .ask-actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  flex: 1;
+  border-radius: 40px;
+  text-decoration: none;
+  background: #e4e7ef;
+  color: #182138;
+  font-size: 14px;
+}
+.inquiry .ask-actions a {
+  background: #175ce4;
+  color: white;
+}
+.inquiry [role="status"] {
+  font-size: 13px;
+  color: #555e72;
+  margin: 17px 0 0;
+}
+.customize {
+  white-space: nowrap;
+  font:
+    520 13px Forma,
+    "PingFang SC",
+    sans-serif;
+  border-radius: 36px;
+  padding: 12px 19px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+}
+.akm-visit-inner > .customize {
+  margin: 22px 0;
+  background: none;
+  border: 0;
+}
+.prism > .customize {
+  margin-top: 12px;
+  box-shadow: none;
+}
+.prism > .customize:hover {
+  text-decoration: underline;
+}
+header > .customize {
+  margin-left: auto;
+  color: white;
+  background: #ffffff10;
+}
+header > .customize + #listButton {
+  margin-left: 0;
+}
+@media (max-width: 640px) {
+  header:has(> .customize) h1 {
+    display: none;
+  }
+  header > .customize,
+  header > .customize + #listButton {
+    font-size: 12px;
+    padding: 11px 10px;
+  }
+  header:has(> .customize) {
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  header:has(> .customize) .brand:before {
+    display: none;
+  }
+  header:has(> .customize) .brand,
+  header:has(> .customize) .brand em {
+    font-size: 15px;
+  }
+}
+.inquiry button {
+  border: 0;
+  cursor: pointer;
+}
+.inquiry select {
+  height: 48px;
+  line-height: normal;
+}
+.inquiry textarea {
+  line-height: 1.55;
+}
+.inquiry button:focus-visible {
+  outline: 2px solid #1557cf;
+  outline-offset: 2px;
+}

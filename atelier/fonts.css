@@ -1,0 +1,35 @@
+@font-face {
+  font-family: Forma;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(Formanormal.woff2) format("woff2");
+}
+@font-face {
+  font-family: Orbit;
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(Orbitnormal.woff2) format("woff2");
+}
+@font-face {
+  font-family: Velvet;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(Velvetnormal.woff2) format("woff2");
+}
+@font-face {
+  font-family: Velvet;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(Velvetitalic.woff2) format("woff2");
+}
+@font-face {
+  font-family: Code;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(Codenormal.woff2) format("woff2");
+}

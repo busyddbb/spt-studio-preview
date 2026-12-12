@@ -1,0 +1,259 @@
+:root {
+  --ink: #f3f7ff;
+  --page: #070910;
+  --glass: #dae6ff19;
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.mast {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.nebula {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(720px, 100svh, 1150px);
+  background: radial-gradient(
+    ellipse at 72% 39%,
+    #112555,
+    #090e20 42%,
+    #070910 73%
+  );
+  overflow: hidden;
+}
+.sculpt {
+  position: absolute;
+  inset: 7% -5% 0 31%;
+}
+.sculpt canvas {
+  height: 90%;
+}
+.texture {
+  bottom: 5%;
+}
+.nebtext {
+  pointer-events: none;
+  position: relative;
+  margin: 80px var(--pad) 30px;
+}
+.nebtext > a {
+  pointer-events: auto;
+  width: max-content;
+}
+.kicker {
+  color: #9aaed7;
+}
+.nebtext h1 {
+  font: 600 clamp(110px, 12vw, 222px)/0.85 Forma;
+  letter-spacing: -0.071em;
+  margin: 32px 0;
+}
+.nebtext i {
+  font: italic 370 0.9em/.95 Velvet;
+  color: #adcaff;
+}
+.nebtext p:not(.kicker) {
+  font-weight: 440;
+  color: #c5ccdb;
+  letter-spacing: 0.05em;
+  margin-bottom: 32px;
+}
+#work {
+  padding: 6vw var(--pad);
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4vw 2vw;
+  margin-top: 3vw;
+}
+.workpiece {
+  text-align: left;
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+}
+.workpiece:nth-child(1),
+.workpiece:nth-child(5) {
+  grid-column: span 7;
+}
+.workpiece:nth-child(2),
+.workpiece:nth-child(4) {
+  grid-column: span 5;
+}
+.workpiece:nth-child(3) {
+  grid-column: span 12;
+}
+.workpiece:nth-child(3) .still {
+  height: 36vw;
+}
+.still {
+  width: 100%;
+  height: 29vw;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #111827;
+}
+.still img,
+.still video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+  transition: 0.65s var(--ease);
+}
+.still video {
+  opacity: 0;
+}
+.preview video {
+  opacity: 1;
+}
+.still b {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #11182755;
+  backdrop-filter: blur(20px);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 #fff6;
+  font-size: 14px;
+}
+.workpiece .between {
+  width: 100%;
+  margin: 16px 0 4px;
+}
+.workpiece h3 {
+  font-size: clamp(18px, 2vw, 34px);
+  font-weight: 550;
+}
+.workpiece p,
+time {
+  color: #9fa8ba;
+  font-size: 14px;
+}
+time {
+  font: 13px Code;
+}
+.about {
+  padding: 7vw var(--pad);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  background: #10131a;
+}
+.about h2 {
+  font: 600 7vw/1 Forma;
+  letter-spacing: -0.06em;
+}
+.about p {
+  font-size: clamp(18px, 1.8vw, 32px);
+  line-height: 1.7;
+}
+.services {
+  grid-column: 1/-1;
+}
+details {
+  border-top: 1px solid #fff3;
+}
+summary {
+  cursor: pointer;
+  padding: 22px 0;
+  font-size: 22px;
+}
+details p {
+  padding: 0 0 30px;
+  color: #c9d4ee;
+}
+@media (max-width: 760px) {
+  .nebula {
+    display: block;
+    min-height: 0;
+    background: radial-gradient(ellipse at 58% 57%, #102352, #070910 70%);
+    padding-top: 95px;
+  }
+  .nebtext {
+    margin: 0 var(--pad);
+  }
+  .nebtext h1 {
+    font-size: 17vw;
+    line-height: 1;
+    white-space: nowrap;
+    margin: 10px 0 13px;
+  }
+  .nebtext br {
+    display: none;
+  }
+  .nebtext i:before {
+    content: " ";
+  }
+  .nebtext p:not(.kicker) {
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  .nebtext > a {
+    display: none;
+  }
+  .sculpt {
+    position: relative;
+    inset: auto;
+    height: clamp(330px, 108vw, 560px);
+    margin: 0 -6vw;
+  }
+  .texture {
+    bottom: 3%;
+  }
+  .kicker {
+    font-size: 10px;
+  }
+  .wall {
+    display: block;
+    margin-top: 26px;
+  }
+  .workpiece {
+    width: 100%;
+    margin-bottom: 36px;
+  }
+  .still,
+  .workpiece:nth-child(3) .still {
+    height: 54vw;
+  }
+  .workpiece .between {
+    margin-top: 12px;
+  }
+  #work {
+    padding-top: 42px;
+  }
+  .about {
+    display: block;
+    padding-block: 58px;
+  }
+  .about h2 {
+    font-size: 13vw;
+  }
+  .about p {
+    font-size: 16px;
+    margin: 22px 0;
+  }
+  .services summary {
+    font-size: 18px;
+  }
+}
+.nebtext h1 {
+  letter-spacing: -0.055em;
+  word-spacing: 0.045em;
+}
+@media (max-width: 760px) {
+  .nebtext h1 {
+    font-size: 15.7vw;
+  }
+}
