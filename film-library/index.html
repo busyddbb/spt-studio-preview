@@ -1,12 +1,57 @@
-<!DOCTYPE html>
-
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#0d0c18" name="theme-color"/><title>SPT Studio · 光盘影像库</title><meta content="八部 AI 影片放在立体光盘架上：城市形象片、国风剧情动画、时尚和产品广告、品牌短片。方向键挑选，回车取出光盘，播放正片。" name="description"/><!-- 分享卡：平台抓卡不跑脚本，写死在这里；图是第一屏 1200×630，换片单时重截 --><meta content="website" property="og:type"/><meta content="SPT Studio · 光盘影像库" property="og:title"/><meta content="八部 AI 影片放在立体光盘架上：城市形象片、国风剧情动画、时尚和产品广告、品牌短片。方向键挑选，回车取出光盘，播放正片。" property="og:description"/><meta content="https://busyddbb.github.io/spt-studio-preview/atelier/covers/3.jpg" property="og:image"/><meta content="1440" property="og:image:width"/><meta content="900" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><link href="favicon.svg" rel="icon" type="image/svg+xml"/><link href="library.css" rel="stylesheet"/><script defer="" src="vendor/three.min.js"></script><script defer="" src="works.js"></script><script defer="" src="library.js"></script><link href="https://busyddbb.github.io/spt-studio-preview/film-library/" rel="canonical"/><meta content="https://busyddbb.github.io/spt-studio-preview/film-library/" property="og:url"/><link href="../atelier/fonts.css" rel="stylesheet"/><link href="stage.css" rel="stylesheet"/><link href="../atelier/brief.css" rel="stylesheet"/></head><body data-page="3">
-<header><a aria-label="SPT Studio 官网" class="brand" href="../index.html">SPT <em>Studio</em></a><h1>光盘影像库</h1><button class="customize" data-brief="" type="button">定制同款 ↗</button><button id="listButton">全部影片　☷</button></header>
-<main><div class="glow"></div><div aria-hidden="true" class="foil">SPT</div><div aria-label="立体光盘架，方向键挑选，回车查看，退出按 Escape" id="stage" role="region" tabindex="0"></div>
-<button class="quick">▶　播放正片</button><div class="caption"><div aria-atomic="true" aria-live="polite"><p id="meta"></p><h2 id="title"></h2></div><div class="browse"><button aria-label="上一部" id="prev">←</button><button aria-label="下一部" id="next">→</button></div></div>
-<div aria-label="选片" class="picker"></div><div class="panel"><div aria-label="陈列方式" id="layouts"><button aria-pressed="true" data-mode="skew">斜列</button><button aria-pressed="false" data-mode="wave">波浪</button><button aria-pressed="false" data-mode="shelf">书架</button><button aria-pressed="false" data-mode="arc">弧形</button></div><button id="inspect">取出光盘 ↗</button>
-<div hidden="" id="inspection"><button id="return">放回</button><button aria-pressed="false" id="lid">开盒</button><button class="play" id="play">▶ 播放正片</button></div></div>
-</main>
-<dialog id="catalog"><div class="dhead"><h2>作品目录</h2><button aria-label="关闭目录" data-close="">×</button></div><ol></ol></dialog>
-<dialog id="player"><div class="dhead"><h2 id="playing"></h2><button aria-label="关闭播放" data-close="">×</button></div><video controls="" playsinline="" preload="none"></video><p id="playStatus" role="status"></p><a id="original" rel="noopener" target="_blank">查看原发布页 ↗</a></dialog>
-<noscript><p><a href="https://square.aigcsdm.com/user/930">浏览 SPT Studio 已发布作品</a></p></noscript><script defer="" src="stage.js"></script><script defer="" src="../atelier/brief.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>透明光盘影像库 · SPT Studio</title>
+    <meta
+      name="description"
+      content="从八张光盘中挑选一部 SPT Studio 作品。滑动翻找，点开透明盒，再点盘面播放。"
+    />
+    <meta name="theme-color" content="#e6ebee" />
+    <meta property="og:title" content="SPT Studio · 光盘影像库" />
+    <meta
+      property="og:description"
+      content="八张透明唱片盒，八部 SPT Studio 影片。"
+    />
+    <meta
+      property="og:image"
+      content="https://busyddbb.github.io/spt-studio-preview/atelier/covers/3.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link href="favicon.svg" rel="icon" />
+    <link
+      href="https://busyddbb.github.io/spt-studio-preview/film-library/"
+      rel="canonical"
+    />
+    <link rel="stylesheet" href="../atelier/fonts.css" />
+    <link rel="stylesheet" href="disc.css" />
+    <script defer src="vendor/three.min.js"></script>
+    <script defer src="works.js"></script>
+    <script defer src="disc.js"></script>
+  </head>
+  <body>
+    <main
+      id="stage"
+      tabindex="0"
+      aria-label="SPT Studio 光盘影像库"
+      aria-describedby="instructions film"
+      role="application"
+    >
+      <h1 class="sr">SPT Studio 光盘影像库</h1>
+      <p class="sr" id="instructions">
+        拖动或使用方向键选择影片。点光盘盒或按回车取出，点盘面或再次按回车播放。点击空白或按
+        Escape 返回。
+      </p>
+      <p class="sr" id="film" aria-live="polite"></p>
+      <noscript>开启 JavaScript 后可以浏览八部影片。</noscript>
+    </main>
+    <dialog aria-label="正在放映" id="screen">
+      <video playsinline controls preload="none"></video>
+      <p role="status"></p>
+    </dialog>
+  </body>
+</html>

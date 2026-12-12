@@ -1,0 +1,143 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+main {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: #e8ecef;
+  color: #20232c;
+  font-family:
+    Forma,
+    -apple-system,
+    sans-serif;
+}
+main {
+  position: relative;
+  touch-action: none;
+  outline: 0;
+  user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  background:
+    radial-gradient(ellipse at 12% 0%, #fff 0, transparent 46%),
+    radial-gradient(ellipse at 95% 65%, #f7fafb 0, transparent 55%),
+    linear-gradient(150deg, #f3f5f6 5%, #e2e7ed 50%, #c9d1dd 100%);
+}
+main:before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse at 45% 55%,
+    var(--wash, #bbccd7),
+    transparent 48%
+  );
+  opacity: 0.32;
+  filter: blur(50px);
+  transition: background 1.1s;
+  pointer-events: none;
+}
+main:active {
+  cursor: grabbing;
+}
+canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+main:focus-visible {
+  outline: 2px solid #3e4b5b;
+  outline-offset: -3px;
+}
+.sr {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  margin: 0;
+}
+dialog {
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  width: fit-content;
+  overflow: visible;
+  color: white;
+}
+dialog::backdrop {
+  background: #050506e8;
+  backdrop-filter: blur(22px);
+}
+dialog[open] {
+  animation: project 0.48s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+}
+video {
+  display: block;
+  max-width: 92vw;
+  max-height: 86svh;
+  width: 90vw;
+  height: 84svh;
+  object-fit: contain;
+  outline: none;
+  background: #050505;
+  box-shadow: 0 28px 80px #0006;
+}
+dialog p {
+  position: absolute;
+  bottom: -5vh;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  margin: 0;
+}
+@keyframes project {
+  from {
+    opacity: 0.1;
+    transform: scale(0.92) translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}
+.fallback {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(73vw, 60vh);
+  aspect-ratio: 1.08;
+  border: 1px solid #fff;
+  border-radius: 1.8%;
+  box-shadow:
+    inset 0 0 0 2px #252a3440,
+    0 25px 60px #31405b45;
+  background: #fff3;
+  transform: rotate(-9deg);
+  transition: transform 0.57s;
+}
+.fallback img {
+  display: block;
+  height: 96%;
+  margin: 1% auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #f6fbff;
+  mask: radial-gradient(transparent 8%, black 8.3%);
+}
+[data-view="open"] .fallback {
+  transform: rotate(0deg) scale(1.12);
+}

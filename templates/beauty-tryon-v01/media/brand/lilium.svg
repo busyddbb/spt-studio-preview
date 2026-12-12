@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-252 -246 542 521" fill="none" stroke="#ffcb98" stroke-linecap="round">
+ <defs>
+  <g id="petal">
+   <path d="M0 0C-18-36-92-56-76-111C-69-138-55-148-48-172Q-35-212 12-230C-6-206 32-187 42-172C89-105 47-61 0 0Z" stroke-width="1.6"/>
+   <path d="M0 0C-10-39-45-76-31-136Q-21-181 12-230M0 0C-4-33-18-85-8-134Q-1-172 12-230M0 0C17-46 8-76 14-120Q22-167 12-230M0 0C19-36 49-94 38-139Q34-160 16-182M-19-30Q-67-78-48-129Q-35-161-15-194M-42-54Q-76-85-63-120Q-55-145-46-159M-6-26Q-30-94-19-129L-7-175M16-42Q35-89 26-141M26-60Q48-84 49-116M-35-70Q-46-110-34-143M-51-81Q-60-109-45-136M47-86 Q68-113 38-163" stroke-width=".85"/>
+  </g>
+ </defs>
+ <use href="#petal" transform="rotate(-9)"/><use href="#petal" transform="rotate(47) scale(.83 1.11)"/>
+ <use href="#petal" transform="rotate(112) scale(.92 1.18)"/><use href="#petal" transform="rotate(168) scale(1.07 .98)"/>
+ <use href="#petal" transform="rotate(224) scale(.96 1.10)"/><use href="#petal" transform="rotate(287) scale(1.07 .90)"/>
+ <g stroke-width="1.6"><path d="M0 0Q49-22 99-53M0 0Q61 6 90-12M0 0Q39-20 56-89M0 0Q23 13 97 25M0 0Q-9-42 24-62M0 0Q-22-34-31-86"/></g>
+ <g fill="#ffcb98"><ellipse rx="4" ry="9" transform="translate(99 -53) rotate(13)"/><ellipse rx="4" ry="9" transform="translate(90 -12) rotate(5)"/><ellipse rx="4" ry="10" transform="translate(56 -89) rotate(54)"/><ellipse rx="4" ry="9" transform="translate(97 25) rotate(-13)"/><ellipse rx="4" ry="8" transform="translate(24 -62) rotate(62)"/><ellipse rx="4" ry="10" transform="translate(-31 -86) rotate(-37)"/></g>
+</svg>

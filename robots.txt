@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /spt-studio-preview/
+Sitemap: https://busyddbb.github.io/spt-studio-preview/sitemap.xml

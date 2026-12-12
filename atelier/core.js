@@ -18,7 +18,7 @@ const SPT = (() => {
     n +
     ".webp";
   const clip = (n) =>
-    root + "templates/spt-film-list-v01/media/clips/film-0" + n + ".mp4";
+    root + "templates/spt-dark-film-wall-v01/media/preview/film-0" + n + ".mp4";
   const label = (i) => String(i).padStart(2, "0");
   function animate(el) {
     if (!reduced.matches)
