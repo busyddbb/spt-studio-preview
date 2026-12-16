@@ -1,45 +1,41 @@
 "use strict";
 const directions = [
   {
-    title: "让品牌，有自己的画面",
+    title: "品牌视觉设计",
     category: "VISUAL EXPRESSION",
     group: "visual",
     image: "hero-c.webp",
     label: "商业视觉",
     text: "从品牌信息出发，探索画面的风格与表达。",
-    description:
-      "围绕品牌定位、传播场景与内容目标，组织视觉表达。图中为 SPT 角色创意示意。",
+    description: "根据品牌定位和投放场景，确定构图、色彩和光线。",
   },
   {
-    title: "把想象，带到画面里",
+    title: "角色与场景创作",
     category: "AI CREATIVE",
     group: "ai",
     image: "runway-c.webp",
     label: "AI 创意",
     text: "让角色、场景与创意，拥有更多组合方式。",
-    description:
-      "结合AI创作方式探索人物、场景与视觉语言。角色视觉保留品牌原色，供创意方向参考。",
+    description: "用 AI 为 Kaia 和粉肠猫尝试不同造型和场景。",
     dark: true,
   },
   {
-    title: "从灵感，走向完整叙事",
+    title: "短片制作",
     category: "STORY & CONTENT",
     group: "visual",
     image: "float-c.webp",
     label: "内容制作",
     text: "用节奏与叙事，把一个个画面连接起来。",
-    description:
-      "从传播目标出发，梳理脚本、镜头、素材与剪辑，让内容形成完整表达。此处是视觉方向示意，尚未接入视频文件。",
+    description: "从脚本到剪辑，用镜头和声音讲述品牌故事。",
   },
   {
-    title: "让创作，有自己的节奏",
+    title: "团队协作流程",
     category: "CONNECTED WORKFLOW",
     group: "workflow",
     image: "sphere-pc.webp",
     label: "AI 工作流",
     text: "连接需求、方法与工具，形成可复用的流程。",
-    description:
-      "从一个真实工作任务开始，明确输入、步骤、工具和交付方式，逐步形成适合团队的工作流。具体搭建范围与功能需结合项目确认。",
+    description: "将团队常用的分镜、审片和交付步骤整理成可复用的流程。",
   },
 ];
 const grid = document.querySelector("#direction-grid");
@@ -48,12 +44,12 @@ directions.forEach((item, i) => {
   button.className = "direction-card reveal";
   button.dataset.group = item.group;
   button.setAttribute("aria-label", "查看" + item.title);
-  button.innerHTML = `<div class="direction-art ${item.dark ? "dark-art" : ""}"><img src="./assets/photo-${[23, 26, 70, 91][i]}-view.jpg" alt="${item.label}方向示意" loading="lazy"><span class="direction-label">${item.label}</span></div><div class="direction-body"><div class="direction-category">${item.category}</div><h3>${item.title}</h3><p>${item.text}</p><div class="direction-bottom"><span>方向示意 · SPT STUDIO</span><span aria-hidden="true">＋</span></div></div>`;
+  button.innerHTML = `<div class="direction-art ${item.dark ? "dark-art" : ""}"><img src="./assets/photo-${[23, 26, 70, 91][i]}-view.jpg" alt="${item.label}方向示意" loading="lazy"><span class="direction-label">${item.label}</span></div><div class="direction-body"><h3>${item.title}</h3><div class="direction-bottom"><span></span><span aria-hidden="true">＋</span></div></div>`;
   button.addEventListener("click", () =>
     showDialog(
       {
         title: item.title,
-        kicker: item.category,
+        kicker: item.label,
         description: item.description,
         image: item.image,
       },
@@ -119,36 +115,31 @@ detail.addEventListener("click", (e) => {
       detail.close();
   }
 });
-document
-  .querySelectorAll("[data-contact]")
-  .forEach((button) =>
-    button.addEventListener("click", () =>
-      showDialog(
-        {
-          title: "聊聊你的下一次创作",
-          kicker: "LET’S CREATE TOGETHER",
-          contact: true,
-          description:
-            "可以通过邮箱624392027@qq.com联系。请整理项目目标、使用场景、期望交付和时间安排，一起讨论适合的创作方式。点击邮箱将打开本机邮件客户端。",
-        },
-        button,
-      ),
+document.querySelectorAll("[data-contact]").forEach((button) =>
+  button.addEventListener("click", () =>
+    showDialog(
+      {
+        title: "聊聊项目",
+        kicker: "SPT STUDIO",
+        contact: true,
+        description: "请在邮件里写上项目目标、交付内容和时间。",
+      },
+      button,
     ),
-  );
+  ),
+);
 const tools = {
   canvas: {
     title: "SPT Canvas · 创作流程方向",
-    kicker: "CREATIVE WORKFLOW",
+    kicker: "概念预览",
     image: "sphere-pc.webp",
-    description:
-      "围绕脚本、分镜、素材与制作流程组织协作。目前为概念展示，实际功能和开放时间待确认。",
+    description: "将脚本拆成分镜，为每个镜头关联素材和制作进度。",
   },
   publish: {
     title: "SPT Publish · 内容运营方向",
-    kicker: "CONTENT OPERATIONS",
+    kicker: "概念预览",
     image: "runway-c.webp",
-    description:
-      "围绕内容整理、发布排期和运营记录探索工作方法。本页面未连接任何社交账号，不能执行真实发布；功能与开放状态需另行确认。",
+    description: "把素材放进发布日历，按平台安排内容。",
   },
 };
 document
@@ -179,36 +170,11 @@ document.addEventListener("keydown", (e) => {
 });
 window.matchMedia("(max-width:760px)").addEventListener("change", closeMenu);
 const steps = [
-  {
-    title: "先把想法，写成清晰的表达。",
-    kicker: "SCRIPT / INTENT",
-    helper: "先把想法说清楚。",
-    html: '<div class="script-lines"><p><b>BRIEF</b> 明确传播目标与使用场景</p><p><b>STORY</b> 梳理叙事结构与核心信息</p><p><b>STYLE</b> 确定画面与情绪的方向</p></div>',
-  },
-  {
-    title: "让文字，开始变成镜头。",
-    kicker: "STORYBOARD / FRAMES",
-    helper: "看看镜头之间怎么连接。",
-    html: '<div class="flow-story"><div><img src="./img/hero-c.webp" alt="角色画面：开场示意"><small>开场 / 建立场景</small></div><div><img src="./img/float-c.webp" alt="胶片画面：叙事示意"><small>主体 / 展开表达</small></div><div><img src="./img/sphere-pc.webp" alt="角色画面：收束示意"><small>收束 / 留下记忆</small></div></div>',
-  },
-  {
-    title: "为创意，选择合适的制作方式。",
-    kicker: "PRODUCTION / MAKING",
-    helper: "把方向，落实成素材。",
-    html: '<div class="flow-generated"><img src="./img/runway-c.webp" alt="角色视觉制作示意"><div><span>✳</span>素材组织示意<br>非实时生成</div></div>',
-  },
-  {
-    title: "在节奏里，组织完整的内容。",
-    kicker: "EDIT / RHYTHM",
-    helper: "找到属于画面的节奏。",
-    html: '<div class="flow-timeline"><div class="clip-track"><i></i><i></i><i></i><i></i></div><div class="clip-track"><i></i><i></i><i></i></div><div class="sound-track"></div></div>',
-  },
-  {
-    title: "检查版本，准备交付。",
-    kicker: "DELIVERY / REVIEW",
-    helper: "交付前，再核对一遍。",
-    html: '<div class="delivery-list"><div><span>画面与声音</span><small>QUALITY REVIEW</small></div><div><span>尺寸与版本</span><small>VERSION CHECK</small></div><div><span>文件与说明</span><small>FILE HANDOVER</small></div></div>',
-  },
+  "编导定下主题，AI 起草脚本。",
+  "导演选定景别，AI 预演每个镜头。",
+  "视觉、配音和字幕团队同步制作。",
+  "剪辑师对齐声画，调整节奏。",
+  "团队审片，按发布平台导出成片。",
 ];
 const tabs = [...document.querySelectorAll("[data-step]")],
   flowPanel = document.querySelector("#flow-panel");
@@ -218,22 +184,36 @@ function setStep(index, focus = false) {
     button.tabIndex = i === index ? 0 : -1;
   });
   const step = steps[index];
-  flowPanel.innerHTML = `<p class="panel-kicker">${step.kicker}</p><h3>${step.title}</h3>${step.html}`;
+  flowPanel.textContent = step;
+  document.querySelector(".studio").dataset.stage = index;
   flowPanel.setAttribute("aria-labelledby", "tab-" + index);
-  document.querySelector("#helper-text").textContent = step.helper;
+
   if (focus) tabs[index].focus();
 }
 tabs.forEach((button, index) => {
   button.addEventListener("click", () => setStep(index));
   button.addEventListener("keydown", (e) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    if (
+      ![
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+      ].includes(e.key)
+    )
+      return;
     e.preventDefault();
     const next =
       e.key === "Home"
         ? 0
         : e.key === "End"
           ? 4
-          : (index + (e.key === "ArrowRight" ? 1 : -1) + 5) % 5;
+          : (index +
+              (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1) +
+              5) %
+            5;
     setStep(next, true);
   });
 });

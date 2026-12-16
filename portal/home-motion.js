@@ -406,7 +406,8 @@
   const toggle = $("#flow-toggle");
   function state(on) {
     auto = on;
-    toggle.textContent = auto ? "暂停演示 Ⅱ" : "继续演示 ▷";
+    $(".studio").classList.toggle("still", !auto);
+    toggle.textContent = auto ? "暂停 Ⅱ" : "继续 ▷";
   }
   state(auto);
   toggle.onclick = () => state(!auto);
@@ -446,70 +447,68 @@
       );
     }
   }
-  const wires = q("#wires");
-  let body = '<svg viewBox="0 0 600 112" preserveAspectRatio="none">';
-  for (let i = 0; i < 4; i++) {
-    for (let j = -1; j <= 1; j++) {
-      const start = 60 + i * 120,
-        d =
-          "M" +
-          start +
-          " 56 C" +
-          (start + 50) +
-          " 56 " +
-          (start + 10) +
-          " " +
-          (56 + j * 38) +
-          " " +
-          (start + 60) +
-          " " +
-          (56 + j * 38) +
-          " S" +
-          (start + 70) +
-          " 56 " +
-          (start + 120) +
-          " 56";
-      body +=
-        '<path d="' +
-        d +
-        '" pathLength="100" class="route r' +
-        i +
-        '"/><path d="' +
-        d +
-        '" pathLength="100" class="signal s' +
-        i +
-        '" style="animation-delay:' +
-        -j * 0.23 +
-        's"/>';
-    }
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = 60 + i * 120;
-    body +=
-      '<g class="hub h' +
-      i +
-      '" transform="translate(' +
-      x +
-      ',56)"><circle r="18"/><circle r="5"/></g>';
-  }
-  wires.innerHTML = body + "</svg>";
-  function reflect() {
-    wires.dataset.active = tabs.findIndex(
-      (t) => t.getAttribute("aria-selected") === "true",
+  const score = q(".score"),
+    tracks = q(".tracks");
+  function draw() {
+    const vertical = matchMedia("(max-width:700px)").matches;
+    const box = score.getBoundingClientRect();
+    const point = (el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
+    };
+    const [a, b, c, d, e] = tabs.map((t) => point(t.querySelector("i")));
+    const curve = ([x, y], [u, v]) =>
+      vertical
+        ? "C" + [x, (y + v) / 2, u, (y + v) / 2, u, v]
+        : "C" + [(x + u) / 2, y, (x + u) / 2, v, u, v];
+    let html = "";
+    const link = (points, color, end, index) => {
+      const id = "stream" + index;
+      const path =
+        "M" +
+        points[0] +
+        points
+          .slice(1)
+          .map((p, i) => curve(points[i], p))
+          .join("");
+      html +=
+        '<defs><linearGradient id="' +
+        id +
+        '" gradientUnits="userSpaceOnUse" x1="' +
+        points[0][0] +
+        '" y1="' +
+        points[0][1] +
+        '" x2="' +
+        points.at(-1)[0] +
+        '" y2="' +
+        points.at(-1)[1] +
+        '"><stop stop-color="' +
+        color +
+        '"/><stop offset="1" stop-color="' +
+        end +
+        '"/></linearGradient></defs><g class="line line' +
+        index +
+        '" stroke="url(#' +
+        id +
+        ')"><path d="' +
+        path +
+        '"/><path class="pulse" d="' +
+        path +
+        '" pathLength="100"/></g>';
+    };
+    link([a, b], "#137aff", "#7952ff", 0);
+    link([b, point(q(".audio")), d], "#8957ff", "#ff7253", 1);
+    link([b, c, d], "#576bff", "#00bca1", 2);
+    link([b, point(q(".captions")), d], "#ce50cf", "#ff9c32", 3);
+    link([d, e], "#00bb9a", "#267afa", 4);
+    tracks.innerHTML = html;
+    q(".flow-tabs").setAttribute(
+      "aria-orientation",
+      vertical ? "vertical" : "horizontal",
     );
   }
-  new MutationObserver(reflect).observe(q(".flow-tabs"), {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["aria-selected"],
-  });
-  reflect();
-  new MutationObserver(() =>
-    wires.classList.toggle(
-      "still",
-      q("#flow-toggle").textContent.includes("继续"),
-    ),
-  ).observe(q("#flow-toggle"), { childList: true });
+  new ResizeObserver(draw).observe(score);
+  draw();
   let visible = new Set(),
     scheduled = false;
   function update() {
