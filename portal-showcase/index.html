@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#491728" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="广州土司新媒体（SPT STUDIO），专注商业视觉、内容制作与AI创意工作流。"
@@ -16,11 +16,12 @@
     <link rel="stylesheet" href="./home-motion.css" />
     <script src="./app.js" defer></script>
     <script src="./case-data.js?v=07.1" defer></script>
-    <script src="./case-gallery.js?v=07.2" defer></script>
-    <script src="./home-motion.js" defer></script>
+    <script src="./case-gallery.js?v=folio-1216" defer></script>
+    <script src="./home-motion.js?v=folio-1216" defer></script>
     <link rel="icon" href="img/icon.svg" />
     <link rel="stylesheet" href="portal.css" />
-    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="studio.css?v=folio-1216" />
+    <link rel="stylesheet" href="folio.css?v=folio-1216" />
   </head>
   <body>
     <a class="skip" href="#main">跳到正文</a>
@@ -32,11 +33,11 @@
         ><img src="img/logo.svg" alt="SPT" width="78" /><b>STUDIO</b></a
       >
       <nav id="nav" aria-label="主导航">
-        <a href="#explore">服务</a><a href="#directions">内容创作</a
-        ><a href="#works">视觉作品</a><a href="#workflow">AI 工作流</a
-        ><a href="#tools">创作工具</a><a href="#about">关于 SPT</a>
+        <a href="#works">作品</a><a href="#explore">服务</a
+        ><a href="#workflow">AI 工作流</a><a href="#onsite">拍摄现场</a
+        ><a href="#about">关于我们</a>
       </nav>
-      <button class="contact-link" data-contact>聊聊项目 <span>↗</span></button
+      <button class="contact-link" data-contact>项目咨询 <span>↗</span></button
       ><button
         id="menu"
         aria-expanded="false"
@@ -47,47 +48,81 @@
       </button>
     </header>
     <main id="main">
-      <div class="pin" id="home">
-        <section class="opening" aria-label="广州土司新媒体">
-          <div class="intro">
-            <p class="studio-name">广州土司新媒体</p>
-            <h1>用 <em>AI</em>，<br />创作品牌影像。</h1>
-            <div class="actions">
-              <a href="#works">精选作品 <span>↓</span></a>
-            </div>
-          </div>
+      <div id="home">
+        <section class="cover" aria-label="精选 AI 影像">
           <div
             id="panorama"
-            role="group"
             tabindex="0"
-            aria-label="AI 作品画廊，可拖动或用左右键选择，按回车查看"
+            role="button"
+            aria-label="放大当前作品，左右方向键切换"
             aria-describedby="picTitle"
           >
-            <div id="fallback"></div>
-            <canvas aria-hidden="true"></canvas>
+            <img
+              src="assets/photo-25-view.jpg"
+              class="current"
+              fetchpriority="high"
+              alt="流动的白"
+            />
           </div>
-          <div class="controls">
-            <div
-              class="filmstrip"
-              role="group"
-              aria-label="精选作品缩略图"
-            ></div>
-            <div class="caption">
-              <b id="frameIndex">01 / 17</b><span id="picTitle"></span>
-            </div>
-            <div class="transport">
-              <button id="left" aria-label="上一幅">←</button
-              ><button id="motion" aria-label="暂停动效"></button
-              ><button id="right" aria-label="下一幅">→</button>
-            </div>
-            <button id="fullGallery">完整相册 <span>↗</span></button>
+          <div class="cover-text">
+            <p id="category">AI 影像　/　时尚人像</p>
+            <h1 id="picTitle">流动的白</h1>
           </div>
+          <div class="switches">
+            <button id="left" aria-label="上一幅">←</button>
+            <button id="motion" aria-label="暂停动效"></button>
+            <button id="right" aria-label="下一幅">→</button>
+          </div>
+        </section>
+        <div class="cover-index">
+          <b id="frameIndex">01</b>
+          <div class="ticks" role="group" aria-label="选取作品"></div>
+          <span>17</span>
+          <button id="fullGallery">全部作品 <span>↗</span></button>
+        </div>
+      </div>
+      <div class="case-area">
+        <section class="works section wrap" id="works">
+          <div class="section-heading reveal">
+            <div>
+              <h2>精选作品</h2>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filters" role="group" aria-label="筛选AI 视觉作品">
+              <button data-case-filter="all" aria-pressed="true">
+                全部作品</button
+              ><button data-case-filter="fashion" aria-pressed="false">
+                时尚人像 <small>42</small></button
+              ><button data-case-filter="life" aria-pressed="false">
+                生活方式 <small>19</small></button
+              ><button data-case-filter="product" aria-pressed="false">
+                商品与空间 <small>15</small>
+              </button>
+            </div>
+          </div>
+          <div class="gallery-meta">
+            <p id="gallery-caption">全部 AI 视觉作品</p>
+            <p id="gallery-count" role="status" aria-live="polite"></p>
+          </div>
+          <div class="featured-mosaic" id="work-gallery"></div>
+          <p id="empty" hidden>
+            这个分类暂时没有对应画幅的图片，请切换筛选条件。
+          </p>
+          <div class="gallery-bottom">
+            <button class="button outline-button album-entry" id="load-work">
+              查看相册 <b>76 张</b><span>＋</span>
+            </button>
+          </div>
+          <noscript
+            ><p>请启用 JavaScript，查看分类画廊和图片详情。</p></noscript
+          >
         </section>
       </div>
       <section id="explore" class="explore wrap section">
         <div class="section-head reveal">
           <div>
-            <h2>服务</h2>
+            <h2>工作室服务</h2>
           </div>
         </div>
         <div class="entry-grid">
@@ -135,44 +170,6 @@
           <noscript><p>启用JavaScript后可查看创作卡片及交互。</p></noscript>
         </div>
       </section>
-      <div class="case-area">
-        <section class="works section wrap" id="works">
-          <div class="section-heading reveal">
-            <div>
-              <h2>AI 视觉作品</h2>
-            </div>
-          </div>
-          <div class="filter-bar">
-            <div class="filters" role="group" aria-label="筛选AI 视觉作品">
-              <button data-case-filter="all" aria-pressed="true">
-                全部作品</button
-              ><button data-case-filter="fashion" aria-pressed="false">
-                时尚人像 <small>42</small></button
-              ><button data-case-filter="life" aria-pressed="false">
-                生活方式 <small>19</small></button
-              ><button data-case-filter="product" aria-pressed="false">
-                商品与空间 <small>15</small>
-              </button>
-            </div>
-          </div>
-          <div class="gallery-meta">
-            <p id="gallery-caption">全部 AI 视觉作品</p>
-            <p id="gallery-count" role="status" aria-live="polite"></p>
-          </div>
-          <div class="featured-mosaic" id="work-gallery"></div>
-          <p id="empty" hidden>
-            这个分类暂时没有对应画幅的图片，请切换筛选条件。
-          </p>
-          <div class="gallery-bottom">
-            <button class="button outline-button album-entry" id="load-work">
-              查看相册 <b>76 张</b><span>＋</span>
-            </button>
-          </div>
-          <noscript
-            ><p>请启用 JavaScript，查看分类画廊和图片详情。</p></noscript
-          >
-        </section>
-      </div>
       <section
         class="workflow section wrap"
         id="workflow"
@@ -402,7 +399,7 @@
               </text>
             </svg>
             <img
-              src="./img/hello.svg"
+              src="./img/hello.svg?v=folio-1216"
               width="560"
               height="300"
               alt="Kaia 和粉肠猫说 hello"

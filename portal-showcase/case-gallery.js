@@ -19,9 +19,9 @@
   );
   const courses = [98, 19, 17, 18, 21, 20, 15, 16].map((id) => byId.get(id));
   const selected = {
-    all: [60, 83, 25, 78, 92],
-    fashion: [60, 25, 42, 29, 59],
-    life: [78, 64, 77, 70, 65],
+    all: [29, 83, 28, 78, 92],
+    fashion: [29, 25, 42, 60, 59],
+    life: [66, 64, 78, 70, 65],
     product: [83, 92, 88, 97, 87],
   };
   const collections = { visual: ai, shoot: shoots, course: courses },

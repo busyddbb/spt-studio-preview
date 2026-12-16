@@ -1,425 +1,171 @@
 (() => {
-  const $ = (s) => document.querySelector(s),
-    all = (s) => [...document.querySelectorAll(s)];
+  const $ = (s) => document.querySelector(s);
   const viewport = $("#panorama"),
-    canvas = viewport.querySelector("canvas"),
-    backup = $("#fallback");
-  const ids = [
-    30, 35, 25, 29, 83, 26, 70, 59, 88, 97, 60, 28, 64, 34, 92, 78, 27,
-  ];
-  window.ribbonIds = ids;
-  const items = ids.map((id) => SPT_DATA.photos.find((p) => p.id === id)),
-    count = items.length;
-  const wrap = (i) => ((i % count) + count) % count,
-    clamp = (v, a, b) => Math.max(a, Math.min(v, b));
-  let gl,
-    program,
-    scale = 1,
-    H,
-    W,
-    vis = true,
-    drag = null,
-    dist = 0,
-    hover = false,
-    position = 0,
-    target = 0,
-    v = 0,
+    ticks = $(".ticks");
+  const ids = (window.ribbonIds = [
+    25, 70, 24, 66, 96, 22, 28, 65, 83, 29, 91, 30, 64, 92, 23, 87, 27,
+  ]);
+  const items = ids.map((id) => SPT_DATA.photos.find((p) => p.id === id));
+  const count = items.length;
+  let active = 0,
+    elapsed = 0,
     last = 0,
-    change = 0,
-    hold = 0,
-    lastName = -1,
-    entered = false,
-    ready = false,
-    started = 0,
-    focus = -999,
-    dirty = true;
-  const strip = $(".filmstrip");
-  const thumbs = items.map((item, i) => {
+    visible = false,
+    raf = 0,
+    version = 0,
+    drag = null;
+  const controls = items.map((item, i) => {
     const b = document.createElement("button");
-    const img = new Image();
-    img.src = "./img/ribbon-" + item.id + ".jpg";
-    img.alt = "";
-    b.setAttribute("aria-label", "查看第" + (i + 1) + "幅，" + item.title);
-    b.append(img);
-    b.onclick = () => {
-      const diff = wrap(i - Math.round(position) + 8) - 8;
-      target = position = Math.round(position) + diff;
-      hold = performance.now() + 6800;
-      dirty = true;
-    };
-    b.onfocus = () => {
-      hold = performance.now() + 6800;
-    };
-    strip.append(b);
+    b.setAttribute("aria-label", "查看" + item.title);
+    b.title = item.title;
+    b.onclick = () => select(i);
+    ticks.append(b);
     return b;
   });
-  function revealThumb(i) {
-    thumbs.forEach((b, n) => b.setAttribute("aria-pressed", String(i === n)));
-    const b = thumbs[i];
-    strip.scrollTo({
-      left: b.offsetLeft - (strip.clientWidth - b.clientWidth) / 2,
-      behavior: paused || reduce.matches ? "instant" : "smooth",
+  const imageAt = (i) => {
+    const img = new Image();
+    img.alt = items[i].title;
+    img.style.objectPosition =
+      {
+        25: "53%",
+        70: "39%",
+        65: "61%",
+        22: "53%",
+        30: "35%",
+        96: "50%",
+        27: "63%",
+      }[ids[i]] || "50%";
+    img.src = items[i].src;
+    return img;
+  };
+  function caption(i) {
+    const item = items[i];
+    $("#picTitle").textContent = item.title;
+    $("#category").textContent =
+      "AI 影像　/　" + SPT_DATA.labels[item.category][0];
+    $("#frameIndex").textContent = String(i + 1).padStart(2, "0");
+    controls.forEach((b, n) => {
+      b.setAttribute("aria-pressed", String(n === i));
+      b.style.removeProperty("--fill");
     });
+    if (!paused && !reduce.matches)
+      $(".cover-text").animate(
+        [
+          { opacity: 0.2, transform: "translateY(6px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 520, easing: "ease-out" },
+      );
+    imageAt((i + 1) % count);
   }
-  const values = {},
-    pictures = [];
-  function setup() {
-    gl = canvas.getContext("webgl", {
-      antialias: true,
-      alpha: true,
-      premultipliedAlpha: false,
-    });
-    if (!gl) throw Error("no WebGL");
-    program = gl.createProgram();
-    function shader(kind, code) {
-      const s = gl.createShader(kind);
-      gl.shaderSource(s, code);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
-        throw Error(gl.getShaderInfoLog(s));
-      gl.attachShader(program, s);
-    }
-    shader(
-      gl.VERTEX_SHADER,
-      `
- attribute vec2 a;varying vec2 uv;
- uniform float offset,scale,gap,arrival;
- void main(){
- float n=offset+(a.x-.5)*(1.-gap);
- float x=n*scale;
- float y=a.y+arrival*.18;
- gl_Position=vec4(x,1.-2.*y,0.,1.);
- uv=a;}`,
-    );
-    shader(
-      gl.FRAGMENT_SHADER,
-      `
- precision mediump float;varying vec2 uv;uniform sampler2D img;
- uniform vec2 crop;uniform float center,zoom;
- void main(){vec2 t=uv*crop+(1.-crop)*vec2(center,.42);gl_FragColor=texture2D(img,(t-.5)/zoom+.5);}`,
-    );
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-      throw Error("program");
-    gl.useProgram(program);
-    const arr = [];
-    for (let i = 0; i <= 48; i++) arr.push(i / 48, 0, i / 48, 1);
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(program, "a");
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const key of [
-      "offset",
-      "scale",
-      "gap",
-      "arrival",
-      "crop",
-      "center",
-      "zoom",
-    ])
-      values[key] = gl.getUniformLocation(program, key);
-    pictures.forEach((p) => {
-      p.tex = null;
-      upload(p);
-    });
-  }
-  function upload(p) {
-    if (!p.loaded || !gl) return;
-    const tex = (p.tex = p.tex || gl.createTexture());
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-      gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.el);
-    dirty = true;
-  }
-  function fallback() {
-    document.body.classList.add("no-gpu");
-    gl = null;
-    canvas.hidden = true;
-    backup.hidden = false;
-    dirty = true;
-  }
-  backup.hidden = true;
-  try {
-    setup();
-  } catch {
-    fallback();
-  }
-  canvas.addEventListener("webglcontextlost", (e) => {
-    e.preventDefault();
-    fallback();
-  });
-  canvas.addEventListener("webglcontextrestored", () => {
+  let desired = 0;
+  async function select(index) {
+    const i = (desired = (index + count) % count),
+      token = ++version;
+    elapsed = 0;
+    if (i === active) return;
+    const img = imageAt(i);
     try {
-      setup();
-      canvas.hidden = false;
-      backup.hidden = true;
+      await img.decode();
     } catch {
-      fallback();
+      if (!img.naturalWidth) return;
     }
-  });
-  items.forEach((item, i) => {
-    const el = new Image(),
-      p = { el, loaded: false, zoom: 1 };
-    pictures.push(p);
-    el.alt = "";
-    el.draggable = false;
-    el.onload = () => {
-      p.loaded = true;
-      try {
-        upload(p);
-      } catch {
-        fallback();
-      }
-      dirty = true;
-    };
-    el.onerror = () => {
-      if (el.getAttribute("src") !== item.thumb) el.src = item.thumb;
-    };
-    el.fetchPriority = i <= 2 || i >= count - 2 ? "high" : "low";
-    el.src = "./img/ribbon-" + item.id + ".jpg";
-    backup.append(el);
-  });
-  function resize() {
-    W = viewport.clientWidth;
-    H = viewport.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 2, 3380 / W);
-    canvas.width = Math.round(W * ratio);
-    canvas.height = Math.round(H * ratio);
-    scale = 2;
-    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
-    dirty = true;
+    if (version !== token) return;
+    const prev = viewport.querySelector(".current");
+    prev.classList.remove("current");
+    img.className = "current";
+    viewport.append(img);
+    active = i;
+    caption(i);
+    if (paused || reduce.matches) {
+      prev.remove();
+      return;
+    }
+    const fade = img.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 720,
+      easing: "cubic-bezier(.2,.65,.3,1)",
+    });
+    fade.onfinish = () => prev.remove();
   }
-  const unit = (name, n) => gl.uniform1f(values[name], n);
-  const opening = $(".opening");
-  const gutter = () => 0;
-  let currentScale = 1;
-  function draw(t) {
-    const height = H;
-    const sc = (currentScale = scale),
-      width = (sc * W) / 2;
-    if (gl) {
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      unit("scale", sc);
-      unit("gap", gutter() / width);
+  function run(now) {
+    if (!visible || document.hidden || paused || $("dialog[open]")) {
+      raf = 0;
+      last = 0;
+      return;
     }
-    let nearest = Math.round(position);
-    if (lastName !== nearest) {
-      $("#picTitle").textContent = items[wrap(nearest)].title;
-      $("#frameIndex").textContent =
-        String(wrap(nearest) + 1).padStart(2, "0") + " / " + count;
-      revealThumb(wrap(nearest));
-      lastName = nearest;
-    }
-    for (let j = -4; j <= 4; j++) {
-      const offset = nearest + j - position,
-        idx = wrap(nearest + j),
-        pic = pictures[idx],
-        item = items[idx];
-      const arrival =
-        paused || reduce.matches || scrollY > 20
-          ? 0
-          : Math.pow(
-              1 - clamp((t - started - 55 * Math.abs(j)) / 1050, 0, 1),
-              4,
-            );
-      const z = focus === nearest + j && !paused ? 1.025 : 1;
-      pic.zoom += (z - pic.zoom) * 0.085;
-      if (Math.abs(pic.zoom - z) > 0.001) dirty = true;
-      if (!gl) {
-        pic.el.style.left =
-          W / 2 + (offset - 0.5) * width + gutter() / 2 + "px";
-        pic.el.style.width = width - gutter() + "px";
-        continue;
-      }
-      if (!pic.tex || Math.abs(offset * sc) > 1 + sc * 0.5) continue;
-      if (Math.abs(offset) < 1.55 && !pic.hires) {
-        const image = new Image();
-        pic.hires = true;
-        image.onload = () => {
-          if (!gl || !pic.tex) return;
-          gl.bindTexture(gl.TEXTURE_2D, pic.tex);
-          gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGBA,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            image,
-          );
-          dirty = true;
-        };
-        image.src = item.src;
-      }
-      const aspect = (width - gutter()) / height,
-        ratio = item.width / item.height;
-      unit("offset", offset);
-      unit("arrival", arrival);
-      unit("zoom", pic.zoom);
-      unit(
-        "center",
-        {
-          29: 0.52,
-          60: 0.52,
-          78: 0.57,
-          30: 0.255,
-          26: 0.68,
-          27: 0.66,
-          64: 0.62,
-        }[item.id] || 0.5,
-      );
-      gl.uniform2f(
-        values.crop,
-        Math.min(1, aspect / ratio),
-        Math.min(1, ratio / aspect),
-      );
-      gl.bindTexture(gl.TEXTURE_2D, pic.tex);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 98);
-    }
+    if (last && !drag) elapsed += Math.min(now - last, 80);
+    last = now;
+    controls[active].style.setProperty("--fill", Math.min(elapsed / 6700, 1));
+    if (elapsed >= 6700) select(desired + 1);
+    raf = requestAnimationFrame(run);
   }
-  function tick(t) {
-    requestAnimationFrame(tick);
-    const dt = Math.min(48, t - last);
-    last = t;
-    if (!vis || document.hidden || $("dialog[open]")) return;
-    if (!entered) {
-      started = t;
-      change = t + 6200;
-      entered = true;
-    }
-    if (
-      !paused &&
-      !drag &&
-      !hover &&
-      !strip.matches(":focus-within") &&
-      !(matchMedia("(hover: hover)").matches && strip.matches(":hover")) &&
-      t > change &&
-      t > hold
-    ) {
-      target = Math.round(target) + 1;
-      change = t + 6800;
-    }
-
-    if (!drag) {
-      const diff = target - position;
-      if (Math.abs(diff) > 0.0001) {
-        position += diff * (reduce.matches ? 1 : 1 - Math.exp(-dt / 195));
-        dirty = true;
-      } else position = target;
-    }
-    if (dirty || t - started < 1600) {
-      dirty = false;
-      draw(t);
-    }
+  function sync() {
+    const idle = !visible || document.hidden || paused || !!$("dialog[open]");
+    viewport.classList.toggle("rest", idle);
+    if (!idle && !raf) raf = requestAnimationFrame(run);
   }
-  function move(n) {
-    target = Math.round(target) + n;
-    hold = performance.now() + 4800;
-    change = hold;
-    dirty = true;
-    focus = -999;
-  }
-  function at(e) {
-    return Math.round(
-      position +
-        (((e.clientX - viewport.getBoundingClientRect().left) / W - 0.5) * 2) /
-          currentScale,
-    );
-  }
-  function show(i) {
+  function show() {
     const b = document.createElement("button");
     b.hidden = true;
-    b.dataset.open = items[wrap(i)].id;
     b.dataset.context = "ribbon";
+    b.dataset.open = ids[active];
     viewport.append(b);
     b.click();
     b.remove();
-    hold = performance.now() + 4800;
+    elapsed = 0;
   }
-  viewport.addEventListener("resetpage", () => {
-    target = position = 0;
-    hold = performance.now() + 4000;
-    dirty = true;
-  });
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest("header") && nav.classList.contains("open"))
-      closeMenu();
+  viewport.addEventListener("click", (e) => {
+    if (e.detail === 0 && e.target === viewport) show();
   });
   viewport.onpointerdown = (e) => {
-    if (e.button !== 0) return;
-    viewport.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, p: position, t: e.timeStamp };
-    dist = 0;
-    v = 0;
-    focus = -999;
-    dirty = true;
-  };
-  viewport.onpointermove = (e) => {
-    if (!drag) {
-      if (e.pointerType === "mouse") {
-        focus = at(e);
-        dirty = true;
-      }
-      return;
+    if (e.button === 0) {
+      drag = e.clientX;
+      viewport.setPointerCapture(e.pointerId);
     }
-    const dx = e.clientX - drag.x;
-    dist = Math.max(dist, Math.abs(dx));
-    const next = drag.p - dx / (W * Math.min(currentScale, 1.55) * 0.5);
-    v = (next - position) / Math.max(12, e.timeStamp - drag.t);
-    drag.t = e.timeStamp;
-    target = position = next;
-    dirty = true;
   };
+  viewport.onpointercancel = () => (drag = null);
   viewport.onpointerup = (e) => {
-    if (!drag) return;
+    if (drag === null) return;
+    const dx = e.clientX - drag;
     drag = null;
-    if (dist < 5) show(at(e));
-    target = Math.round(position + clamp(v * 130, -1.4, 1.4));
-    hold = performance.now() + 4500;
-    dirty = true;
-  };
-  viewport.onpointercancel = () => {
-    drag = null;
-    target = Math.round(position);
-    dirty = true;
-  };
-  viewport.onpointerenter = (e) => {
-    if (e.pointerType === "mouse") hover = true;
-  };
-  viewport.onpointerleave = () => {
-    hover = false;
-    focus = -999;
-    dirty = true;
+    if (Math.abs(dx) > 28) select(desired - Math.sign(dx));
+    else if (Math.abs(dx) < 6) show();
   };
   viewport.onkeydown = (e) => {
     if (["ArrowLeft", "ArrowRight", "Enter", " "].includes(e.key)) {
       e.preventDefault();
-      if (e.key === "ArrowLeft") move(-1);
-      else if (e.key === "ArrowRight") move(1);
-      else show(Math.round(position));
+      if (e.key.startsWith("Arrow"))
+        select(desired + (e.key === "ArrowLeft" ? -1 : 1));
+      else show();
     }
   };
-  $("#left").onclick = () => move(-1);
-  $("#right").onclick = () => move(1);
-  $("#motion").addEventListener("click", () => {
-    target = position;
-    change = performance.now() + 2400;
-    dirty = true;
-  });
+  viewport.addEventListener("resetpage", () => select(0));
+  $("#left").onclick = () => select(desired - 1);
+  $("#right").onclick = () => select(desired + 1);
   $("#fullGallery").onclick = () => {
     $('[data-case-filter="all"]').click();
     $("#load-work").click();
   };
-  new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(viewport);
-  addEventListener("scroll", () => (dirty = true), { passive: true });
-  addEventListener("resize", resize);
-  resize();
-  new ResizeObserver(resize).observe(opening);
-  requestAnimationFrame(tick);
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("header") && nav.classList.contains("open"))
+      closeMenu();
+  });
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    },
+    { threshold: 0.2 },
+  ).observe(viewport);
+  new MutationObserver(sync).observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["open"],
+  });
+  motion.addEventListener("click", sync);
+  document.addEventListener("visibilitychange", sync);
+  reduce.addEventListener("change", sync);
+  caption(0);
 })();
 (() => {
   const q = (s) => document.querySelector(s),
@@ -543,7 +289,7 @@
       const color = getComputedStyle(svg).stroke;
       const at = (ms) => (i * pace + ms) / duration;
       const idle = {
-        backgroundColor: "#faf9f8",
+        backgroundColor: "#ffffff",
         stroke: color,
         transform: "none",
         boxShadow: getComputedStyle(svg).boxShadow,
