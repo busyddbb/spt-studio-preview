@@ -2,523 +2,315 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SPT Studio · 广州土司新媒体</title>
     <meta
       name="description"
-      content="广州土司新媒体（SPT STUDIO），专注商业视觉、内容制作与AI创意工作流。"
+      content="广州土司新媒体的商业影像、AI 视觉创作与拍摄现场。"
     />
-    <title>广州土司新媒体｜SPT STUDIO</title>
-    <meta name="application-name" content="广州土司新媒体" />
-    <meta property="og:title" content="广州土司新媒体｜SPT STUDIO" />
-    <link rel="stylesheet" href="./styles.css?v=08.1" />
-    <link rel="stylesheet" href="./case-gallery.css" />
-    <link rel="stylesheet" href="./home-motion.css" />
-    <script src="./app.js" defer></script>
-    <script src="./case-data.js?v=07.1" defer></script>
-    <script src="./case-gallery.js?v=folio-1216" defer></script>
-    <script src="./home-motion.js?v=folio-1216" defer></script>
     <link rel="icon" href="img/icon.svg" />
-    <link rel="stylesheet" href="portal.css" />
-    <link rel="stylesheet" href="studio.css?v=folio-1216" />
-    <link rel="stylesheet" href="folio.css?v=folio-1216" />
+    <link rel="preload" as="image" href="assets/photo-27-view.jpg" />
+    <link rel="stylesheet" href="main.css" />
+    <script defer src="case-data.js"></script>
+    <script defer src="studio.js"></script>
   </head>
   <body>
-    <a class="skip" href="#main">跳到正文</a>
-    <header>
-      <a
-        class="brand"
-        href="#home"
-        aria-label="广州土司新媒体 · SPT STUDIO 首页"
-        ><img src="img/logo.svg" alt="SPT" width="78" /><b>STUDIO</b></a
+    <a href="#main" class="skip">跳到正文</a>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="bloom" viewBox="0 0 100 100">
+          <path
+            d="M50 0V100M0 50H100M25 6.7L75 93.3M6.7 25L93.3 75M6.7 75L93.3 25M25 93.3L75 6.7"
+            stroke="currentColor"
+            stroke-width="12"
+          />
+        </symbol>
+        <symbol id="arr" viewBox="0 0 24 24">
+          <path
+            d="M2 12H21M13 4L21 12 13 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="wrap" id="home">
+      <a class="identity" href="#home"
+        ><svg class="star"><use href="#bloom" /></svg>广州土司新媒体</a
       >
       <nav id="nav" aria-label="主导航">
-        <a href="#works">作品</a><a href="#explore">服务</a
-        ><a href="#workflow">AI 工作流</a><a href="#onsite">拍摄现场</a
-        ><a href="#about">关于我们</a>
+        <a href="#works">作品</a><a href="#services">服务</a
+        ><a href="#studio">工作室</a><a href="#tools">工具</a
+        ><a href="#questions">常见问题</a>
       </nav>
-      <button class="contact-link" data-contact>项目咨询 <span>↗</span></button
-      ><button
+      <button class="pill ink" data-inquiry>
+        聊聊项目 <svg><use href="#arr" /></svg>
+      </button>
+      <button
         id="menu"
-        aria-expanded="false"
-        aria-label="打开导航"
         aria-controls="nav"
+        aria-expanded="false"
+        aria-label="打开菜单"
       >
-        <span></span><span></span>
+        <i></i><i></i>
       </button>
     </header>
     <main id="main">
-      <div id="home">
-        <section class="cover" aria-label="精选 AI 影像">
-          <div
-            id="panorama"
-            tabindex="0"
-            role="button"
-            aria-label="放大当前作品，左右方向键切换"
-            aria-describedby="picTitle"
-          >
-            <img
-              src="assets/photo-25-view.jpg"
-              class="current"
-              fetchpriority="high"
-              alt="流动的白"
-            />
-          </div>
-          <div class="cover-text">
-            <p id="category">AI 影像　/　时尚人像</p>
-            <h1 id="picTitle">流动的白</h1>
-          </div>
-          <div class="switches">
-            <button id="left" aria-label="上一幅">←</button>
-            <button id="motion" aria-label="暂停动效"></button>
-            <button id="right" aria-label="下一幅">→</button>
-          </div>
-        </section>
-        <div class="cover-index">
-          <b id="frameIndex">01</b>
-          <div class="ticks" role="group" aria-label="选取作品"></div>
-          <span>17</span>
-          <button id="fullGallery">全部作品 <span>↗</span></button>
+      <section class="opening wrap" aria-label="精选 AI 影像">
+        <div class="mast">
+          <h1><img src="img/logo.svg" alt="SPT" /> <em>Studio</em></h1>
+          <p><span>商业影像制作</span><br /><span>AI 视觉创作</span></p>
         </div>
-      </div>
-      <div class="case-area">
-        <section class="works section wrap" id="works">
-          <div class="section-heading reveal">
-            <div>
-              <h2>精选作品</h2>
-            </div>
+        <div
+          class="reel"
+          id="reel"
+          role="group"
+          aria-label="精选画面，左右键或滑动切换"
+        ></div>
+        <div class="rail">
+          <div class="current">
+            <strong id="name"></strong><span id="kind"></span>
           </div>
-          <div class="filter-bar">
-            <div class="filters" role="group" aria-label="筛选AI 视觉作品">
-              <button data-case-filter="all" aria-pressed="true">
-                全部作品</button
-              ><button data-case-filter="fashion" aria-pressed="false">
-                时尚人像 <small>42</small></button
-              ><button data-case-filter="life" aria-pressed="false">
-                生活方式 <small>19</small></button
-              ><button data-case-filter="product" aria-pressed="false">
-                商品与空间 <small>15</small>
-              </button>
-            </div>
+          <div class="meter">
+            <span id="position"></span>
+            <div><i></i></div>
+            <span>17</span>
           </div>
-          <div class="gallery-meta">
-            <p id="gallery-caption">全部 AI 视觉作品</p>
-            <p id="gallery-count" role="status" aria-live="polite"></p>
-          </div>
-          <div class="featured-mosaic" id="work-gallery"></div>
-          <p id="empty" hidden>
-            这个分类暂时没有对应画幅的图片，请切换筛选条件。
-          </p>
-          <div class="gallery-bottom">
-            <button class="button outline-button album-entry" id="load-work">
-              查看相册 <b>76 张</b><span>＋</span>
+          <div class="playback">
+            <button id="prev" aria-label="上一幅">
+              <svg><use href="#arr" /></svg></button
+            ><button id="motion" aria-label="暂停动效" aria-pressed="false">
+              <i></i></button
+            ><button id="next" aria-label="下一幅">
+              <svg><use href="#arr" /></svg>
             </button>
           </div>
-          <noscript
-            ><p>请启用 JavaScript，查看分类画廊和图片详情。</p></noscript
-          >
-        </section>
-      </div>
-      <section id="explore" class="explore wrap section">
-        <div class="section-head reveal">
-          <div>
-            <h2>工作室服务</h2>
+        </div>
+      </section>
+      <section id="works" class="wrap block">
+        <div class="title">
+          <h2>AI 作品集<sup>76</sup></h2>
+          <div class="switch" id="filters" aria-label="筛选作品" role="group">
+            <button data-filter="all" aria-pressed="true">全部</button
+            ><button data-filter="fashion">时尚人像</button
+            ><button data-filter="life">生活方式</button
+            ><button data-filter="product">商品与空间</button>
           </div>
         </div>
-        <div class="entry-grid">
-          <a href="#directions" class="entry reveal"
-            ><span class="entry-icon">◈</span>
-            <h3>商业影像</h3>
-            <span class="entry-end"><b>＋</b></span></a
-          ><a href="#workflow" class="entry reveal"
-            ><span class="entry-icon">✳</span>
-            <h3>AI 工作流搭建</h3>
-            <span class="entry-end"><b>＋</b></span></a
-          ><a href="#tools" class="entry reveal"
-            ><span class="entry-icon">▧</span>
-            <h3>创作工具</h3>
-            <span class="entry-end"><b>＋</b></span></a
-          ><button class="entry reveal" data-contact>
-            <span class="entry-icon">◎</span>
-            <h3>项目咨询</h3>
-            <span class="entry-end"><b>＋</b></span>
+        <div id="grid" class="tiles"></div>
+        <div class="more">
+          <button class="pill outline" id="browse"></button>
+        </div>
+      </section>
+      <section class="services block" id="services">
+        <div class="wrap">
+          <div class="service-body">
+            <div>
+              <h2>创作服务</h2>
+              <div id="options"></div>
+            </div>
+            <figure id="sample">
+              <img
+                src="assets/photo-24-view.jpg"
+                alt="珠宝与空间"
+                loading="lazy"
+              />
+              <figcaption>AI 视觉示例</figcaption>
+            </figure>
+          </div>
+          <div id="workflow" aria-label="创作流程"><ol></ol></div>
+        </div>
+      </section>
+      <section class="block wrap" id="studio">
+        <div class="studio-intro">
+          <h2>工作室</h2>
+          <p>广州土司新媒体<br />为品牌拍摄影像，为团队搭建 AI 工作流。</p>
+        </div>
+        <div class="doc-tabs" role="group" aria-label="现场分类">
+          <button data-doc="shoot" aria-pressed="true">
+            拍摄现场 <small>14</small></button
+          ><button data-doc="course">团课教学 <small>08</small></button>
+        </div>
+        <div class="doc-strip" id="documentary"></div>
+        <div class="doc-foot">
+          <p id="docCaption"></p>
+          <button class="text-link" id="visit">
+            查看现场相册 <svg><use href="#arr" /></svg>
           </button>
         </div>
       </section>
-      <section class="directions section" id="directions">
+      <section class="workbench" id="tools">
         <div class="wrap">
-          <div class="section-head reveal">
-            <div>
-              <h2>创作方向</h2>
-            </div>
-            <div class="section-note">封面由 AI 生成</div>
+          <div class="toolsIntro">
+            <h2>创作工具</h2>
+            <small>概念预览</small>
           </div>
-          <div class="direction-toolbar">
-            <div class="filters" role="group" aria-label="筛选创作方向">
-              <button class="active" data-filter="all" aria-pressed="true">
-                全部方向</button
-              ><button data-filter="visual" aria-pressed="false">
-                商业视觉</button
-              ><button data-filter="ai" aria-pressed="false">AI 创意</button
-              ><button data-filter="workflow" aria-pressed="false">
-                内容工作流
+          <div class="desk">
+            <div class="switch" role="group" aria-label="切换工具预览">
+              <button data-tool="0" aria-pressed="true">SPT Canvas</button
+              ><button data-tool="1" aria-pressed="false">SPT Publish</button>
+            </div>
+            <p id="toolNote">把脚本拆成分镜，为每个镜头关联素材和制作进度。</p>
+            <div id="preview">
+              <div class="shots">
+                <figure>
+                  <img
+                    src="assets/photo-70-thumb.jpg"
+                    loading="lazy"
+                    alt="夕阳下的登山者"
+                  />
+                  <figcaption><b>01</b>人物出场</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src="assets/photo-90-thumb.jpg"
+                    loading="lazy"
+                    alt="林间露营场景"
+                  />
+                  <figcaption><b>02</b>切入营地</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src="assets/photo-95-thumb.jpg"
+                    loading="lazy"
+                    alt="户外装备"
+                  />
+                  <figcaption><b>03</b>产品特写</figcaption>
+                </figure>
+              </div>
+              <div class="planner" hidden>
+                <div><b>周一</b><span>主题预告</span></div>
+                <div><b>周三</b><span>品牌短片</span></div>
+                <div><b>周五</b><span>拍摄花絮</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="questions" class="wrap block">
+        <h2>常见问题</h2>
+        <div>
+          <details>
+            <summary>怎样开始合作？</summary>
+            <p>
+              告诉我们项目目标、发布平台、交付内容和时间。<button data-inquiry>
+                联系工作室 ↗
               </button>
-            </div>
-            <span id="direction-count" role="status">4 个创作方向</span>
-          </div>
-          <div class="direction-grid" id="direction-grid"></div>
-          <noscript><p>启用JavaScript后可查看创作卡片及交互。</p></noscript>
-        </div>
-      </section>
-      <section
-        class="workflow section wrap"
-        id="workflow"
-        aria-label="AI 工作流"
-      >
-        <div class="pipeline">
-          <ol aria-label="AI 创作流程">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M7 3h13v19H6a3 3 0 0 1-3-3v-3h14v3q0 3 3 3 M7 3v13M10 8h6m-6 4h4"
-                /></svg
-              >脚本
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 5h20v14H2zM10 5v14m0-7h12M5 8h2m-2 8h2" /></svg
-              >分镜
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M5 3h14q3 0 3 3v12q0 3-3 3H5q-3 0-3-3V6q0-3 3-3ZM3 17l6-6 5 5 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"
-                /></svg
-              >画面
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4" /></svg
-              >声音
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM6 12h4m3 0h5M6 16h12"
-                /></svg
-              >字幕
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 5h8v5H2zM14 5h8v5h-8zM5 14h14v5H5zM12 2v20" /></svg
-              >剪辑
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 12Q12-4 22 12Q12 28 2 12ZM9 12l2 2 4-4" /></svg
-              >审片
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 16V2M7 7l5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5"
-                /></svg
-              >交付
-            </li>
-          </ol>
-        </div>
-      </section>
-      <div class="case-area">
-        <section class="onsite section" id="onsite">
-          <div class="wrap">
-            <div class="section-heading reveal">
-              <div>
-                <h2>拍摄现场</h2>
-              </div>
-            </div>
-            <div class="scene-gallery" id="shoot-gallery"></div>
-            <div class="gallery-bottom">
-              <button class="button light-outline" id="load-shoot">
-                查看相册 <b>14 张</b><span>＋</span>
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-      <section class="tools section" id="tools">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <div>
-              <h2>创作工具 <small>概念预览</small></h2>
-            </div>
-          </div>
-          <div class="tool-grid">
-            <article class="tool-card reveal">
-              <div>
-                <h3>SPT Canvas</h3>
-                <p>在同一处管理脚本、分镜和素材。</p>
-                <button class="button outline tool-button" data-tool="canvas">
-                  了解更多 <span>＋</span>
-                </button>
-              </div>
-              <svg
-                class="tool-art"
-                data-graphic="0"
-                viewBox="-150 -150 300 300"
-                aria-hidden="true"
-              ></svg>
-            </article>
-            <article class="tool-card dark-card reveal">
-              <div>
-                <h3>SPT Publish</h3>
-                <p>整理内容，安排发布时间。</p>
-                <button class="button outline tool-button" data-tool="publish">
-                  了解更多 <span>＋</span>
-                </button>
-              </div>
-              <svg
-                class="tool-art"
-                data-graphic="1"
-                viewBox="-150 -150 300 300"
-                aria-hidden="true"
-              ></svg>
-            </article>
-          </div>
-        </div>
-      </section>
-      <div class="case-area">
-        <section class="learning section wrap" id="learning">
-          <div class="section-heading reveal">
-            <div>
-              <h2>团课教学</h2>
-            </div>
-          </div>
-          <div class="learning-intro reveal">
-            <div class="learning-copy">
-              <h3>从课堂到片场。</h3>
-              <div class="teaching-tags">
-                <span>课堂讲授</span><span>交流讨论</span><span>拍摄实操</span>
-              </div>
-            </div>
-            <button
-              class="learning-feature"
-              data-open="98"
-              aria-label="放大团课分享现场照片"
-            >
-              <img
-                class=""
-                src="./assets/photo-98-view.jpg"
-                alt="团课分享现场，讲师发言与学员聆听"
-                loading="lazy"
-              /><span class="photo-plus" aria-hidden="true">＋</span>
-            </button>
-          </div>
-          <div class="learning-gallery" id="course-gallery"></div>
-          <div class="gallery-bottom">
-            <button class="button outline-button" id="load-course">
-              查看相册 <b>8 张</b><span>＋</span>
-            </button>
-          </div>
-        </section>
-      </div>
-      <section class="about section wrap" id="about">
-        <div class="about-copy reveal">
-          <h2>关于 SPT</h2>
-          <p class="about-lead">广州土司新媒体</p>
-          <p>我们为品牌拍摄和制作商业影像，也为创作团队搭建 AI 工作流。</p>
-        </div>
-        <div class="about-visual reveal">
-          <img
-            src="./assets/photo-4-view.jpg"
-            alt="影棚中的灯具和拍摄团队"
-            loading="lazy"
-          />
-        </div>
-      </section>
-      <section class="faq section">
-        <div class="wrap faq-layout">
-          <div class="reveal">
-            <h2>常见问题</h2>
-          </div>
-          <div class="faq-list">
-            <details>
-              <summary>怎样开始合作？<span>＋</span></summary>
-              <p>告诉我们项目目标、发布平台、交付内容和时间。</p>
-            </details>
-            <details>
-              <summary>创作工具开放了吗？<span>＋</span></summary>
-              <p>Canvas 和 Publish 目前仅供概念预览。</p>
-            </details>
-            <details>
-              <summary>哪些画面由 AI 生成？<span>＋</span></summary>
-              <p>
-                创作方向封面和 AI 视觉作品均由 AI
-                生成。拍摄现场和团课教学均为实拍。
-              </p>
-            </details>
-            <details>
-              <summary>如何开始 AI 工作流搭建？<span>＋</span></summary>
-              <p>
-                选一项经常重复的任务，梳理素材、分工和交付要求，再试用 AI
-                辅助其中一步。
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-      <section class="contact wrap section" id="contact">
-        <div class="contact-panel reveal">
-          <div>
-            <h2>一起创作。</h2>
-
-            <button class="button light" data-contact>
-              聊聊项目 <span>↗</span>
-            </button>
-          </div>
-          <div class="duo">
-            <svg class="hello-ring" viewBox="0 0 560 370" aria-hidden="true">
-              <defs>
-                <path
-                  id="greeting-path"
-                  d="M 280,30 A 250,155 0 1,1 280,340 A 250,155 0 1,1 280,30"
-                />
-              </defs>
-              <text>
-                <textPath href="#greeting-path" startOffset="-33.333%">
-                  SPT STUDIO · CREATE TOGETHER ·
-                </textPath>
-                <textPath href="#greeting-path" startOffset="0%">
-                  SPT STUDIO · CREATE TOGETHER ·
-                </textPath>
-                <textPath href="#greeting-path" startOffset="33.333%">
-                  SPT STUDIO · CREATE TOGETHER ·
-                </textPath>
-                <textPath href="#greeting-path" startOffset="66.667%">
-                  SPT STUDIO · CREATE TOGETHER ·
-                </textPath>
-              </text>
-            </svg>
-            <img
-              src="./img/hello.svg?v=folio-1216"
-              width="560"
-              height="300"
-              alt="Kaia 和粉肠猫说 hello"
-            />
-          </div>
+            </p>
+          </details>
+          <details>
+            <summary>哪些画面由 AI 生成？</summary>
+            <p>
+              首页精选、AI 作品集和服务示例均由 AI
+              生成。拍摄现场和团课教学均为实拍。
+            </p>
+          </details>
+          <details>
+            <summary>如何开始搭建 AI 工作流？</summary>
+            <p>
+              选一项团队经常重复的任务，梳理素材、分工和交付要求，再试用 AI
+              辅助其中一步。
+            </p>
+          </details>
+          <details>
+            <summary>创作工具开放了吗？</summary>
+            <p>SPT Canvas 和 SPT Publish 目前仅供概念预览。</p>
+          </details>
         </div>
       </section>
     </main>
-    <footer class="wrap">
-      <div>
-        <a class="brand" href="#home"
-          ><img src="img/logo.svg" alt="SPT" width="78" /><b>STUDIO</b></a
-        >
-      </div>
-      <div class="footer-links">
-        <a href="#directions">内容创作</a><a href="#workflow">AI 工作流</a
-        ><a href="#tools">创作工具</a><a href="#about">关于 SPT</a
-        ><a href="#onsite">拍摄现场</a><a href="#learning">团课教学</a>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 广州土司新媒体有限公司</span><span>广州 · 中国</span
-        ><a href="#home">回到顶部 ＋</a>
-      </div>
-    </footer>
-    <dialog id="detail" aria-labelledby="detail-title">
-      <button id="close-dialog" aria-label="关闭详情">关闭 ×</button>
-      <p id="detail-kicker" class="eyebrow"></p>
-      <h2 id="detail-title"></h2>
-      <img id="detail-image" alt="" hidden />
-      <p id="detail-description"></p>
-      <a
-        id="detail-email"
-        class="button dark"
-        href="mailto:624392027@qq.com"
-        hidden
-        >联系邮箱 624392027@qq.com</a
-      >
-    </dialog>
-    <div class="case-area">
-      <dialog id="album" class="album" aria-labelledby="album-title">
-        <div class="album-sticky">
-          <div class="album-heading">
-            <div>
-              <h2 id="album-title">AI 视觉作品相册</h2>
-            </div>
-            <button id="close-album" class="album-close">返回官网 ×</button>
-          </div>
-          <div class="album-collections" role="group" aria-label="切换相册">
-            <button data-collection="visual" aria-pressed="true">
-              AI 视觉作品 <span>76</span></button
-            ><button data-collection="shoot" aria-pressed="false">
-              拍摄现场 <span>14</span></button
-            ><button data-collection="course" aria-pressed="false">
-              团课教学 <span>8</span>
+    <footer id="contact">
+      <div class="wrap">
+        <div class="end">
+          <div>
+            <h2>一起创作<span>。</span></h2>
+            <button data-inquiry class="pill ink">
+              项目咨询 <svg><use href="#arr" /></svg>
             </button>
           </div>
-          <div class="album-toolbar">
-            <div
-              id="album-categories"
-              class="filters"
-              role="group"
-              aria-label="筛选相册题材"
-            >
-              <button data-album-category="all" aria-pressed="true">
-                全部作品</button
-              ><button data-album-category="fashion" aria-pressed="false">
-                时尚人像</button
-              ><button data-album-category="life" aria-pressed="false">
-                生活方式</button
-              ><button data-album-category="product" aria-pressed="false">
-                商品与空间
-              </button>
-            </div>
-            <label class="orientation-label"
-              >画幅<select id="album-orientation" aria-label="筛选相册画幅">
-                <option value="all">全部画幅</option>
-                <option value="landscape">横屏</option>
-                <option value="portrait">竖屏</option>
-              </select></label
-            >
-          </div>
-          <div class="album-description">
-            <p id="album-description"></p>
-            <p id="album-count" role="status" aria-live="polite"></p>
+          <div class="stamp">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs>
+                <path
+                  id="circle"
+                  d="M120 120m-102 0a102 102 0 1 1 204 0a102 102 0 1 1-204 0"
+                />
+              </defs>
+              <text>
+                <textPath href="#circle" textLength="635">
+                  SPT STUDIO　✳　CREATE TOGETHER　✳　SPT STUDIO　✳　CREATE
+                  TOGETHER　✳　
+                </textPath>
+              </text></svg
+            ><img
+              loading="lazy"
+              alt="Kaia 和粉肠猫说 hello"
+              src="img/hello.svg"
+            />
           </div>
         </div>
-        <div id="album-grid" class="album-grid"></div>
-        <p id="album-empty" hidden>这个分类暂无对应画幅，请切换筛选条件。</p>
-        <div class="album-end">
-          <span>你已经看完当前筛选的全部图片。</span
-          ><button id="album-top">回到相册顶部 ＋</button>
+        <div class="base">
+          <span>© 2026 广州土司新媒体有限公司</span
+          ><a href="mailto:624392027@qq.com">624392027@qq.com</a
+          ><a href="#home">回到顶部 ↑</a>
         </div>
-      </dialog>
-    </div>
-    <div class="case-area">
-      <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
-        <div class="lightbox-top">
-          <span id="lightbox-kind"></span
-          ><button id="close-lightbox" aria-label="关闭图片详情">关闭 ×</button>
+      </div>
+    </footer>
+    <dialog id="album" aria-labelledby="albumTitle">
+      <div class="bar">
+        <h2 id="albumTitle">相册</h2>
+        <button class="cross" data-close aria-label="关闭相册"></button>
+      </div>
+      <div class="album-ui">
+        <div class="switch" id="books" role="group" aria-label="相册">
+          <button data-book="visual">AI 作品</button
+          ><button data-book="shoot">拍摄现场</button
+          ><button data-book="course">团课教学</button>
         </div>
-        <div class="lightbox-image-wrap">
-          <img id="lightbox-image" alt="" /><button
-            class="photo-prev"
-            id="previous"
-            aria-label="上一张图片"
-          >
-            上一张</button
-          ><button class="photo-next" id="next" aria-label="下一张图片">
-            下一张
-          </button>
+        <div class="selects">
+          <select id="theme" aria-label="作品分类">
+            <option value="all">全部题材</option>
+            <option value="fashion">时尚人像</option>
+            <option value="life">生活方式</option>
+            <option value="product">商品与空间</option></select
+          ><select id="shape" aria-label="画幅">
+            <option value="all">全部画幅</option>
+            <option value="wide">横幅</option>
+            <option value="tall">竖幅</option>
+          </select>
         </div>
-        <div class="lightbox-caption">
-          <div>
-            <h2 id="lightbox-title"></h2>
-            <p id="lightbox-description"></p>
-          </div>
-          <p id="lightbox-position" aria-live="polite"></p>
-        </div>
-      </dialog>
-    </div>
+      </div>
+      <div id="shelf"></div>
+    </dialog>
+    <dialog id="viewer" aria-label="查看大图">
+      <div class="viewer-top">
+        <span id="vCount"></span
+        ><button class="cross" data-close aria-label="关闭大图"></button>
+      </div>
+      <div id="stage"><img alt="" /></div>
+      <div class="viewer-foot">
+        <button id="back" aria-label="上一张">
+          <svg><use href="#arr" /></svg>
+        </button>
+        <div><strong id="vTitle"></strong><small id="vTag"></small></div>
+        <button id="forward" aria-label="下一张">
+          <svg><use href="#arr" /></svg>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="bar">
+        <svg class="star"><use href="#bloom" /></svg
+        ><button class="cross" data-close aria-label="关闭"></button>
+      </div>
+      <h2 id="sheetTitle"></h2>
+      <p id="description"></p>
+      <div id="mail">
+        <a class="text-link" href="mailto:624392027@qq.com"
+          ><span>624392027@qq.com</span> ↗</a
+        ><button class="outline pill" id="copy">复制邮箱</button>
+      </div>
+    </dialog>
   </body>
 </html>
