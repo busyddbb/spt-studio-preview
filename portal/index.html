@@ -171,83 +171,58 @@
           >
         </section>
       </div>
-      <section class="workflow section wrap" id="workflow">
-        <div class="section-head reveal">
-          <h2>AI 工作流</h2>
-          <button id="flow-toggle"></button>
-        </div>
-        <div class="workflow-window studio reveal">
-          <div class="score">
-            <svg class="tracks" aria-hidden="true"></svg>
-            <div class="flow-tabs" role="tablist" aria-label="创作流程">
-              <button
-                data-step="0"
-                id="tab-0"
-                role="tab"
-                aria-controls="flow-panel"
-              >
-                <i
-                  ><svg viewBox="0 0 24 24">
-                    <path d="M6 3h12v18H6z M9 8h6M9 12h6M9 16h3" /></svg></i
-                ><span>脚本</span></button
-              ><button
-                data-step="1"
-                id="tab-1"
-                role="tab"
-                aria-controls="flow-panel"
-              >
-                <i
-                  ><svg viewBox="0 0 24 24">
-                    <path d="M2 5h20v14H2z M9 5v14M9 12h13" /></svg></i
-                ><span>分镜</span></button
-              ><button
-                data-step="2"
-                id="tab-2"
-                role="tab"
-                aria-controls="flow-panel"
-              >
-                <i
-                  ><svg viewBox="0 0 24 24">
-                    <path
-                      d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z M19 2v5M16.5 4.5h5"
-                    /></svg></i
-                ><span>制作</span></button
-              ><button
-                data-step="3"
-                id="tab-3"
-                role="tab"
-                aria-controls="flow-panel"
-              >
-                <i
-                  ><svg viewBox="0 0 24 24">
-                    <path
-                      d="M3 6h7v5H3zM14 6h7v5h-7zM6 15h12v4H6zM12 3v18"
-                    /></svg></i
-                ><span>剪辑</span></button
-              ><button
-                data-step="4"
-                id="tab-4"
-                role="tab"
-                aria-controls="flow-panel"
-              >
-                <i
-                  ><svg viewBox="0 0 24 24">
-                    <path d="M12 16V2M7 7l5-5 5 5M4 13v7h16v-7" /></svg></i
-                ><span>交付</span>
-              </button>
-            </div>
-            <div class="branch audio">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4" /></svg
+      <section class="workflow section wrap" id="workflow" aria-label="AI 工作流">
+        <div class="pipeline">
+          <ol aria-label="AI 创作流程">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 3h13v19H6a3 3 0 0 1-3-3v-3h14v3q0 3 3 3 M7 3v13M10 8h6m-6 4h4"
+                /></svg
+              >脚本
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5h20v14H2zM10 5v14m0-7h12M5 8h2m-2 8h2" /></svg
+              >分镜
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 3h14q3 0 3 3v12q0 3-3 3H5q-3 0-3-3V6q0-3 3-3ZM3 17l6-6 5 5 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"
+                /></svg
+              >画面
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4" /></svg
               >声音
-            </div>
-            <div class="branch captions">
-              <svg viewBox="0 0 24 24">
-                <path d="M2 5h20v14H2zM6 11h12M6 15h3M12 15h6" /></svg
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM6 12h4m3 0h5M6 16h12"
+                /></svg
               >字幕
-            </div>
-          </div>
-          <div id="flow-panel" role="tabpanel" tabindex="0"></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5h8v5H2zM14 5h8v5h-8zM5 14h14v5H5zM12 2v20" /></svg
+              >剪辑
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12Q12-4 22 12Q12 28 2 12ZM9 12l2 2 4-4" /></svg
+              >审片
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 16V2M7 7l5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5"
+                /></svg
+              >交付
+            </li>
+          </ol>
         </div>
       </section>
       <div class="case-area">
@@ -397,22 +372,35 @@
               聊聊项目 <span>↗</span>
             </button>
           </div>
-          <div class="contact-art" aria-hidden="true">
-            <svg class="contact-orbit" viewBox="0 0 500 360" aria-hidden="true">
+          <div class="duo">
+            <svg class="hello-ring" viewBox="0 0 560 370" aria-hidden="true">
               <defs>
                 <path
-                  id="contact-orbit-path"
-                  d="M250,30 A225,145 0 1,1 249.9,30 Z"
+                  id="greeting-path"
+                  d="M 280,30 A 250,155 0 1,1 280,340 A 250,155 0 1,1 280,30"
                 />
               </defs>
               <text>
-                <textPath id="contact-orbit-text" href="#contact-orbit-path">
-                  SPT STUDIO · CREATE TOGETHER · SPT STUDIO · CREATE TOGETHER ·
+                <textPath href="#greeting-path" startOffset="-33.333%">
+                  SPT STUDIO · CREATE TOGETHER ·
                 </textPath>
-              </text></svg
-            ><span>hello<span>.</span></span>
-            <div></div>
-            <small>SPT STUDIO / CREATE TOGETHER</small>
+                <textPath href="#greeting-path" startOffset="0%">
+                  SPT STUDIO · CREATE TOGETHER ·
+                </textPath>
+                <textPath href="#greeting-path" startOffset="33.333%">
+                  SPT STUDIO · CREATE TOGETHER ·
+                </textPath>
+                <textPath href="#greeting-path" startOffset="66.667%">
+                  SPT STUDIO · CREATE TOGETHER ·
+                </textPath>
+              </text>
+            </svg>
+            <img
+              src="./img/hello.svg"
+              width="560"
+              height="300"
+              alt="Kaia 和粉肠猫说 hello"
+            />
           </div>
         </div>
       </section>

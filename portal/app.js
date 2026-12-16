@@ -169,55 +169,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenu();
 });
 window.matchMedia("(max-width:760px)").addEventListener("change", closeMenu);
-const steps = [
-  "编导定下主题，AI 起草脚本。",
-  "导演选定景别，AI 预演每个镜头。",
-  "视觉、配音和字幕团队同步制作。",
-  "剪辑师对齐声画，调整节奏。",
-  "团队审片，按发布平台导出成片。",
-];
-const tabs = [...document.querySelectorAll("[data-step]")],
-  flowPanel = document.querySelector("#flow-panel");
-function setStep(index, focus = false) {
-  tabs.forEach((button, i) => {
-    button.setAttribute("aria-selected", String(i === index));
-    button.tabIndex = i === index ? 0 : -1;
-  });
-  const step = steps[index];
-  flowPanel.textContent = step;
-  document.querySelector(".studio").dataset.stage = index;
-  flowPanel.setAttribute("aria-labelledby", "tab-" + index);
-
-  if (focus) tabs[index].focus();
-}
-tabs.forEach((button, index) => {
-  button.addEventListener("click", () => setStep(index));
-  button.addEventListener("keydown", (e) => {
-    if (
-      ![
-        "ArrowLeft",
-        "ArrowRight",
-        "ArrowUp",
-        "ArrowDown",
-        "Home",
-        "End",
-      ].includes(e.key)
-    )
-      return;
-    e.preventDefault();
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? 4
-          : (index +
-              (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1) +
-              5) %
-            5;
-    setStep(next, true);
-  });
-});
-setStep(0);
 const reduce = window.matchMedia("(prefers-reduced-motion:reduce)"),
   motion = document.querySelector("#motion");
 let paused = reduce.matches;

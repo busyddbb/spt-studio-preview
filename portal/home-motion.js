@@ -400,36 +400,6 @@
   resize();
   new ResizeObserver(resize).observe(opening);
   requestAnimationFrame(tick);
-  let stage = 0,
-    auto = !reduce.matches,
-    inFlow = false;
-  const toggle = $("#flow-toggle");
-  function state(on) {
-    auto = on;
-    $(".studio").classList.toggle("still", !auto);
-    toggle.textContent = auto ? "暂停 Ⅱ" : "继续 ▷";
-  }
-  state(auto);
-  toggle.onclick = () => state(!auto);
-  tabs.forEach((b, i) =>
-    b.addEventListener("click", () => {
-      stage = i;
-      state(false);
-    }),
-  );
-  $(".flow-tabs").addEventListener("keydown", () => state(false));
-  new IntersectionObserver(([e]) => (inFlow = e.isIntersecting), {
-    threshold: 0.48,
-  }).observe($(".workflow-window"));
-  setInterval(() => {
-    if (inFlow && auto && !paused && !document.hidden && !$("dialog[open]")) {
-      stage =
-        (tabs.findIndex((x) => x.getAttribute("aria-selected") === "true") +
-          1) %
-        5;
-      setStep(stage);
-    }
-  }, 3900);
 })();
 (() => {
   const q = (s) => document.querySelector(s),
@@ -447,68 +417,6 @@
       );
     }
   }
-  const score = q(".score"),
-    tracks = q(".tracks");
-  function draw() {
-    const vertical = matchMedia("(max-width:700px)").matches;
-    const box = score.getBoundingClientRect();
-    const point = (el) => {
-      const r = el.getBoundingClientRect();
-      return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
-    };
-    const [a, b, c, d, e] = tabs.map((t) => point(t.querySelector("i")));
-    const curve = ([x, y], [u, v]) =>
-      vertical
-        ? "C" + [x, (y + v) / 2, u, (y + v) / 2, u, v]
-        : "C" + [(x + u) / 2, y, (x + u) / 2, v, u, v];
-    let html = "";
-    const link = (points, color, end, index) => {
-      const id = "stream" + index;
-      const path =
-        "M" +
-        points[0] +
-        points
-          .slice(1)
-          .map((p, i) => curve(points[i], p))
-          .join("");
-      html +=
-        '<defs><linearGradient id="' +
-        id +
-        '" gradientUnits="userSpaceOnUse" x1="' +
-        points[0][0] +
-        '" y1="' +
-        points[0][1] +
-        '" x2="' +
-        points.at(-1)[0] +
-        '" y2="' +
-        points.at(-1)[1] +
-        '"><stop stop-color="' +
-        color +
-        '"/><stop offset="1" stop-color="' +
-        end +
-        '"/></linearGradient></defs><g class="line line' +
-        index +
-        '" stroke="url(#' +
-        id +
-        ')"><path d="' +
-        path +
-        '"/><path class="pulse" d="' +
-        path +
-        '" pathLength="100"/></g>';
-    };
-    link([a, b], "#137aff", "#7952ff", 0);
-    link([b, point(q(".audio")), d], "#8957ff", "#ff7253", 1);
-    link([b, c, d], "#576bff", "#00bca1", 2);
-    link([b, point(q(".captions")), d], "#ce50cf", "#ff9c32", 3);
-    link([d, e], "#00bb9a", "#267afa", 4);
-    tracks.innerHTML = html;
-    q(".flow-tabs").setAttribute(
-      "aria-orientation",
-      vertical ? "vertical" : "horizontal",
-    );
-  }
-  new ResizeObserver(draw).observe(score);
-  draw();
   let visible = new Set(),
     scheduled = false;
   function update() {
@@ -546,4 +454,97 @@
   q("header .brand").addEventListener("click", () => {
     q("#panorama").dispatchEvent(new Event("resetpage"));
   });
+})();
+
+(() => {
+  const ring = document.querySelector(".hello-ring");
+  const words = [...ring.querySelectorAll("textPath")];
+  let visible = false,
+    phase = 0,
+    last = 0,
+    frame = 0;
+  function animate(now) {
+    if (!visible || paused || reduce.matches || document.hidden) {
+      last = 0;
+      frame = 0;
+      return;
+    }
+    if (last) phase = (phase + Math.min(now - last, 80) / 36000) % (1 / 3);
+    last = now;
+    words.forEach((word, i) =>
+      word.setAttribute("startOffset", ((i - 1) / 3 + phase) * 100 + "%"),
+    );
+    frame = requestAnimationFrame(animate);
+  }
+  function resume() {
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
+  new IntersectionObserver(([item]) => {
+    visible = item.isIntersecting;
+    resume();
+  }).observe(ring);
+  motion.addEventListener("click", resume);
+  reduce.addEventListener("change", resume);
+  document.addEventListener("visibilitychange", resume);
+})();
+
+// The eight steps share a clock. A row break hands focus to the next icon.
+(() => {
+  const track = document.querySelector(".pipeline");
+  if (!track || !Element.prototype.animate) return;
+  const steps = [...track.querySelectorAll("li")];
+  const pace = 850, duration = pace * steps.length + 700;
+  let effects = [], visible = false;
+  const sync = () => {
+    const play = visible && !paused && !document.hidden && !document.querySelector("dialog[open]");
+    effects.forEach(effect => play ? effect.play() : effect.pause());
+  };
+  function setup() {
+    const time = effects[0]?.currentTime || 0;
+    effects.forEach(effect => effect.cancel());
+    effects = [];
+    track.querySelectorAll(".runner").forEach(el => el.remove());
+    track.classList.toggle("is-animated", !reduce.matches);
+    if (reduce.matches) return;
+    const animate = (el, frames) => {
+      const effect = el.animate(frames, {duration, iterations: Infinity});
+      effect.pause();
+      effect.currentTime = time;
+      effects.push(effect);
+    };
+    steps.forEach((li, i) => {
+      const svg = li.querySelector("svg");
+      const color = getComputedStyle(svg).stroke;
+      const at = ms => (i * pace + ms) / duration;
+      const idle = {backgroundColor:"#fff", stroke:color, transform:"none", boxShadow:getComputedStyle(svg).boxShadow};
+      const active = {backgroundColor:color,stroke:"#fff",transform:"translateY(-3px) scale(1.06)",boxShadow:"0 0 0 6px "+color+", 0 8px 20px "+color.replace("rgb(","rgba(").replace(")",",.22)")};
+      animate(svg, [
+        {...idle,offset:at(0),easing:"ease-out"},
+        {...active,offset:at(220)},
+        {...active,offset:at(465),easing:"ease-in-out"},
+        {...idle,offset:at(920)}
+      ]);
+      const next = steps[i+1];
+      if (!next || next.offsetTop !== li.offsetTop) return;
+      const distance = next.offsetLeft + next.offsetWidth/2 - li.offsetLeft - li.offsetWidth/2;
+      const edge = svg.clientWidth/2 + 9;
+      const runner = document.createElement("span");
+      runner.className = "runner";
+      runner.setAttribute("aria-hidden","true");
+      runner.style.setProperty("--trail", Math.min(28, distance * .22)+"px");
+      li.append(runner);
+      const point = (ms, fraction, opacity) => ({
+        offset:at(ms), opacity,
+        transform:"translateX("+(edge - 2.5 + (distance - 2*edge)*fraction)+"px)"
+      });
+      animate(runner,[point(400,0,0),point(490,.12,1),point(800,.88,1),point(900,1,0)]);
+    });
+    sync();
+  }
+  new ResizeObserver(setup).observe(track);
+  new IntersectionObserver(([entry]) => { visible=entry.isIntersecting;sync(); }, {threshold:.35}).observe(track);
+  reduce.addEventListener("change", setup);
+  document.addEventListener("visibilitychange",sync);
+  motion.addEventListener("click",sync);
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
 })();
