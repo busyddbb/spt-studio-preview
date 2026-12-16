@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>SPT Studio — 广州土司新媒体</title>
+    <meta
+      name="description"
+      content="SPT Studio，广州 AI 内容工作室。观看城市影像、品牌广告与动画作品，了解影视制作与数字开发服务。"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <clipPath id="cut" clipPathUnits="objectBoundingBox">
+          <path id="shape" d="M.5 0H1V1H.35Z" />
+        </clipPath>
+      </defs>
+    </svg>
+    <main>
+      <div class="track">
+        <section class="screen" id="home">
+          <div class="frame">
+            <div class="paper">
+              <h1>SP<span class="tee">T</span> <i>Studio</i></h1>
+              <div class="about">
+                AI 影像与数字设计<br /><small
+                  >Independent creative studio<br />Guangzhou, China</small
+                >
+              </div>
+            </div>
+            <div class="window">
+              <div id="still"></div>
+              <div class="shade"></div>
+              <div class="paper" aria-hidden="true">
+                <div class="word">
+                  SP<span class="tee">T</span> <i>Studio</i>
+                </div>
+              </div>
+            </div>
+            <header>
+              <a class="brand" href="#home" aria-label="SPT Studio 首页"
+                ><img src="mark.svg" alt="" />SPT</a
+              >
+              <nav>
+                <button class="works">作品</button><a href="#studio">工作室</a>
+              </nav>
+              <button class="contact">项目咨询 <span>↗</span></button>
+            </header>
+            <button class="expand works" aria-label="展开作品">
+              <svg viewBox="0 0 54 54">
+                <path
+                  d="M9 11L43 45M43 9V45H7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                />
+              </svg>
+            </button>
+            <div class="info">
+              <div class="meta">
+                <span id="index"></span><span id="genre"></span>
+              </div>
+              <h2 id="name"></h2>
+              <button id="play">
+                <span>▶</span> 播放正片 <small></small>
+              </button>
+            </div>
+            <button id="motion" aria-label="暂停背景影片">Ⅱ</button>
+          </div>
+          <div class="dock">
+            <div class="counter"><em>Selected</em> Works <sup>08</sup></div>
+            <div id="reel" aria-label="选择影片"></div>
+            <div class="arrows">
+              <button aria-label="上一部" id="prev">←</button
+              ><button aria-label="下一部" id="next">→</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="studio">
+        <div class="sectionHead">
+          <span>SPT STUDIO　/　广州</span><span>01 — 05</span>
+        </div>
+        <div class="intro">
+          <h2>Inside<br /><i>the Studio</i></h2>
+          <div>
+            <h3>工作室</h3>
+            <p>
+              我们在广州做影像和数字设计。<br />从一支品牌短片，到承载它的网站。
+            </p>
+          </div>
+        </div>
+        <div class="services"></div>
+      </section>
+      <section id="process">
+        <div class="sectionHead">
+          <span>AI 制作流程</span><span>FILM PRODUCTION</span>
+        </div>
+        <div class="pipeline">
+          <svg
+            viewBox="0 0 1000 320"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          ></svg>
+        </div>
+        <div class="step">
+          <button id="run" aria-label="暂停流程演示">Ⅱ</button>
+          <p></p>
+        </div>
+      </section>
+      <footer>
+        <button class="contact">Let’s <i>talk</i> ↗</button>
+        <div class="sectionHead">
+          <span>广州土司新媒体有限公司</span><a href="#home">回到顶部 ↑</a>
+        </div>
+      </footer>
+    </main>
+    <dialog id="cinema" aria-label="影片播放">
+      <button class="close" aria-label="关闭影片">×</button
+      ><video controls playsinline preload="none"></video>
+    </dialog>
+    <dialog id="brief" aria-label="项目咨询">
+      <button class="close" aria-label="关闭咨询">×</button>
+      <h2>项目咨询</h2>
+      <label
+        >项目类型<select
+        ></select></label
+      ><label
+        >项目简述<textarea
+          rows="4"
+          placeholder="想做什么？希望什么时候完成？"
+        ></textarea>
+      </label>
+      <p role="status">复制后，前往 SPT 企业主页选择 Message 发送。</p>
+      <div>
+        <button id="copy">复制需求</button
+        ><a
+          href="https://square.aigcsdm.com/en/user/930"
+          target="_blank"
+          rel="noopener"
+          >联系 SPT ↗</a
+        >
+      </div>
+    </dialog>
+    <script src="screen.js"></script>
+  </body>
+</html>
