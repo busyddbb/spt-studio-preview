@@ -16,7 +16,7 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],re
  function draft(){
   const type=choice().value;
   const title='项目咨询｜'+type;
-  const body=['SPT Studio，你好！','','我想咨询'+type+'。',idea.value.trim(),'希望交付时间：'+$('#timeline').value,'','期待回复，谢谢！'].filter((t,i)=>i!==3||t).join('\r\n');
+  const body=['SPT Studio，您好！','','我想咨询'+type+'。',idea.value.trim(),'预计时间：'+$('#timeline').value,'','期待回复，谢谢！'].filter((t,i)=>i!==3||t).join('\r\n');
   return {title,body}
  }
  function update(){
@@ -151,26 +151,6 @@ if(field){
  field.oninput=filter;field.onkeydown=e=>{if(e.key==='Escape')$('#search button').click()};
  $('#empty button').onclick=()=>{category='all';field.value='';filter()};
 }
-if($('#hero')){
- const hero=$('#hero'),slide=$('#slide'),feature=$('#feature'),strip=all('.strip button');let current=0;
- function select(i){
- current=(i+strip.length)%strip.length;
- const item=strip[current];
- strip.forEach(b=>b.setAttribute('aria-pressed',b===item));
- hero.classList.toggle('alt',!!current);$('.down').hidden=!!current;
- slide.style.opacity=0;feature.hidden=!current;if(current){slide.src=item.firstElementChild.src;slide.style.opacity=1}
- if(current){
- let image=new Image();image.onload=()=>{if(strip[current]!==item)return;slide.src=image.src;slide.alt=item.getAttribute('aria-label');slide.style.opacity=1};image.src='p'+item.dataset.id+'.webp';
- feature.textContent='查看原图 ↗';feature.href='visual.html#p'+item.dataset.id
- }
- }
- strip.forEach((b,i)=>b.onclick=()=>select(i));swipe(hero,d=>select(current+d));
- if(!reduced){
- const canvas=$('.canvas');let tick=false;
- const move=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{const p=Math.min(1,Math.max(0,scrollY/hero.offsetHeight));canvas.style.transform='translate3d(0,'+p*10+'%,0) scale('+(1+p*.035)+')';tick=false})}};
- addEventListener('scroll',move,{passive:true});move()
- }
-}
 if($('#film')){
  const player=$('#film'),btn=$('#startFilm');
  btn.onclick=()=>{btn.hidden=true;player.controls=true;player.play().catch(()=>{if(player.error){btn.hidden=false;btn.textContent='播放失败，点击重试'}})};
@@ -225,7 +205,7 @@ if(!reduced && 'IntersectionObserver' in window){
    e.target.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.16,1,.3,1)'})
   }
  });
- all('.picks,.about,.services article').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight)observer.observe(el)})
+ all('.picks,.about,.offerings article').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight)observer.observe(el)})
 }
 
 all('[data-consult]').forEach(a=>a.onclick=e=>{
@@ -257,42 +237,64 @@ function onView(el,play,stop){
  const o=new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.45;sync()},{threshold:[0,.45]});
  o.observe(el);document.addEventListener('visibilitychange',sync)
 }
-for(const panel of all('.chart')){
- const records=[[80,'产品展示','评论里，大家最关心材质'],[140,'材质特写','整理关于使用场景的问题'],[176,'使用场景','对比不同场景的反馈'],[218,'日常实测','挑出有代表性的提问'],[173,'细节问答','检查开头是否讲清重点'],[281,'拍摄过程','把高频问题拍成花絮'],[326,'幕后花絮','根据评论，策划下期答疑']];
- const dots=[...panel.querySelectorAll('.bars button')],value=panel.querySelector('output');
- let tick=0,seq=0,played=false;
- const stop=()=>{clearInterval(seq);cancelAnimationFrame(tick)};
- function choose(i,animate){
-  cancelAnimationFrame(tick);
-  const [n,topic,text]=records[i],start=performance.now(),prev=Number(value.textContent);
-  dots.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  panel.querySelector('.topic span').textContent=topic;panel.querySelector('.topic strong').textContent=text;
-  function paint(now){const t=Math.min(1,Math.max(0,(now-start)/280));value.textContent=Math.round(prev+(n-prev)*t*(2-t));if(t<1)tick=requestAnimationFrame(paint)}
-  if(animate&&!reduced)tick=requestAnimationFrame(paint);else value.textContent=n
+{
+ const hero=$('#hero');
+ if(hero&&!reduced&&!navigator.connection?.saveData){
+  const pause=$('#motion'), layers=all('.canvas .plate');
+  let idle=false,live=false,token=0,step=0,timer=0;
+  pause.hidden=false;
+  function cycle(){
+   clearTimeout(timer);
+   const serial=++token;
+   const running=live&&!document.hidden&&!idle;
+   hero.classList.toggle('rest',!running);
+   if(!running)return;
+   timer=setTimeout(async()=>{
+    const next=(step+1)%3;
+    if(next){
+      const layer=layers[next-1];
+      if(!layer.hasAttribute('src'))layer.src=layer.dataset.src;
+      try{await layer.decode()}catch{if(token===serial)cycle();return}
+    }
+    if(serial!==token)return;
+    step=next;
+    layers.forEach((node,i)=>{if(i===0&&step===2){setTimeout(()=>{if(step===2)node.classList.remove('shown')},1600)}else node.classList.toggle('shown',step===i+1)});
+    hero.dataset.frame=step;
+    cycle()
+   },6200)
+  }
+  pause.onclick=()=>{idle=!idle;pause.setAttribute('aria-label',idle?'继续动态展示':'暂停动态展示');pause.classList.toggle('paused',idle);cycle()};
+  new IntersectionObserver(([e])=>{live=e.isIntersecting;cycle()},{threshold:0}).observe(hero);
+  document.addEventListener('visibilitychange',cycle)
  }
- dots.forEach((dot,i)=>dot.onclick=()=>{played=true;stop();choose(i,true)});
- onView(panel,()=>{
-  if(played)return;played=true;
-  let i=0;choose(i,false);
-  seq=setInterval(()=>{choose(++i,true);if(i===6)clearInterval(seq)},655)
- },()=>{stop();if(played)choose(6,false)})
 }
-for(const panel of all('.tool')){
- const frames=[['已选','已选','已选'],['09:30','12:00','18:30'],['已发布','已发布','已发布']];
- const steps=[...panel.querySelectorAll('.steps button')],states=[...panel.querySelectorAll('.queue b')];
- let ticks=[],played=false;
- function stop(){ticks.forEach(clearTimeout);ticks=[]}
- function stage(i){
-  panel.dataset.stage=i;
-  steps.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  states.forEach((el,k)=>{
-   el.textContent=frames[i][k];
-   if(!reduced)el.parentElement.animate([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:430,delay:k*95,easing:'ease-out',fill:'backwards'})
-  });
+for(const panel of all('.strategy')){
+ const options=[...panel.querySelectorAll('.legend button')];
+ function change(index){
+  options.forEach((b,i)=>b.setAttribute('aria-pressed',index===i));
+  panel.classList.toggle('launch',index===1);
  }
- function run(){stop();played=true;stage(0);ticks=[setTimeout(()=>stage(1),1510),setTimeout(()=>stage(2),3300)]}
- steps.forEach((b,i)=>b.onclick=()=>{played=true;stop();stage(i)});
+ let timer,played=false;
+ options.forEach((b,i)=>b.onclick=()=>{clearTimeout(timer);played=true;change(i)});
+ onView(panel,()=>{if(!played){played=true;panel.classList.add('rise');timer=setTimeout(()=>change(1),2400)}},()=>clearTimeout(timer))
+}
+for(const panel of all('.publisher')){
+ const steps=[...panel.querySelectorAll('.steps button')];
+ let ticks=[],played=false;
+ const stop=()=>{ticks.forEach(clearTimeout);ticks=[]};
+ function change(index){
+  steps.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  panel.dataset.stage=index;
+  panel.querySelectorAll('.pane b').forEach((el,i)=>el.textContent=[['已选择','已选择','已选择'],['09:30','12:00','18:30'],['已发布','已发布','已发布']][index][i])
+ }
+ function run(){stop();played=true;change(0);ticks=[setTimeout(()=>change(1),1650),setTimeout(()=>change(2),3440)]}
+ steps.forEach((b,i)=>b.onclick=()=>{played=true;stop();change(i)});
  panel.querySelector('.again').onclick=run;
  onView(panel,()=>{if(!played)run()},stop)
+}
+if($('#lightbox')){
+ const linked=filters.find(f=>f.dataset.filter===location.hash.slice(1));
+ if(linked){linked.click();scrollTo({top:0,behavior:'instant'})}
+ filters.forEach(b=>b.addEventListener('click',()=>history.replaceState(null,'',location.pathname+location.search+(b.dataset.filter==='all'?'':'#'+b.dataset.filter))))
 }
 
