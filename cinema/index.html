@@ -1059,19 +1059,22 @@ function onView(el,play,stop){
 {
  const hero=$('#hero'),video=$('#hero video'),btn=$('#motion'),poster=$('#hero img');
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),net=navigator.connection,portrait=matchMedia('(max-aspect-ratio: 1/1)');
- const constrained=()=>motion.matches||net?.saveData||/2g|3g/.test(net?.effectiveType||'');
+ const poor=net?.saveData||/2g/.test(net?.effectiveType||'')||(net?.downlink>0&&net.downlink<0.85);const constrained=()=>motion.matches||poor;
  let manual=null,inView=false,ready=false,blocked=false;
  function label(stop){btn.classList.toggle('paused',stop);btn.setAttribute('aria-label',stop?'继续动态展示':'暂停动态展示')}
  function run(){
    const stop=manual??constrained();label(stop);
    if(stop||!ready||!inView||document.hidden||$('dialog[open]')){video.pause();return}
    if(blocked)return;
-   if(!video.hasAttribute('src'))video.src=portrait.matches?'portrait.mp4':'wide.mp4';
+   if(!video.hasAttribute('src')){
+    video.preload='auto';video.src=portrait.matches?'portrait.mp4':'wide.mp4';
+   }
+   if(manual===null&&net?.effectiveType==='3g'&&video.readyState<4&&!video.classList.contains('rolling'))return;
    video.muted=true;
    video.play().catch(e=>{if(e.name==='AbortError')return;manual=true;label(true)})
  }
  btn.onclick=()=>{manual=!(manual??constrained());run()};
- video.addEventListener('playing',()=>{video.classList.add('rolling');btn.hidden=false});
+ video.addEventListener('canplaythrough',run);video.addEventListener('playing',()=>{video.classList.add('rolling');btn.hidden=false});
  video.addEventListener('error',()=>{blocked=true;video.classList.remove('rolling');btn.hidden=true});
  new IntersectionObserver(([e])=>{inView=e.isIntersecting;run()},{threshold:0}).observe(hero);
  document.addEventListener('visibilitychange',run);
@@ -1107,6 +1110,8 @@ function onView(el,play,stop){
  photo.ontouchstart=e=>{startX=e.touches[0].clientX};photo.ontouchend=e=>{let d=e.changedTouches[0].clientX-startX;if(Math.abs(d)>45)turn(index-Math.sign(d))};
  prints.onclick=e=>{if(e.target===prints&&e.clientX<prints.getBoundingClientRect().left||e.target===prints&&e.clientX>prints.getBoundingClientRect().right)prints.close()}
 }
+
+
 
 for(const panel of all('.strategy')){
  const options=[...panel.querySelectorAll('.legend button')];
