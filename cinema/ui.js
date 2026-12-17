@@ -1,5 +1,8 @@
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
+ const email=$('.email');
+ document.addEventListener('click',e=>{if(email.open&&!email.contains(e.target))email.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&email.open){email.open=false;email.querySelector('summary').focus()}});
  const mail=$('#mail'),address=mail.textContent.trim(),brief=$('#brief'),idea=$('#idea'),theme=$('#theme');
  const choice=()=>brief.querySelector('input[name="service"]:checked');
  let timer;
@@ -86,7 +89,7 @@ function playFilm(){
  const a=active,v=$('#movie');if(!a)return;
  const screen=$('#screen');
  if(!v.hidden){v.paused?v.play().catch(()=>{}):v.pause();return}
- $('#reel video').pause();
+ $('#reel video')?.pause();
  v.poster=$('#cover').src;v.src=a.dataset.video;v.hidden=false;
  $('.stop').hidden=false;$('#start').hidden=true;screen.classList.add('playing');
  v.play().catch(()=>{if(v.error&&active===a){resetPlayer();$('#now').textContent='载入失败，请在详情页打开原片'}})
@@ -105,7 +108,7 @@ if($('#movie')){
  list.onkeydown=e=>{if(!['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.key))return;e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;const a=visible[(visible.indexOf(e.target)+step+visible.length)%visible.length];a.focus();selectFilm(a)};
  new IntersectionObserver(([e])=>{if(!e.isIntersecting)film.pause()}).observe($('#screen'));
  film.onended=resetPlayer;
- $('#playReel').addEventListener('click',()=>film.pause());
+ $('#playReel')?.addEventListener('click',()=>film.pause());
  const book=$('.collection'),pages=all('.spread'),mark=$('.line span');
  const progress=()=>{let v=book.scrollLeft/Math.max(1,book.scrollWidth-book.clientWidth);mark.style.transform='translateX('+Math.min(300,Math.max(0,v*300))+'%)'};
  book.addEventListener('scroll',progress,{passive:true});
@@ -148,6 +151,8 @@ if(field){
  $('#search button').onclick=()=>{$('#search').hidden=true;field.value='';filter();$('#openSearch').focus()};
  field.oninput=filter;field.onkeydown=e=>{if(e.key==='Escape')$('#search button').click()};
  $('#empty button').onclick=()=>{category='all';field.value='';filter()};
+}
+if($('#hero')){
  const hero=$('#hero'),slide=$('#slide'),feature=$('#feature'),strip=all('.strip button');let current=0;
  function select(i){
  current=(i+strip.length)%strip.length;
@@ -174,7 +179,7 @@ if(field){
 }
 if($('#film')){
  const player=$('#film'),btn=$('#startFilm');
- btn.onclick=()=>{btn.hidden=true;player.controls=true;player.play().catch(()=>{if(player.error){btn.hidden=false;btn.textContent='播放失败，请访问下方原发布页'}})};
+ btn.onclick=()=>{btn.hidden=true;player.controls=true;player.play().catch(()=>{if(player.error){btn.hidden=false;btn.textContent='播放失败，点击重试'}})};
  if(location.hash==='#play'){player.scrollIntoView({block:'center',behavior:'instant'});btn.click()}
 }
 if($('#lightbox')){
@@ -218,3 +223,23 @@ function arrange(){
 if($('#lightbox'))addEventListener('resize',arrange)
 
 
+
+if(!reduced && 'IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){
+   observer.unobserve(e.target);
+   e.target.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.16,1,.3,1)'})
+  }
+ });
+ all('.picks,.about,.services article').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight)observer.observe(el)})
+}
+
+all('[data-consult]').forEach(a=>a.onclick=e=>{
+ const box=$('#brief');
+ if(!box.showModal)return;
+ e.preventDefault();
+ const option=all('#brief input').find(r=>r.value===a.dataset.consult);
+ if(option)option.checked=true;
+ $('#begin').click();
+ box.addEventListener('close',()=>a.focus({preventScroll:true}),{once:true})
+});
