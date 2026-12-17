@@ -1,8 +1,5 @@
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
- const email=$('.email');
- document.addEventListener('click',e=>{if(email.open&&!email.contains(e.target))email.open=false});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&email.open){email.open=false;email.querySelector('summary').focus()}});
  const mail=$('#mail'),address=mail.textContent.trim(),brief=$('#brief'),idea=$('#idea'),theme=$('#theme');
  const choice=()=>brief.querySelector('input[name="service"]:checked');
  let timer;
@@ -35,11 +32,13 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],re
   }
   update()
  }
- $('#begin').onclick=e=>{
+ const openBrief=e=>{
   if(!brief.showModal)return;
   e.preventDefault();change();brief.showModal();brief.scrollTop=0;
   $('#dismiss').focus({preventScroll:true})
  };
+ all('.talk,#begin').forEach(b=>b.onclick=openBrief);
+ if(location.hash==='#contact'&&!$('#begin'))$('.talk').click();
  $('#dismiss').onclick=()=>brief.close();
  brief.addEventListener('click',e=>{
   if(e.target!==brief)return;
@@ -54,10 +53,10 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],re
  }
  $('#copyBrief').onclick=async()=>{
   const {title,body}=draft(),text=title+'\n\n'+body;
-  if(await copyText(text))message('需求已复制，请发送至 ');
-  else{const box=$('#manual');box.hidden=false;box.value=text;message('请手动复制后发送至 ');box.focus();box.select()}
+  if(await copyText(text))message('需求已复制，请粘贴到邮件中。');
+  else{const box=$('#manual');box.hidden=false;box.value=text;message('请选择下方内容并复制。');box.focus();box.select()}
  };
- $('#compose').onclick=()=>{update();message('若邮箱未打开，请复制需求发送至 ')};
+ $('#compose').onclick=()=>{update();message('若邮箱未打开，请复制需求并手动发信。')};
 }
 
 function swipe(el,fn){let start;el.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});el.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;if(Math.abs(dx)>65&&Math.abs(dx)>1.6*Math.abs(dy)&&window.visualViewport?.scale===1)fn(dx<0?1:-1)},{passive:true})}
@@ -89,7 +88,7 @@ function playFilm(){
  const a=active,v=$('#movie');if(!a)return;
  const screen=$('#screen');
  if(!v.hidden){v.paused?v.play().catch(()=>{}):v.pause();return}
- $('#reel video')?.pause();
+
  v.poster=$('#cover').src;v.src=a.dataset.video;v.hidden=false;
  $('.stop').hidden=false;$('#start').hidden=true;screen.classList.add('playing');
  v.play().catch(()=>{if(v.error&&active===a){resetPlayer();$('#now').textContent='载入失败，请在详情页打开原片'}})
@@ -108,7 +107,7 @@ if($('#movie')){
  list.onkeydown=e=>{if(!['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.key))return;e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;const a=visible[(visible.indexOf(e.target)+step+visible.length)%visible.length];a.focus();selectFilm(a)};
  new IntersectionObserver(([e])=>{if(!e.isIntersecting)film.pause()}).observe($('#screen'));
  film.onended=resetPlayer;
- $('#playReel')?.addEventListener('click',()=>film.pause());
+
  const book=$('.collection'),pages=all('.spread'),mark=$('.line span');
  const progress=()=>{let v=book.scrollLeft/Math.max(1,book.scrollWidth-book.clientWidth);mark.style.transform='translateX('+Math.min(300,Math.max(0,v*300))+'%)'};
  book.addEventListener('scroll',progress,{passive:true});
@@ -158,11 +157,11 @@ if($('#hero')){
  current=(i+strip.length)%strip.length;
  const item=strip[current];
  strip.forEach(b=>b.setAttribute('aria-pressed',b===item));
- hero.classList.toggle('alt',!!current);
+ hero.classList.toggle('alt',!!current);$('.down').hidden=!!current;
  slide.style.opacity=0;feature.hidden=!current;if(current){slide.src=item.firstElementChild.src;slide.style.opacity=1}
  if(current){
  let image=new Image();image.onload=()=>{if(strip[current]!==item)return;slide.src=image.src;slide.alt=item.getAttribute('aria-label');slide.style.opacity=1};image.src='p'+item.dataset.id+'.webp';
- feature.textContent=item.getAttribute('aria-label')+' ↗';feature.href='visual.html#p'+item.dataset.id
+ feature.textContent='查看原图 ↗';feature.href='visual.html#p'+item.dataset.id
  }
  }
  strip.forEach((b,i)=>b.onclick=()=>select(i));swipe(hero,d=>select(current+d));
@@ -171,11 +170,6 @@ if($('#hero')){
  const move=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{const p=Math.min(1,Math.max(0,scrollY/hero.offsetHeight));canvas.style.transform='translate3d(0,'+p*10+'%,0) scale('+(1+p*.035)+')';tick=false})}};
  addEventListener('scroll',move,{passive:true});move()
  }
- const reel=$('#reel'),clip=$('#reel video'),chapters=all('#chapters button'),link=$('#reelLink');
- function cue(){let index=Math.min(7,Math.floor(clip.currentTime/2));let part=chapters[index];if(part.classList.contains('on'))return;chapters.forEach(b=>b.classList.toggle('on',b===part));link.href=part.dataset.id+'.html#play';link.textContent=part.getAttribute('aria-label')+'　观看全片 ↗'}
- $('#playReel').onclick=()=>{reel.showModal();clip.currentTime=0;cue();clip.play().catch(()=>{})};
- chapters.forEach((a,k)=>a.onclick=()=>{clip.currentTime=k*2;cue();clip.play().catch(()=>{})});
- clip.ontimeupdate=cue;reel.oncancel=reel.onclose=()=>clip.pause();
 }
 if($('#film')){
  const player=$('#film'),btn=$('#startFilm');
@@ -240,6 +234,65 @@ all('[data-consult]').forEach(a=>a.onclick=e=>{
  e.preventDefault();
  const option=all('#brief input').find(r=>r.value===a.dataset.consult);
  if(option)option.checked=true;
- $('#begin').click();
+ $('.talk').click();
  box.addEventListener('close',()=>a.focus({preventScroll:true}),{once:true})
 });
+{
+ const buttons=all('.choices button');
+ buttons.forEach((btn,index)=>btn.onclick=()=>{
+  buttons.forEach((b,i)=>{
+   const selected=i===index;
+   b.setAttribute('aria-expanded',selected);
+   b.nextElementSibling.hidden=!selected;
+   const panel=document.getElementById(b.getAttribute('aria-controls'));
+   panel.hidden=!selected;
+   if(selected&&!reduced)panel.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})
+  })
+ });
+}
+function onView(el,play,stop){
+ if(reduced||!('IntersectionObserver' in window))return;
+ let visible=false;
+ function sync(){visible&&!document.hidden?play():stop()}
+ const o=new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.45;sync()},{threshold:[0,.45]});
+ o.observe(el);document.addEventListener('visibilitychange',sync)
+}
+for(const panel of all('.chart')){
+ const records=[[80,'产品展示','评论里，大家最关心材质'],[140,'材质特写','整理关于使用场景的问题'],[176,'使用场景','对比不同场景的反馈'],[218,'日常实测','挑出有代表性的提问'],[173,'细节问答','检查开头是否讲清重点'],[281,'拍摄过程','把高频问题拍成花絮'],[326,'幕后花絮','根据评论，策划下期答疑']];
+ const dots=[...panel.querySelectorAll('.bars button')],value=panel.querySelector('output');
+ let tick=0,seq=0,played=false;
+ const stop=()=>{clearInterval(seq);cancelAnimationFrame(tick)};
+ function choose(i,animate){
+  cancelAnimationFrame(tick);
+  const [n,topic,text]=records[i],start=performance.now(),prev=Number(value.textContent);
+  dots.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  panel.querySelector('.topic span').textContent=topic;panel.querySelector('.topic strong').textContent=text;
+  function paint(now){const t=Math.min(1,Math.max(0,(now-start)/280));value.textContent=Math.round(prev+(n-prev)*t*(2-t));if(t<1)tick=requestAnimationFrame(paint)}
+  if(animate&&!reduced)tick=requestAnimationFrame(paint);else value.textContent=n
+ }
+ dots.forEach((dot,i)=>dot.onclick=()=>{played=true;stop();choose(i,true)});
+ onView(panel,()=>{
+  if(played)return;played=true;
+  let i=0;choose(i,false);
+  seq=setInterval(()=>{choose(++i,true);if(i===6)clearInterval(seq)},655)
+ },()=>{stop();if(played)choose(6,false)})
+}
+for(const panel of all('.tool')){
+ const frames=[['已选','已选','已选'],['09:30','12:00','18:30'],['已发布','已发布','已发布']];
+ const steps=[...panel.querySelectorAll('.steps button')],states=[...panel.querySelectorAll('.queue b')];
+ let ticks=[],played=false;
+ function stop(){ticks.forEach(clearTimeout);ticks=[]}
+ function stage(i){
+  panel.dataset.stage=i;
+  steps.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  states.forEach((el,k)=>{
+   el.textContent=frames[i][k];
+   if(!reduced)el.parentElement.animate([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:430,delay:k*95,easing:'ease-out',fill:'backwards'})
+  });
+ }
+ function run(){stop();played=true;stage(0);ticks=[setTimeout(()=>stage(1),1510),setTimeout(()=>stage(2),3300)]}
+ steps.forEach((b,i)=>b.onclick=()=>{played=true;stop();stage(i)});
+ panel.querySelector('.again').onclick=run;
+ onView(panel,()=>{if(!played)run()},stop)
+}
+
