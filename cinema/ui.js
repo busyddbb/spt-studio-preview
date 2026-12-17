@@ -1,11 +1,62 @@
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let noticeTimer;
-$('#copy').onclick=async()=>{
- const notice=$('#notice');
- try{await navigator.clipboard.writeText($('#mail').href.slice(7));notice.textContent='已复制'}
- catch{const range=document.createRange();range.selectNodeContents($('#mail'));getSelection().removeAllRanges();getSelection().addRange(range);notice.textContent='请复制已选地址'}
- clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.textContent='',2700)
-};
+{
+ const mail=$('#mail'),address=mail.textContent.trim(),brief=$('#brief'),idea=$('#idea'),theme=$('#theme');
+ const choice=()=>brief.querySelector('input[name="service"]:checked');
+ let timer;
+ async function copyText(s){
+  try{await navigator.clipboard.writeText(s);return true}catch{return false}
+ }
+ $('#copy').onclick=async()=>{
+  const ok=await copyText(address);
+  if(!ok){const range=document.createRange();range.selectNodeContents(mail);getSelection().removeAllRanges();getSelection().addRange(range)}
+  $('#notice').textContent=ok?'已复制':'请复制已选地址';
+  $('#copy').classList.toggle('copied',ok);
+  clearTimeout(timer);timer=setTimeout(()=>{$('#notice').textContent='';$('#copy').classList.remove('copied')},2200)
+ };
+ function draft(){
+  const type=choice().value;
+  const title='项目咨询｜'+type;
+  const body=['SPT Studio，你好！','','我想咨询'+type+'。',idea.value.trim(),'希望交付时间：'+$('#timeline').value,'','期待回复，谢谢！'].filter((t,i)=>i!==3||t).join('\r\n');
+  return {title,body}
+ }
+ function update(){
+  const {title,body}=draft();
+  $('#compose').href='mailto:'+address+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+  $('#help').hidden=true;$('#manual').hidden=true
+ }
+ function change(){
+  const item=choice();
+  if(theme.getAttribute('src')!==item.dataset.art){
+   theme.src=item.dataset.art;idea.placeholder=item.dataset.hint;
+   if(!reduced)theme.animate([{opacity:.65,transform:'scale(1.05)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
+  }
+  update()
+ }
+ $('#begin').onclick=e=>{
+  if(!brief.showModal)return;
+  e.preventDefault();change();brief.showModal();brief.scrollTop=0;
+  $('#dismiss').focus({preventScroll:true})
+ };
+ $('#dismiss').onclick=()=>brief.close();
+ brief.addEventListener('click',e=>{
+  if(e.target!==brief)return;
+  const r=brief.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)brief.close()
+ });
+ all('#brief input').forEach(el=>el.onchange=change);
+ idea.oninput=update;$('#timeline').onchange=update;
+ function message(s){
+  $('#help').hidden=false;$('#feedback').textContent=s;
+  $('#help').scrollIntoView({block:'nearest',behavior:'instant'})
+ }
+ $('#copyBrief').onclick=async()=>{
+  const {title,body}=draft(),text=title+'\n\n'+body;
+  if(await copyText(text))message('需求已复制，请发送至 ');
+  else{const box=$('#manual');box.hidden=false;box.value=text;message('请手动复制后发送至 ');box.focus();box.select()}
+ };
+ $('#compose').onclick=()=>{update();message('若邮箱未打开，请复制需求发送至 ')};
+}
+
 function swipe(el,fn){let start;el.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});el.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;if(Math.abs(dx)>65&&Math.abs(dx)>1.6*Math.abs(dy)&&window.visualViewport?.scale===1)fn(dx<0?1:-1)},{passive:true})}
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 let category='all',visible=[];
