@@ -49,3 +49,14 @@ body{font-size:14px;--pad:4vw;--hh:62px}header nav{left:55%;gap:2.5vw;font-size:
 .index[data-mix="1"] #play,.index[data-mix="3"] #play{background:var(--lime)}
 @media(max-width:760px){html[lang=en] #play{left:38%;font-size:5vw}html[lang=en] header nav{font-size:2.75vw}.index[data-mix="2"] .face,.index[data-mix="4"] .face{left:5%}.base button{padding:7px 12px}}
 @media(min-width:761px) and (max-width:1020px){header nav{font-size:14px}}
+.face{isolation:isolate}
+.face div{inset:-20%;z-index:-1}
+.face b{display:none}
+.face:before{content:"";position:absolute;inset:0;background:center/contain no-repeat url(fenchang.svg)}
+.face i,.face i+i{width:22%;height:27%;left:26%;top:42%;background:white;border:0;box-shadow:0 0 0 max(1.8px,.31vw) #11100e;transform:rotate(7deg);animation:blink 6s infinite}
+.face i+i{left:52%}
+.face i:before{width:69%;height:77%;background:#11100e;translate:var(--x,6%) var(--y,0%)}
+.title .face{width:15vw;top:17%}.poster .face{top:6%}
+@keyframes blink{0%,45%,49%,100%{scale:1}47%{scale:1 .05}}
+@media(max-width:760px){.poster .face{width:29vw;top:14%}.title .face{top:23%}}
+@media(prefers-reduced-motion:reduce){.face i:before{translate:0}}
