@@ -44,10 +44,10 @@ if($('#hero')){
 }
 for(const controls of $$('[data-pause]')){
  const root=$(controls.dataset.pause),projects=root.matches('.projectsRoll'),rows=$$('.roll',root),all=projects?null:$('#allLogos');
- let held=false,visible=false;
+ let held=false,visible=false,initialized=false;
  const animate=()=>{root.classList.toggle('hold',!visible||held||document.hidden);controls.classList.toggle('paused',held);controls.setAttribute('aria-label',(held?'继续':'暂停')+(projects?'作品':'品牌')+'滚动')};
  const configure=()=>{
-  const move=!reduced.matches&&!(projects&&narrow.matches)&&!root.classList.contains('all');
+  const move=initialized&&!reduced.matches&&!(projects&&narrow.matches)&&!root.classList.contains('all');
   controls.hidden=!move;
   for(const row of rows){
    const first=$('.track',row);
@@ -60,7 +60,7 @@ for(const controls of $$('[data-pause]')){
  };
  if(all)all.onclick=()=>{const show=root.classList.toggle('all');all.setAttribute('aria-expanded',String(show));all.textContent=show?'− 收起品牌':'+ 全部品牌';configure();if(!show)root.scrollIntoView({block:'center'})};
  controls.onclick=()=>{held=!held;animate()};
- new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;animate()},{rootMargin:'200px'}).observe(root);
+ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!initialized){initialized=true;configure()}else animate()},{rootMargin:'200px'}).observe(root);
  document.addEventListener('visibilitychange',animate);
  narrow.addEventListener('change',configure);reduced.addEventListener('change',configure);configure();
 }
