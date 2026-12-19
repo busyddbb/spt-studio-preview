@@ -1,0 +1,87 @@
+#depth #contact.corporate{display:grid;grid-template-columns:32% 1fr;gap:4%;padding:72px 6vw 60px;align-items:center;background:radial-gradient(ellipse 47% 145% at 9% 100%,#693fa8aa,transparent),linear-gradient(116deg,#22113f,#100b21 70%);border-top:1px solid #ffffff28;color:#fff;border-radius:var(--lip,48px) var(--lip,48px) 0 0}
+#depth #contact.corporate .directory{grid-template-columns:1fr 1fr minmax(185px,1.47fr);gap:2.8vw;align-items:start;position:relative;padding-top:20px}
+#contact .directory .identity{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0;padding:0 0 22px;color:#c9c0e1;border-bottom:1px solid #eee5ff33}
+#contact .directory .brand{color:white;margin:0}
+#depth #contact.corporate #metal{width:100%;height:auto;aspect-ratio:1.68;display:grid;place-items:center;position:relative;inset:auto;margin:0;isolation:isolate;outline-offset:3px;overflow:hidden;z-index:0;touch-action:pan-y}
+#depth #metal:before{inset:13% 10%;background:radial-gradient(ellipse,#ad74ff7d,transparent 70%);filter:blur(24px)}
+#depth #metal img{width:90%;height:auto;object-fit:contain;filter:brightness(0) invert(1)}
+#metal.painted img{visibility:hidden}
+#contact .directory :is(.networks,.sitemap)>:is(a,button),#depth #contact.corporate #mail,#depth #contact.corporate #copy{color:#d4cce9}
+#contact .networks :is(a,button){gap:9px;min-height:37px}
+#contact .networks i{color:#c8b9ed}
+#contact .networks svg{width:19px}
+.redicon{font:bold 8px/19px sans-serif;background:#ebe2ff;color:#291640;padding:0 2px;border-radius:5px;white-space:nowrap}
+#depth #contact.corporate select{background:#ffffff0d;color:#fff;border-color:#ffffff4a}
+#contact option{background:#201432;color:white}
+#depth #contact.corporate #copy{color:#c1acff}
+#contact.corporate .directory :is(a,button):hover,footer a:hover{color:white}
+#contact .business [role=status]{color:#dfd3ff}
+#contact .business>div{gap:4px 12px}
+footer{background:#100b21;color:#b8b0ca}
+footer:before{background:#e7e2ff2e}
+footer .altLang{margin-left:auto}
+#depth #works .piece{display:block}
+#showroom{position:relative}
+#deck{position:relative;width:100%;height:clamp(255px,35vw,630px);cursor:grab;touch-action:pan-y;outline-offset:2px;overflow:hidden}
+#deck:active{cursor:grabbing}
+#deck:before{content:'';position:absolute;inset:78% 21% 0;background:radial-gradient(ellipse,#4b28734f,transparent 69%);filter:blur(16px)}
+.deckNav{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:8px}
+.deckNav button{width:44px;height:44px;border:1px solid #20163842;border-radius:50%;font-size:19px;line-height:1;padding:0;display:grid;place-items:center}
+.deckNav button:hover{background:#231633;color:white}
+.deckNav .openWork{width:auto;min-width:180px;height:auto;border:0;display:flex;justify-content:center;gap:10px;font-size:16px;padding:12px 10px;border-radius:20px}
+.openWork i{font-style:normal}
+.meter{display:flex;gap:5px;justify-content:center;margin:19px 0 40px}
+.meter i{width:11px;height:3px;border-radius:3px;background:#281c4327;transition:.35s}
+.meter i.active{width:27px;background:#452375}
+.deck-on .grid:not(.all){display:none!important}
+#depth #works.deck-on #expand{margin:25px auto 0}
+#depth #works #showroom[hidden]{display:none}
+#depth #works.deck-on .switch{margin-bottom:12px}
+#tools{position:relative}
+#spectrum{position:absolute;right:6vw;width:39vw;height:clamp(80px,10vw,176px);top:clamp(65px,7.7vw,150px);touch-action:pan-y}
+html[lang=en] #spectrum{width:30vw}
+#lens{position:absolute;inset:0;pointer-events:none;z-index:1}
+#visual #watch{z-index:2}
+#depth #visual>img{pointer-events:auto}
+#triptych{perspective:1000px;overflow:visible!important}
+#triptych img{transition:transform .5s;cursor:zoom-in}
+#triptych img:focus-visible{outline:3px solid #51358e}
+#triptych img:hover{transform:rotateY(-7deg) translateZ(28px)}
+#depth #contact #metal canvas,#deck canvas,#spectrum canvas,#lens canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:1080px){#depth #contact.corporate{grid-template-columns:26% 1fr;gap:3%}}
+@media(max-width:900px){
+#depth #contact.corporate{display:block;padding:26px 6vw 28px}
+#depth #contact.corporate #metal{width:min(82vw,400px);margin:auto;aspect-ratio:2.25}
+#depth #contact.corporate .directory{grid-template-columns:1fr 1fr;gap:21px 8%;padding-top:16px}
+#contact .directory .business{border-color:#ffffff30}
+#depth #contact.corporate select{margin:5px 0 8px}
+#contact .directory .identity{padding-bottom:15px}
+}
+@media(max-width:700px){
+#depth #works.deck-on #deck{height:68vw;max-height:330px;width:100vw;left:-6vw}
+#spectrum,html[lang=en] #spectrum{position:relative;inset:auto;width:100%;height:25vw;margin:-18px 0 10px}
+#depth .deckNav{gap:9px;margin:0}
+.deckNav .openWork{min-width:0;width:55%;font-size:14px}
+.meter{margin:14px 0 26px}
+#depth #contact.corporate .directory{padding-top:8px}
+footer{flex-wrap:wrap;gap:0 12px}
+footer div{flex-basis:100%;margin-top:14px}footer .altLang{margin:0 auto 0 0}footer a{padding:12px 0}
+#depth #contact.corporate{background:radial-gradient(ellipse at 50% 9%,#59288888,transparent 41%),#100b21}
+}
+
+#spray3D{z-index:1}
+#contact .agencyName{font-size:14px;font-weight:500;color:#fff}
+#contact .identity>div:last-child{flex-shrink:0}
+#contact .directory .identity{gap:20px}
+#depth #contact.corporate .directory{padding-top:0}
+#depth #works .piece{color:#fff}
+#depth #contact.corporate #metal{border:0}
+#contact .directory .networks a i{font-style:normal}
+#contact .directory .networks a:first-of-type{gap:7px}
+#depth #contact.corporate{padding-block:54px 44px}
+#contact .business h3,#contact .networks h3,#contact .sitemap h3{font-weight:550}
+@media(max-width:900px){#depth #contact.corporate{padding-block:22px 21px}#contact .agencyName{font-size:13px}#contact .identity>div:last-child{font-size:11px}#depth #contact.corporate .directory{padding-top:14px}}
+@media(max-width:355px){#contact .agencyName{display:block}}
+@media(min-width:701px){#works .deckNav{margin-top:-.5vw}#depth #works h2{margin-bottom:2vw}#depth #works.deck-on .switch{margin-bottom:0}}
+
+#spectrum{cursor:crosshair}#top #spray3D{pointer-events:none}
