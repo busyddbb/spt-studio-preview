@@ -1,0 +1,50 @@
+#depth #drift{height:clamp(55px,12svh,138px);padding:0}
+#depth #contact.corporate #mail{display:inline-flex;align-items:center;gap:20px;border:1px solid #dcc9ff73;border-radius:36px;color:white;line-height:1.4;padding:12px 22px;white-space:nowrap}
+#depth #contact.corporate #mail:hover{background:#efe6ff;color:#1b1137;text-decoration:none}
+#contact .directory .business{display:block}
+#brief{width:min(880px,94vw);max-height:92dvh;margin:auto;border:1px solid #ffffff35;border-radius:25px;background:#17102a;overscroll-behavior:contain;box-shadow:0 35px 110px #050216a6}
+#brief::backdrop{background:#080518ac;backdrop-filter:blur(8px)}
+#brief[open]{animation:openBrief .28s ease-out}
+@keyframes openBrief{from{opacity:.35;transform:translateY(12px) scale(.98)}}
+.brief-layout{display:grid;grid-template-columns:33% 1fr}
+.brief-art{position:relative;isolation:isolate;background:#251841}
+.brief-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.brief-art:after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,#13082488,transparent 50%,#12062268)}
+.brief-art .brand{position:absolute;top:26px;left:24px;z-index:1}
+.brief-content{padding:30px 34px 22px;min-width:0}
+.brief-head,.brief-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#briefTitle{font-size:27px;line-height:1.3;font-weight:600;letter-spacing:-.025em;margin:0}
+#dismiss{width:40px;height:40px;background:#ffffff0f;border-radius:50%;font-size:23px;line-height:1}
+#brief fieldset{min-width:0;margin:20px 0 0;border:0;padding:0}
+#brief legend,#brief label{display:block;font:inherit;font-size:14px;letter-spacing:0;color:#eee7fa;padding:0}
+#brief legend,#brief .brief-content>label{margin:16px 0 8px;color:#c8bddb;font-size:13px}
+#brief legend{margin-top:0}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.topics label{position:relative;cursor:pointer}
+.topics input{position:absolute;opacity:0;width:1px;height:1px}
+.topics span,#brief :is(select,textarea),.brief-actions>*{border-radius:11px;border:1px solid #ffffff30;background:#ffffff05;color:inherit}
+.topics span{display:flex;min-height:43px;height:100%;align-items:center;justify-content:center;text-align:center;padding:7px 3px;font-size:14px}
+.topics input:checked+span{background:#dac7ff;color:#25123c;border-color:transparent;font-weight:600}
+.topics input:focus-visible+span,.topics span:hover{outline:1px solid #e2c9ff}
+#brief :is(select,textarea){display:block;padding:11px 13px;font:inherit;font-size:15px;width:100%;outline-color:#dfbcff;resize:vertical;color-scheme:dark}
+#brief textarea::placeholder{color:#ada1bf}
+#brief option{background:#1b112c}
+.brief-actions{margin-top:22px}
+.brief-actions>*{flex:1;padding:12px 4px;text-align:center;font-size:15px}
+.brief-actions #compose{background:#f4efff;color:#201230;font-weight:600}
+.brief-actions #compose:hover{background:#dfcaff}
+#briefFeedback{font-size:12px;margin:10px 0 0;color:#bcb2d0}
+@media(max-width:760px){
+.brief-layout{display:block}.brief-art{height:clamp(76px,16svh,132px)}.brief-art img{object-position:50% 40%}
+.brief-art .brand{top:18px;left:18px;font-size:13px}.brief-art .brand i{width:42px}
+.brief-content{padding:17px 17px 18px}#briefTitle{font-size:22px}
+#brief fieldset{margin-top:12px}#brief .brief-content>label{margin-top:12px}
+.topics span{font-size:13px;min-height:40px}
+html[lang=en] .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#brief :is(select,textarea){font-size:16px;padding:8px 10px}
+.brief-actions{margin-top:15px}
+#brief{border-radius:20px}
+}
+@media(max-width:366px){.topics span{font-size:12px}.brief-content{padding:14px 12px}.topics{gap:5px}}
+@media(max-height:715px) and (max-width:760px){.brief-art{display:none}}
+@media(prefers-reduced-motion:reduce){#brief[open]{animation:none}}
