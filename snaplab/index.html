@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SPT Studio 互动作品集 · 即影实验室</title>
+  <meta name="theme-color" content="#b8d7e8">
+  <meta name="description" content="浏览 SPT Studio 的商业摄影、品牌短片与 AI 创意作品。拖动取景，切换滤镜，把喜欢的画面做成相纸和拼贴。">
+  <link rel="icon" href="spt.svg">
+  <link rel="preload" as="image" href="media/27.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="desk.css">
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="stock.js"></script>
+  <script defer src="optics.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+    <symbol id="album" viewBox="0 0 24 24"><rect x="6" y="3" width="15" height="17" rx="2"/><path d="M6 15h15M3 6 1.7 6.3l.9 14.3Q2.7 22 4.4 22H16"/><circle cx="16.5" cy="7.5" r="1.25"/><path d="M6.5 13l4-4 4 4 2-2 4 4"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9.1 9a3 3 0 0 1 6 0c0 2.7-3.1 2.5-3.1 5M12 17.3h.01" stroke-width="2"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2zM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="aperture" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5"/><g id="leaves"><path d="M22.75 4.3l-6.75 11.7" transform="translate(-3.1 -.9)"/></g></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M2 8q0-2 2-2h3l1.5-2.5h7L17 6h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z"/><circle cx="12" cy="12.7" r="4.3"/><path d="M19 9h.01"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="filters" viewBox="0 0 32 32"><circle cx="16" cy="11" r="8.2"/><circle cx="10.4" cy="20.5" r="8.2"/><circle cx="21.6" cy="20.5" r="8.2"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5.5 3 21 12 5.5 21Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4v16M17 4v16" stroke-width="5" stroke-linecap="butt"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><circle cx="8.2" cy="12" r="6.5"/><circle cx="15.8" cy="12" r="6.5"/><path d="m12 8-1 8m2-6-1 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 13 12h3l-3-3m0 6 3-3M3 18h2q2 0 4.5-3.5M14 8q1.5-2 4-2h3l-3-3m0 6 3-3"/></symbol>
+    <symbol id="rotate" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M3 21l4.3-1L21 6.3 17.7 3 4 16.7 3 21ZM14 6.7 17.3 10"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M12 11v6M12 7.5v.1" stroke-width="2.2"/></symbol>
+    <symbol id="hand" viewBox="0 0 24 24"><path d="M7 13V4.7a1.7 1.7 0 0 1 3.4 0V11 2.8a1.7 1.7 0 0 1 3.4 0V11 4a1.7 1.7 0 0 1 3.4 0V11 6.8a1.7 1.7 0 0 1 3.4 0V15c0 9-10 10-14 5l-5-7c-.7-1.3.4-3 2-2.1L7 14z"/></symbol>
+  </svg>
+  <header>
+    <div class="identity"><img alt="SPT" src="spt.svg"><span>即影实验室<small>SNAP LAB</small></span></div>
+    <nav aria-label="作品互动">
+      <button id="audioToggle" aria-label="关闭快门音效" aria-pressed="true" title="快门音效"><svg><use href="#sound"/></svg></button>
+      <button id="guide" title="交互指南" aria-label="交互指南"><svg><use href="#help"/></svg><span>玩法</span></button>
+      <button id="about" aria-label="关于 SPT"><span>关于 SPT</span><svg><use href="#info"/></svg></button>
+      <button id="openAlbum"><svg><use href="#album"/></svg>相册 <b id="savedCount">00</b></button>
+    </nav>
+  </header>
+  <main class="stage" aria-label="SPT Studio 互动作品集">
+    <div class="set">
+      <div id="props">
+        <button class="paper-stack" aria-label="拿起照片" title="查看样片">
+          <span class="back-print"><img alt=""></span>
+          <span class="front-print"><img alt=""><i>Windy day</i></span>
+        </button>
+        <div class="strap" aria-hidden="true">
+          <svg viewBox="0 0 440 530" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="cord" d="M42 67 C132 33 95 195 221 155 C335 118 415 169 381 281 C346 402 173 432 163 332 C153 239 292 255 281 193 C275 146 174 221 127 152 C95 106 113 58 42 69"/>
+              <filter id="braid" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="height"/>
+                <feSpecularLighting in="height" surfaceScale="6" specularConstant=".65" specularExponent="5" lighting-color="#ffde98" result="shine">
+                  <feDistantLight azimuth="230" elevation="48"/>
+                </feSpecularLighting>
+                <feComposite in="shine" in2="SourceAlpha" operator="in" result="spec"/>
+                <feComposite in="SourceGraphic" in2="spec" operator="arithmetic" k2="1" k3="1"/>
+              </filter>
+              <pattern id="threads" width="6.2" height="6.2" patternUnits="userSpaceOnUse" patternTransform="rotate(39)">
+                <path d="M0 0v6.2M3.1 0v6.2" stroke="#6f200a" opacity=".58" stroke-width="1.15"/>
+                <path d="M1.55 0v6.2M4.65 0v6.2" stroke="#ffffce" opacity=".47" stroke-width="1.05"/>
+              </pattern>
+            </defs>
+            <g fill="none" stroke-linecap="round">
+              <path d="M-8 62Q22 47 70 72Q33 97 -8 87" stroke="#222" stroke-width="5.2"/>
+              <use href="#cord" stroke="#a9330f" stroke-width="17"/>
+              <use href="#cord" stroke="#fb4810" stroke-width="15.4" filter="url(#braid)"/>
+              <use href="#cord" stroke="url(#threads)" stroke-width="16"/>
+              <use href="#cord" stroke="#ffdd8c" stroke-width="12.5" stroke-dasharray=".95 2.8" opacity=".36"/>
+            </g>
+          </svg>
+          <i class="ferrule"></i>
+        </div>
+        <button id="canister" aria-label="随机换景和滤镜" title="随机换景和滤镜">
+          <span class="film-end"></span><span class="roll-core"></span>
+          <span class="film-tin">
+            <span class="film-label"><b>FILM</b><i>COLOR</i><strong>400</strong><small>36 EXP.</small><em></em></span>
+          </span>
+        </button>
+      </div>
+      <section class="camera" aria-label="作品取景操作区">
+        <div class="case-shadow"></div>
+        <div class="crown crown-left"></div>
+        <div class="crown crown-right"></div>
+        <div class="exit-slot"></div>
+        <div class="lug"></div>
+        <div class="chassis"></div>
+        <div class="plate">
+          <div class="frame-info"><span class="stripe"></span><span id="sceneLabel" aria-live="polite">美妆视觉　/　橙味一夏</span></div>
+          <div class="holes"></div><i class="screw s-one"></i><i class="screw s-two"></i>
+          <div class="bezel">
+            <div class="display">
+              <canvas id="finder" width="1200" height="800" tabindex="0" aria-label="相机取景器，拖动取景，滚轮变焦，空格拍照"></canvas>
+              <div id="hud" aria-hidden="true">
+                <div class="hud-nw"><svg><use href="#camera"/></svg><span id="number">01 / 24</span></div>
+                <div class="hud-ne">3:2 <i class="battery"></i></div>
+                <i class="corner nw"></i><i class="corner ne"></i><i class="corner se"></i><i class="corner sw"></i>
+                <i class="crosshair"></i>
+                <span class="hud-sw" id="filterText">原色</span>
+                <span class="hud-se" id="zoomText">1.0×</span>
+                <strong id="screenMessage"></strong>
+              </div>
+              <div id="blendBar" hidden>
+                <label for="balance">叠拍</label>
+                <input type="range" id="balance" min="8" max="92" value="50" aria-label="第一张底片的叠拍强度" title="调节两次曝光的比例">
+                <button id="unmix" aria-label="取消叠拍" title="取消叠拍"><svg><use href="#close"/></svg></button>
+              </div>
+              <input type="range" id="clipTime" min="0" max="1000" step="1" value="0" aria-label="拖动选取影片时刻" title="拖动选取影片时刻" hidden>
+              <button id="videoPlay" aria-label="暂停影片" hidden><svg><use href="#pause"/></svg></button>
+              <div class="flash"></div>
+            </div>
+            <i class="led"></i><span class="ready">READY</span>
+            <div id="frameMeter" aria-hidden="true"></div>
+            <button id="clean" aria-label="切换取景信息" title="切换取景信息" aria-pressed="true">DISP</button>
+          </div>
+          <div class="grip"></div>
+          <div class="control">
+            <div class="zoom">
+              <div class="rocker">
+                <button type="button" id="wide" aria-label="缩小" title="缩小"><svg><use href="#minus"/></svg></button>
+                <button type="button" id="tele" aria-label="放大" title="放大"><svg><use href="#plus"/></svg></button>
+              </div>
+              <span class="silk">变焦</span>
+            </div>
+            <div class="release">
+              <button type="button" id="shutter" aria-label="按快门，拍照" title="拍照 · 空格键"><svg><use href="#camera"/></svg></button>
+            </div>
+            <div class="dial" aria-label="色彩和镜头效果">
+              <div class="dial-track"></div>
+              <div id="positionRing"></div>
+              <div id="wheel" role="slider" aria-label="旋转拨盘切换滤镜" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" tabindex="0">
+                <span class="index-mark"></span>
+              </div>
+              <button id="cycle" aria-label="下一个滤镜" title="切换滤镜 · F"><svg><use href="#filters"/></svg><span>滤镜</span></button>
+            </div>
+            <div class="transport">
+              <button id="prev" title="上一景 · ←" aria-label="上一景"><svg class="reverse"><use href="#play"/></svg></button>
+              <button id="library" title="选景 · G" aria-label="选择场景"><svg><use href="#grid"/></svg></button>
+              <button id="next" title="下一景 · →" aria-label="下一景"><svg><use href="#play"/></svg></button>
+            </div>
+            <div class="transport-caption silk">切换场景</div>
+          </div>
+          <i class="screw s-three"></i><i class="screw s-four"></i>
+        </div>
+        <div class="callout"><span>按下快门</span>
+          <svg viewBox="0 0 130 81" fill="none"><path d="M128 16C92 2 66 6 59 18C44 46 95 34 77 23S22 32 7 73M4 55l2 19 19-10"/></svg>
+        </div>
+        <span class="paper-mouth"></span>
+      </section>
+    </div>
+    <h1 class="visually-hidden">SPT Studio 即影实验室</h1>
+  </main>
+  <footer>
+    <button id="reset" title="恢复原色与初始构图"><svg><use href="#rotate"/></svg>重置</button>
+    <div class="keys">
+      <span><svg><use href="#hand"/></svg>拖动取景</span>
+      <span><kbd>←</kbd><kbd>→</kbd> 换景</span>
+      <span><kbd>F</kbd> 滤镜</span>
+      <span><kbd>Space</kbd> 拍照</span>
+    </div>
+    <div class="mobile-hint">拖动取景 · 双指缩放</div>
+    <button id="lucky"><svg><use href="#shuffle"/></svg>随机</button>
+  </footer>
+  <dialog id="tray" aria-labelledby="title"></dialog>
+  <div role="status" aria-live="polite" id="notice"></div>
+  <noscript>请启用 JavaScript 浏览互动作品集。</noscript>
+</body>
+</html>
