@@ -1,5 +1,5 @@
 'use strict';
-// The personal workbench shares the filmstrip but owns its sources. Source
+// The personal workbench shares the dial but owns its sources. Source
 // pixels stay in this tab. Only an explicit "做相纸" writes to the local album.
 function mountPocket(){
   const app=one('#pocket'),viewer=one('#viewer'),surface=one('#viewport'),preview=one('#myImage');
@@ -15,7 +15,7 @@ function mountPocket(){
   const sampled=Optics.canvas(2,2),sampleCtx=sampled.getContext('2d',{alpha:false,willReadFrequently:true});
   const ratios=[0,1,4/5,3/2,9/16,16/9];
   let active=false,embedded=false,source=null,picture=null,ready=false,live=false,fromCamera=false;
-  let stream=null,ticket=0,revision=0,lastTime=-1,facing='environment',desiredFace='environment';
+  let stream=null,ticket=0,lastTime=-1,facing='environment',desiredFace='environment';
   let oldPlaying=false,oldLook=1,trigger=null,frameId=0,frameKind='',lastDraw=0;
   let zoom=1,px=.5,py=.5,busy=false,processing=false;
   const displayBox=one('.display'),quick=one('#quickAction'),fitKey=one('#fitCamera');
@@ -54,7 +54,7 @@ function mountPocket(){
   }
   function layout(inBody){
     embedded=inBody;
-    strip.peek(false);
+    dialUI.close();
     document.body.classList.toggle('own',embedded);
     document.body.classList.toggle('personal',!embedded);
     app.hidden=embedded;
@@ -82,7 +82,7 @@ function mountPocket(){
     trigger=document.activeElement;oldLook=state.mode;
     oldPlaying=src===video&&!video.paused;
     if(!video.paused)video.pause();
-    strip.peek(false);
+    dialUI.close();
     active=true;layout(true);updateClean();
     clearTimeout(noteTimer);one('#screenMessage').style.opacity='';
     try{history.pushState({snapEditor:true},'',location.href)}catch{}
@@ -92,7 +92,7 @@ function mountPocket(){
     ready=value;surface.hidden=!value;status.hidden=value;
     dock.inert=!value;one('.app-tools').hidden=!value;
     app.classList.toggle('pending',!value);
-    if(!value)app.classList.remove('live');
+    if(!value){app.classList.remove('live');dialUI.close()}
     take.disabled=save.disabled=flip.disabled=!value;
     keys();info();
   }
@@ -119,12 +119,11 @@ function mountPocket(){
     source=null;
   }
   function clearTiles(){
-    all('canvas',one('#frames')).forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));
     preview.width=preview.height=2;
   }
   function close(playAgain=true,fromHistory=false){
     if(!active||locked)return;
-    ++ticket;releaseStream();strip.peek(false);clearStill();clearTiles();tiny.width=tiny.height=2;
+    ++ticket;releaseStream();dialUI.close();clearStill();clearTiles();
     active=ready=busy=processing=embedded=false;grid.hidden=true;status.hidden=true;viewer.append(status);
     one('#showGrid').setAttribute('aria-pressed','false');
     app.hidden=true;app.classList.remove('live','pending');dock.inert=false;
@@ -141,7 +140,7 @@ function mountPocket(){
     // Reset the personal viewfinder surface and diffusion sample before
     // rendering the portfolio again, even when the aspect ratio is unchanged.
     finder.width=finder.width;backdrop.width=24;
-    look(oldLook,true);strip.invalidate();info();repaint();
+    look(oldLook,true);info();repaint();
     if(oldPlaying&&playAgain&&src===video&&!document.hidden)video.play().catch(videoUI);
     if(!fromHistory&&history.state?.snapEditor)history.go(history.state?.big?-2:-1);
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
@@ -156,8 +155,11 @@ function mountPocket(){
   };
   window.addEventListener('popstate',e=>{
     if(!active)return;
+    if(e.state?.snapEditor){
+      if(embedded===!!e.state.big){if(tray.open)closeTray();layout(!e.state.big)}
+      return;
+    }
     if(tray.open)closeTray();
-    if(e.state?.snapEditor){if(embedded===!!e.state.big)layout(!e.state.big);return}
     close(true,true);
   });
   function dimensions(){
@@ -189,7 +191,7 @@ function mountPocket(){
     if(full===true)ratio.value='0';
     one('#frameRatio').textContent=fitKey.textContent=ratio.selectedOptions[0].text;
     zoom=1;px=py=.5;pointers.clear();anchor=null;
-    revision++;info();fit();strip.queue(true);
+    info();fit();
   }
   function refreshControls(){
     setReady(true);app.classList.toggle('live',live);
@@ -199,7 +201,7 @@ function mountPocket(){
     flip.innerHTML=ico(live?'swap':'camera')+'<span>'+(live?'翻转':fromCamera?'重拍':'拍照')+'</span>';
     flip.title=live?'切换前后摄像头':'打开相机';
     one('#frameRatio').textContent=ratio.selectedOptions[0].text;
-    keys();info();revision++;fit();strip.invalidate();
+    keys();info();fit();
     if(embedded){
       foley('wind');autofocus();
       animate(finder,[{opacity:.25,filter:'blur(5px)'},{opacity:1,filter:'blur(0)'}],260);
@@ -207,23 +209,7 @@ function mountPocket(){
   }
   function draw(ctx,settings){
     if(!active||!ready||!source)return false;
-    const tmp=ctx.canvas;
-    if(tmp.closest('.sample')){
-      // Sample the same viewport as the editor, keeping the selected crop.
-      const [w,h]=dimensions(),f=Math.min(222/w,222/h);
-      const mini=smallFrame(Math.max(2,Math.round(w*f)),Math.max(2,Math.round(h*f)));
-      if(!Looks.render(mini,source,{...settings,x:px,y:py,zoom,full:true}))return false;
-      const k=Math.max(222/mini.canvas.width,148/mini.canvas.height);
-      const dw=mini.canvas.width*k,dh=mini.canvas.height*k;
-      ctx.drawImage(mini.canvas,(222-dw)*.5,(148-dh)*(w<h?.22:.44),dw,dh);return true;
-    }
     return Looks.render(ctx,source,{...settings,x:px,y:py,zoom,full:true});
-  }
-  const tiny=Optics.canvas(2,2),tinyCtx=tiny.getContext('2d',{alpha:false,willReadFrequently:true});
-  function smallFrame(w,h){
-    if(tiny.width!==w)tiny.width=w;
-    if(tiny.height!==h)tiny.height=h;
-    return tinyCtx;
   }
   const backdrop=Optics.canvas(24,16),backCtx=backdrop.getContext('2d',{alpha:false});
   function mountImage(ctx,canvas){
@@ -278,7 +264,7 @@ function mountPocket(){
       if(request!==ticket)return;
       if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>120000000)throw new Error('size');
       const canvas=imageCanvas(img,img.naturalWidth,img.naturalHeight);
-      show();releaseStream();strip.peek(false);setStill(canvas,camera);
+      show();releaseStream();dialUI.close();setStill(canvas,camera);
     }catch{
       if(request===ticket)toast('照片无法读取，请换用 JPG、PNG 或 WebP');
     }finally{URL.revokeObjectURL(url);if(request===ticket)processing=false}
@@ -363,7 +349,7 @@ function mountPocket(){
   async function openCamera(direction=desiredFace,switching=false){
     if(busy||locked||tray.open||document.hidden)return;
     const request=++ticket,previous=facing;
-    show();releaseStream();strip.peek(false);
+    show();releaseStream();dialUI.close();
     processing=false;
     returnStill.hidden=!picture;
     message(switching?'切换摄像头':'准备取景','请允许访问摄像头。照片在本机处理，不会上传。');
@@ -418,7 +404,7 @@ function mountPocket(){
       const [w,h]=bounding(feed.videoWidth,feed.videoHeight);
       const photo=Optics.canvas(w,h);
       readFrame(photo.getContext('2d',{alpha:false}),w,h);
-      ++ticket;releaseStream();strip.peek(false);setStill(photo,true,true);
+      ++ticket;releaseStream();dialUI.close();setStill(photo,true,true);
       if(!embedded){foley('snap');animate(one('.expose-flash'),[{opacity:.94},{opacity:0}],230)}
       return true;
     }catch{toast('无法拍照，请重试');return false}
@@ -432,7 +418,7 @@ function mountPocket(){
   window.addEventListener('pagehide',()=>{
     if(active&&(live||stream||!ready))pauseCamera();
   });
-  feed.addEventListener('resize',()=>{if(live&&ready){revision++;getSample();fit();strip.queue(true)}});
+  feed.addEventListener('resize',()=>{if(live&&ready){getSample();fit();}});
   one('#showGrid').onclick=()=>{
     grid.hidden=!grid.hidden;one('#showGrid').setAttribute('aria-pressed',String(!grid.hidden));
   };
@@ -445,13 +431,13 @@ function mountPocket(){
   };
   ratio.onchange=()=>{
     one('#frameRatio').textContent=ratio.selectedOptions[0].text;
-    reset();strip.queue(true);
+    reset();
   };
   function magnify(z){
     if(!ready||busy)return;
     zoom=limit(z,1,5);
     if(zoom===1&&ratio.value==='0')px=py=.5;
-    revision++;info();repaint();
+    info();repaint();
   }
   function pan(origin,dx,dy){
     if(!ready||!source||busy)return;
@@ -460,7 +446,7 @@ function mountPocket(){
     const maxX=state.mode===4?W*.78:frame.w-W,maxY=state.mode===4?H*.78:frame.h-H;
     if(maxX>.001)px=limit(origin.x-dx*3/maxX,0,1);
     if(maxY>.001)py=limit(origin.y-dy*2/maxY,0,1);
-    revision++;repaint();
+    repaint();
   }
   mag.onclick=()=>magnify(zoom<1.49?1.5:zoom<1.99?2:zoom<2.99?3:1);
   const pointers=new Map();
@@ -484,13 +470,14 @@ function mountPocket(){
     const a=current(),dx=a.x-anchor.x,dy=a.y-anchor.y;
     if(Math.abs(dx)+Math.abs(dy)<3&&!anchor.moved)return;
     anchor.moved=true;
+    if(dialUI.visible&&!a.distance){dialUI.stroke(anchor,dx/anchor.w,dy/anchor.h);return}
     if(a.distance&&anchor.distance>1)magnify(anchor.zoom*a.distance/anchor.distance);
     const frame=Optics.crop(source,{zoom,full:true,x:px,y:py},anchor.w,anchor.h);
     const freely=state.mode===4;
     const maxX=freely?anchor.w:frame.w-anchor.w,maxY=freely?anchor.h:frame.h-anchor.h;
     if(maxX>1)px=limit(anchor.px-dx/maxX,0,1);
     if(maxY>1)py=limit(anchor.py-dy/maxY,0,1);
-    revision++;repaint();
+    repaint();
   });
   function end(e){
     if(!pointers.delete(e.pointerId))return;
@@ -500,7 +487,7 @@ function mountPocket(){
       if(tapPosition&&now-tapTime<320&&Math.hypot(anchor.x-tapPosition.x,anchor.y-tapPosition.y)<32){reset();tapTime=0}
       else{tapPosition=anchor;tapTime=now}
     }
-    anchor=null;strip.queue(true);
+    anchor=null;
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])preview.addEventListener(name,end);
   preview.addEventListener('wheel',e=>{
@@ -539,7 +526,7 @@ function mountPocket(){
   }
   async function exportPhoto(paper=false){
     if(!active||live||busy||!ready||!picture||locked||tray.open)return;
-    busy=true;strip.peek(false);const token=ticket;
+    busy=true;dialUI.close();const token=ticket;
     const button=paper?one('#makePrint'):embedded?quick:save,previous=button.innerHTML;
     if(!embedded)button.textContent='正在生成';
     button.disabled=true;dock.inert=true;
@@ -594,8 +581,8 @@ function mountPocket(){
   return {
     get active(){return active},get live(){return live},get ready(){return ready},
     get embedded(){return embedded},get pose(){return {x:px,y:py,zoom}},
-    get time(){return live?lastTime:-1},get stamp(){return 'personal/'+revision},
+    get time(){return live?lastTime:-1},
     display,draw,label,close,reset,primary,back,pan,magnify,fit,sourceButton,pause:pauseCamera,
-    onReturn(){if(active&&ready){fit();strip.queue(true)}}
+    onReturn(){if(active&&ready){fit();}}
   };
 }

@@ -3,9 +3,9 @@
 // File inputs, blob URLs, camera frames, prints and downloads never enter it.
 const scope=self.registration.scope;
 const prefix='snaplab-app-'+scope+'-';
-const cacheName=prefix+'20261227-4a';
-const files=['./','desk.css','paper.css','filmstrip.css','pocket.css','stock.js','optics.js?v=2',
-  'looks.js','filmstrip.js','pocket.js','lab.js?v=4','install.js','app.webmanifest','spt.svg',
+const cacheName=prefix+'20261227-5a';
+const files=['./','desk.css','paper.css','filmstrip.css?v=5','pocket.css?v=5','stock.js','optics.js?v=2',
+  'looks.js','filmstrip.js?v=5','pocket.js?v=5','lab.js?v=5','install.js','app.webmanifest','spt.svg',
   'grain.svg','fonts/Formanormal.woff2','fonts/Codenormal.woff2','snap-180.png','snap-192.png',
   'snap-512.png','snap-mask.png','media/27.jpg','media/30.jpg','media/272-1.webp',
   'thumb/78.jpg','thumb/35.jpg','thumb/28.jpg','thumb/64.jpg','thumb/29.jpg','thumb/23.jpg','thumb/59.jpg'];

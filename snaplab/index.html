@@ -17,14 +17,14 @@
   <link rel="preload" as="image" href="media/27.jpg" fetchpriority="high">
   <link rel="stylesheet" href="desk.css">
   <link rel="stylesheet" href="paper.css">
-  <link rel="stylesheet" href="filmstrip.css">
-  <link rel="stylesheet" href="pocket.css">
+  <link rel="stylesheet" href="filmstrip.css?v=5">
+  <link rel="stylesheet" href="pocket.css?v=5">
   <script defer src="stock.js"></script>
   <script defer src="optics.js?v=2"></script>
   <script defer src="looks.js"></script>
-  <script defer src="filmstrip.js"></script>
-  <script defer src="pocket.js"></script>
-  <script defer src="lab.js?v=4"></script>
+  <script defer src="filmstrip.js?v=5"></script>
+  <script defer src="pocket.js?v=5"></script>
+  <script defer src="lab.js?v=5"></script>
   <script defer src="install.js"></script>
 </head>
 <body>
@@ -135,12 +135,12 @@
           <div class="bezel">
             <div class="display">
               <canvas id="finder" width="1200" height="800" tabindex="0" aria-label="相机取景器，拖动取景，滚轮变焦，空格拍照"></canvas>
-              <div id="hud" aria-hidden="true">
+              <div id="hud">
                 <div class="hud-nw"><svg><use href="#camera"/></svg><span id="number">01 / 24</span></div>
                 <div class="hud-ne">3:2 <i class="battery"></i></div>
                 <i class="corner nw"></i><i class="corner ne"></i><i class="corner se"></i><i class="corner sw"></i>
                 <i class="crosshair"></i>
-                <span class="hud-sw" id="filterText">经典胶片</span>
+                <button class="hud-sw" id="filterText" aria-expanded="false" aria-controls="tonePanel" title="调节滤镜">经典胶片</button>
                 <span class="hud-se" id="zoomText">1.0×</span>
                 <strong id="screenMessage"></strong>
               </div>
@@ -152,6 +152,25 @@
                 <button id="fitCamera" aria-label="在原幅和横幅之间切换" title="切换原幅或 3:2 横幅">原幅</button>
               <input type="range" id="clipTime" min="0" max="1000" step="1" value="0" aria-label="拖动选取影片时刻" title="拖动选取影片时刻" hidden>
               <button id="videoPlay" aria-label="暂停影片" hidden><svg><use href="#pause"/></svg></button>
+              <section class="look-dock" id="tonePanel" aria-label="机内滤镜调节" hidden>
+                <div class="tone-top">
+                  <div id="rollTabs" role="group" aria-label="滤镜分组"></div>
+                  <button id="toneDone" aria-label="完成滤镜调节" title="完成"><svg><use href="#check"/></svg></button>
+                </div>
+                <button class="tone-step" id="prevLook" aria-label="上一款滤镜" title="上一款 · Shift + F"><svg class="reverse"><use href="#chevron"/></svg></button>
+                <button class="tone-step" id="nextLook" aria-label="下一款滤镜" title="下一款 · F"><svg><use href="#chevron"/></svg></button>
+                <div class="tuning">
+                  <div class="dial-readout"><small id="lookCount"></small><b id="dialName"></b></div>
+                  <label class="gain" for="strength">
+                    <input type="range" id="strength" min="0" max="100" value="100" aria-label="滤镜强度" title="滤镜强度">
+                    <output id="amount" for="strength">100%</output>
+                  </label>
+                  <button id="compare" type="button" title="按住看原图 · C" aria-label="按住对比原图" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M15 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4Z" fill="currentColor" stroke="none"/></svg>
+                    <span>按住对比</span>
+                  </button>
+                </div>
+              </section>
               <div class="flash"></div>
             </div>
             <i class="led"></i><span class="ready">READY</span>
@@ -176,7 +195,7 @@
               <div id="wheel" role="slider" aria-label="旋转拨盘切换滤镜" aria-valuemin="1" aria-valuemax="24" aria-valuenow="2" tabindex="0">
                 <span class="index-mark"></span>
               </div>
-              <button id="cycle" aria-label="下一个滤镜" title="切换滤镜 · F"><svg><use href="#filters"/></svg><span>滤镜</span></button>
+              <button id="cycle" aria-label="调节滤镜分组和强度" aria-controls="tonePanel" aria-expanded="false" title="按下调滤镜，转动换档 · F"><svg><use href="#filters"/></svg><span>滤镜</span></button>
             </div>
             <div class="transport">
               <button id="prev" title="上一景 · ←" aria-label="上一景"><svg class="reverse"><use href="#play"/></svg></button>
@@ -215,7 +234,7 @@
       <div id="viewport">
         <canvas id="myImage" tabindex="0" width="2" height="2" aria-label="自己的照片"></canvas>
         <div id="guideLines" hidden></div>
-        <div class="preview-caption"><span id="effectName"></span><button id="myZoom" title="切换倍率，双击照片还原构图">1.0×</button></div>
+        <div class="preview-caption"><button id="effectName" aria-expanded="false" aria-controls="tonePanel" title="调节滤镜"></button><button id="myZoom" title="切换倍率，双击照片还原构图">1.0×</button></div>
         <div class="expose-flash"></div>
       </div>
       <div id="cameraStatus" role="status" hidden>
@@ -231,26 +250,9 @@
       <button class="app-side" id="nextCamera"><svg><use href="#camera"/></svg><span>拍照</span></button>
     </div>
   </section>
-  <section class="look-dock" aria-label="滤镜试色">
-    <div class="roll-controls">
-      <div id="rollTabs" role="group" aria-label="滤镜分组"></div>
-      <div class="tuning">
-        <label class="gain" for="strength">
-          <span>强度</span>
-          <input type="range" id="strength" min="0" max="100" value="100" aria-label="滤镜强度">
-          <output id="amount" for="strength">100%</output>
-        </label>
-        <button id="compare" type="button" title="按住看原图 · C" aria-label="按住对比原图" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M15 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4Z" fill="currentColor" stroke="none"/></svg>
-          <span>按住对比</span>
-        </button>
-      </div>
-    </div>
-    <div id="frames" role="group" aria-label="滤镜小样"></div>
-  </section>
   <footer>
     <button id="reset" title="恢复原色与初始构图"><svg><use href="#rotate"/></svg>重置</button>
-    <div class="mobile-hint">双指缩放</div>
+    <div class="dial-hint">转动拨轮换滤镜<span>·</span>按下圆心调强度</div>
     <button id="lucky"><svg><use href="#shuffle"/></svg>随机</button>
   </footer>
   <dialog id="tray" aria-labelledby="title"></dialog>

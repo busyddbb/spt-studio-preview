@@ -135,7 +135,7 @@ function viewKey(){
 }
 function rememberPortfolio(){
   portfolioFrame=null;
-  if(!sourceReady||!src||src===video||baseExposure||queued||strip.comparing)return;
+  if(!sourceReady||!src||src===video||baseExposure||queued||dialUI.comparing)return;
   portfolioFrame={key:viewKey(),pixels:screenCtx.getImageData(0,0,finder.width,finder.height)};
 }
 if('ResizeObserver' in window){
@@ -155,19 +155,18 @@ function repaint(){
   queued=requestAnimationFrame(()=>{
     queued=0;
     if(pocket.active){
-      pocket.display(strip.comparing?{...state,mode:0}:state);
-      strip.queue();return;
+      pocket.display(dialUI.comparing?{...state,mode:0}:state);
+      return;
     }
     if(src){
       const w=src===video&&!video.paused?Math.min(960,monitorWidth):monitorWidth;
       if(finder.width!==w){finder.width=w;finder.height=w*2/3}
-      if(portfolioFrame&&!baseExposure&&!strip.comparing&&portfolioFrame.key===viewKey()){
+      if(portfolioFrame&&!baseExposure&&!dialUI.comparing&&portfolioFrame.key===viewKey()){
         screenCtx.putImageData(portfolioFrame.pixels,0,0);
       }else{
         portfolioFrame=null;
-        expose(screenCtx,strip.comparing?{...state,mode:0}:state);
+        expose(screenCtx,dialUI.comparing?{...state,mode:0}:state);
       }
-      strip.queue();
     }
   });
 }
@@ -204,7 +203,7 @@ clipTime.oninput=()=>{
 video.ontimeupdate=showTime;
 video.onplay=()=>{videoUI();monitor()};
 video.onpause=()=>{videoUI();if(src===video&&sourceReady&&!tray.open&&!locked)repaint()};
-video.onseeked=()=>{if(src===video){repaint();strip.queue(true)}};
+video.onseeked=()=>{if(src===video){repaint();}};
 videoButton.onclick=()=>{
   if(video.paused)video.play().catch(()=>toast('暂时无法播放'));
   else video.pause();
@@ -217,8 +216,8 @@ function note(text,duration=1250){
   noteTimer=setTimeout(()=>msg.style.opacity='',duration);
 }
 function info(){
-  const live=strip.comparing?'原图':styles[state.mode];
-  const strength=!strip.comparing&&state.mode&&state.strength<100?' '+state.strength+'%':'';
+  const live=dialUI.comparing?'原图':styles[state.mode];
+  const strength=!dialUI.comparing&&state.mode&&state.strength<100?' '+state.strength+'%':'';
   if(pocket.active){pocket.label(live+strength);return}
   one('#filterText').textContent=live+strength;
   one('#zoomText').textContent=state.zoom.toFixed(1)+'×';
@@ -244,7 +243,7 @@ function autofocus(x=.5,y=.5){
 async function select(n,announce=true){
   if(locked)return;
   if(pocket.active)pocket.close(false);
-  strip.peek(false);
+  dialUI.close();
   const token=++loading;
   sourceReady=false;
   if(video.requestVideoFrameCallback && video.cancelVideoFrameCallback && clipFrame)video.cancelVideoFrameCallback(clipFrame);
@@ -264,12 +263,12 @@ async function select(n,announce=true){
         if(token!==loading)return;
         src=video;sourceReady=true;
         videoButton.hidden=clipTime.hidden=false;one('.display').classList.add('video');videoUI();showTime();
-        repaint();strip.queue(true);
+        repaint();
         if(!reduced.matches && !tray.open && !pocket.active)video.play().catch(videoUI);
       };
-      video.onerror=()=>{if(token!==loading)return;src=still;sourceReady=true;repaint();strip.queue(true);note('使用剧照预览')};
+      video.onerror=()=>{if(token!==loading)return;src=still;sourceReady=true;repaint();note('使用剧照预览')};
       video.src=clips[entry.id];video.load();
-    }else{sourceReady=true;strip.queue(true)}
+    }else{sourceReady=true;}
     if(announce)animate(finder,[{opacity:.35},{opacity:1}],185);
     void Promise.allSettled([stock(state.index+1),stock(state.index-1)]);
   }catch{note('未能加载，请重新选景')}
@@ -282,6 +281,7 @@ function change(dir){
 one('#next').onclick=()=>change(1);
 one('#prev').onclick=()=>change(-1);
 one('#clean').onclick=()=>{
+  if(dialUI.visible){dialUI.close();return}
   hud.hidden=!hud.hidden;
   one('#clean').setAttribute('aria-pressed',String(!hud.hidden));
   foley();
@@ -293,12 +293,12 @@ for(let i=0;i<60;i++){
     const n=i/10;
     const item=document.createElement('button');
     item.style.setProperty('--axis',i*6+'deg');
-    item.onclick=()=>look(strip.indexAt(n));ring.append(item);
+    item.onclick=()=>look(dialUI.indexAt(n));ring.append(item);
   }else if(i%10>=2 && i%10<=8){
     const mark=document.createElement('i');mark.className='dial-tick';mark.style.setProperty('--axis',i*6+'deg');ring.append(mark);
   }
 }
-const strip=mountStrip();
+const dialUI=mountDialControls();
 const pocket=mountPocket();
 function dial(a){
   rotation=a;
@@ -309,12 +309,11 @@ function look(index,quiet=false){
   if(!turning)dial(rotation+wrap((pos%6)*60-rotation+180,360)-180);
   if(!quiet && m!==state.mode){foley();note(styles[m],790)}
   state.mode=m;
-  strip.selectPreset(m);
+  dialUI.selectPreset(m);
   wheel.setAttribute('aria-valuenow',pos+1);wheel.setAttribute('aria-valuetext',styles[m]);
   info();repaint();
 }
 function rotateBy(n){look(Looks.order[wrap(Looks.order.indexOf(state.mode)+n,Looks.order.length)])}
-one('#cycle').onclick=()=>rotateBy(1);
 function angle(e){
   const b=wheel.getBoundingClientRect();
   return Math.atan2(e.clientY-b.y-b.height/2,e.clientX-b.x-b.width/2)*180/Math.PI;
@@ -409,6 +408,7 @@ finder.addEventListener('pointermove',e=>{
   const dx=point.x-grab.anchor.x,dy=point.y-grab.anchor.y;
   if(Math.abs(dx)+Math.abs(dy)<.006&&!grab.moved)return;
   grab.moved=true;
+  if(dialUI.visible){dialUI.stroke(grab,dx,dy);return}
   if(pocket.active){pocket.pan(grab,dx,dy);return}
   const crop=Optics.crop(src,state,3,2);
   const px=state.mode===4?.78:Math.max((crop.w-3)/3,.22);
@@ -427,7 +427,7 @@ function stopGrab(e){
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>finder.addEventListener(type,stopGrab));
 one('#reset').onclick=()=>{
-  strip.reset();
+  dialUI.reset();
   if(pocket.active)pocket.reset(true);
   else{mix();compose()}
   look(0,true);updateClean();autofocus();foley();note('已重置');
@@ -533,7 +533,7 @@ function refreshDesk(){
 openDB.then(refreshDesk);
 const closeBtn=()=>`<button class="panel-close" data-close aria-label="关闭">${ico('close')}</button>`;
 function present(key,body,onLeave){
-  strip.peek(false);
+  dialUI.close();
   if(pocket.active&&pocket.live)pocket.pause();
   if(!tray.open){
     lastTrigger=document.activeElement;
@@ -560,7 +560,7 @@ function closeTray(){
   if(resume && src===video && !pocket.active)video.play().catch(videoUI);
   resume=false;
   if(pocket.active)pocket.onReturn();
-  repaint();strip.queue(true);
+  repaint();
 }
 tray.addEventListener('cancel',e=>{e.preventDefault();closeTray()});
 tray.addEventListener('click',e=>{if(e.target===tray)closeTray()});
@@ -615,8 +615,8 @@ one('#guide').onclick=()=>{
       <li>${ico('gallery')}<div><b>用自己的照片</b><p>点「选照片」或直接拖入图片。取景器右上角可以切换原幅和横幅。「大图」里还能旋转、裁切，返回时保留构图。</p></div></li>
       <li>${ico('swap')}<div><b>实时拍照</b><p>点「打开相机」后允许使用摄像头，点「翻转」切换前后镜头。机身快门会冲印相纸，拍完还能换滤镜，点「保存」导出无边框照片。</p></div></li>
       <li>${ico('grid')}<div><b>选一幅画面</b><p>按黑色四格键选景，左右键切换。选动态作品时，可拖动进度条定格。点击胶卷罐随机换景和滤镜。</p></div></li>
-      <li>${ico('hand')}<div><b>把镜头移到喜欢的位置</b><p>在屏幕上拖动，用滚轮、双指或 ＋ / − 变焦。点 DISP 隐藏取景信息。</p></div></li>
-      <li>${ico('filters')}<div><b>挑一款滤镜</b><p>选好分组，点小样或在胶片上滑动试色。转动拨轮、按圆心或按 F 也能切换。拖动滑块调节强度，按住对比键或 C 键看原图。</p></div></li>
+      <li>${ico('hand')}<div><b>把镜头移到喜欢的位置</b><p>拖动画面移动构图，用滚轮、双指或 ＋ / − 变焦。点 DISP 隐藏取景信息。</p></div></li>
+      <li>${ico('filters')}<div><b>挑一款滤镜</b><p>直接转动拨轮或点周围的名称切换。按拨轮中心打开机内菜单，点分组，左右滑动换滤镜，上下滑动调强度。按住对比看原图。</p></div></li>
       <li>${ico('camera')}<div><b>按下橙色快门</b><p>照片会从机顶弹出。摇动相纸加速显影，写字、涂鸦后保存。相册里还能把照片拼成海报。</p></div></li>
       <li>${ico('layers')}<div><b>试试双重曝光</b><p>点相纸上的「叠拍」，选另一幅画面，拖动顶部滑块调节比例。再按一次快门，原片也会保留。</p></div></li>
     </ol>
@@ -647,6 +647,7 @@ document.addEventListener('keydown',e=>{
   }
   if(locked)return;
   const dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
+  if(e.code==='Space'&&e.target.matches('#cycle,#filterText,#effectName'))return;
   if(pocket.active&&e.key==='Escape'){e.preventDefault();pocket.back();return}
   if(pocket.active&&!pocket.embedded){
     if(e.target.closest('select'))return;
@@ -662,9 +663,6 @@ document.addEventListener('keydown',e=>{
   if(e.target===wheel&&['Home','End'].includes(e.key)){e.preventDefault();look(Looks.order[e.key==='Home'?0:Looks.order.length-1]);return}
   if(e.target.closest?.('.look-dock')){
     if(e.code==='Space'&&e.target.closest('button'))return;
-    if(dir&&e.target.closest('#frames')){
-      e.preventDefault();rotateBy(dir);one('#frames [aria-pressed="true"]').focus({preventScroll:true});return;
-    }
     if(dir&&e.target.closest('#rollTabs')){
       e.preventDefault();const dest=all('#rollTabs button')[wrap(+e.target.dataset.group+dir,Looks.groups.length)];
       dest.click();dest.focus({preventScroll:true});return;
@@ -726,6 +724,13 @@ function paper(ctx,rec,img,progress=1){
   ctx.save();
   ctx.globalAlpha=progress;
   ctx.drawImage(img,60,60,1800,1200);
+  if(progress>0&&progress<1){
+    // A transient warm cast lifts as the emulsion develops. The final image
+    // and the downloaded JPEG are rendered without this layer.
+    const wash=ctx.createLinearGradient(0,60,270,1260);
+    wash.addColorStop(0,'#e9d6b6');wash.addColorStop(.54,'#ccac8d');wash.addColorStop(1,'#9e9290');
+    ctx.globalAlpha=.23*Math.sin(Math.PI*progress);ctx.fillStyle=wash;ctx.fillRect(60,60,1800,1200);
+  }
   ctx.restore();
   ctx.fillStyle=rec.paper===1?'#fffbed':'#202321';
   ctx.textAlign='left';ctx.textBaseline='middle';
@@ -753,6 +758,7 @@ function download(canvas,name){
 }
 async function shoot(){
   if(locked||tray.open)return;
+  dialUI.close();
   if(pocket.active){pocket.primary();return}
   if(!sourceReady||!src){note('底片加载中');return}
   if(src===video&&video.seeking){
@@ -794,9 +800,8 @@ release.onclick=shoot;
 async function editPrint(rec,fresh=false,initialImage=null){
   const img=initialImage||await load(rec.image);
   const data=images[rec.scene]||{category:rec.scene===-2?'相机拍摄':'我的照片'};
-  let activated=!fresh||reduced.matches||(pocket.active&&!pocket.embedded),alive=true,dirty=false,frame=0,ink=-1,pen=null,extra=0,tint,saveDelay;
+  let activated=!fresh||reduced.matches,alive=true,dirty=false,frame=0,ink=-1,pen=null,extra=0,tint,saveDelay;
   let phase=activated?1:0;
-  const start=performance.now();
   let sheet,ctx;
   const finishSave=()=>{
     clearTimeout(saveDelay);
@@ -853,20 +858,35 @@ async function editPrint(rec,fresh=false,initialImage=null){
   }
   display();
   if(!activated){
+    const start=performance.now();
     const target=tint.getBoundingClientRect(), from=one('.exit-slot').getBoundingClientRect();
     const x=from.x+from.width*.5-target.x-target.width/2;
-    const y=from.y-target.y;
+    const y=from.y+from.height*.5-target.y;
     const s=from.width/target.width;
     const tilt=getComputedStyle(document.documentElement).getPropertyValue('--angle').trim();
+    const radians=parseFloat(tilt)*Math.PI/180;
+    const distance=Math.min(from.width*.49,Math.max(42,from.top-12));
+    // Align the advancing edge with the rotated slot. Only the part of the
+    // sheet that has cleared it can be seen before the print swings free.
+    const feed=(amount,offset)=>{
+      const d=distance*amount;
+      return {transform:`translate(${x+Math.sin(radians)*d}px,${y-Math.cos(radians)*d}px) rotate(${tilt}) scale(${s})`,
+        clipPath:`inset(0 0 ${100-100*d/(s*target.height)}% 0)`,offset};
+    };
     const launch=animate(tint,[
-      {transform:`translate(${x}px,${y}px) rotate(${tilt}) scale(${s})`,clipPath:'inset(0 0 100% 0)',offset:0},
-      {transform:`translate(${x}px,${y-Math.min(innerHeight*.19,from.width*.44)}px) rotate(${tilt}) scale(${s})`,clipPath:'inset(0 0 42% 0)',offset:.48},
-      {transform:'translate(2%,-4%) rotate(4deg) scale(.93)',clipPath:'inset(0 0 0% 0)',offset:.82},
+      feed(0,0),feed(.08,.075),feed(.93,.47),
+      {...feed(1,.54),easing:'cubic-bezier(.22,.61,.2,1)'},
+      {transform:'translate(2.4%,-4.6%) rotate(4.2deg) scale(.977)',clipPath:'inset(0 0 0% 0)',offset:.86,easing:'ease-out'},
       {transform:'translate(0,0) rotate(0deg) scale(1)',clipPath:'inset(0 0 0% 0)',offset:1}
-    ],920,'cubic-bezier(.34,.08,.17,1)');
+    ],1360,'linear');
+    const settle=animate(tint,[
+      {transform:'none'},{transform:'translate(-.5%,.55%) rotate(-1.4deg)',offset:.20},
+      {transform:'translate(.24%,-.5%) rotate(.9deg)',offset:.52},{transform:'none'}
+    ],1730,'ease-in-out');
+    settle?.effect.updateTiming({delay:1360});
     const finish=()=>{
       if(!alive||activated)return;
-      phase=1;activated=true;launch?.cancel();display();cancelAnimationFrame(frame);
+      phase=1;activated=true;launch?.cancel();settle?.cancel();display();cancelAnimationFrame(frame);
       one('.chemistry').hidden=true;
       tint.style.rotate='';tint.style.translate='';
       const before=tint.getBoundingClientRect();
@@ -881,9 +901,9 @@ async function editPrint(rec,fresh=false,initialImage=null){
     let prev=0;
     const advance=now=>{
       if(!alive||activated)return;
-      if(now-start>850 && now-prev>40){
+      if(now-start>1060 && now-prev>36){
         prev=now;
-        const v=limit((now-start-850)/2500+extra,0,1);
+        const v=limit((now-start-1060)/2660+extra,0,1);
         phase=v*v*(3-2*v);
         one('.meter i').style.width=(v*100)+'%';
         if(v>=1){finish();return}

@@ -142,7 +142,7 @@ nav{gap:clamp(16px,1.88vw,43px)}
 body.personal{
   --top-inset:env(safe-area-inset-top,0px);--bot-inset:env(safe-area-inset-bottom,0px);
   --head:clamp(55px,7.15dvh,82px);--bar:clamp(78px,10dvh,110px);--bar-space:calc(var(--bar) + var(--bot-inset));
-  --work-width:min(92vw,1040px);--work-dock:calc(var(--band) + var(--tools));
+  --work-width:min(92vw,1040px);--work-dock:0px;
   background:#111314;min-height:0;color:#f9f8f2
 }
 .personal>header,.personal>footer,.personal>.stage,.personal>#sources,.personal::before,.personal::after{display:none}
@@ -205,19 +205,7 @@ body.personal{
 #saveImage{gap:9px;font-size:16px;font-weight:690;letter-spacing:.035em;white-space:nowrap;min-width:166px;height:50px;border-radius:40px;box-shadow:inset 0 1px #fff3,0 4px 12px -2px #0a0a0a6e}
 #saveImage svg{width:20px;height:20px;stroke-width:2.1}
 #saveImage:hover{background:#ff682f}
-.personal .look-dock{
-  bottom:var(--bar-space);color:#eeeae3;text-shadow:none;
-  width:var(--work-width);font-size:14px
-}
-.personal #rollTabs button{color:#a2a6a6}
-.personal #rollTabs button[aria-pressed=true],.personal #rollTabs button:hover{color:#fffcf5}
-.personal #rollTabs button::after{background:#ff6a32}
-.personal #frames{--paper-base:#08090a;background:#090a0b;box-shadow:inset 0 0 0 1px #ffffff0e,0 2px 6px #0005;border-radius:6px}
-.personal #frames::before,.personal #frames::after{opacity:.27}
-.personal #strength::-webkit-slider-runnable-track{background:linear-gradient(to right,#ff7840 var(--level),#5c6061 var(--level));box-shadow:none}
-.personal #strength::-moz-range-track{background:linear-gradient(to right,#ff7840 var(--level),#5c6061 var(--level))}
-.personal #compare::before{background:#ffffff42}
-.personal #compare[aria-pressed=true],.personal #compare:not(:disabled):hover{color:#ff8b53}
+#effectName{border-radius:22px;background:#12151986;padding:8px 12px;min-height:34px}
 .personal #notice{background:#282b2ded;bottom:calc(var(--bar-space) + var(--work-dock) + 14px)}
 .personal #tray{color:var(--ink)}
 #cameraStatus{display:grid;justify-items:center;align-content:center;text-align:center;gap:10px;max-width:360px}
@@ -255,11 +243,8 @@ body.personal{
   .preview-caption{padding:26px 14px 11px;font-size:12px}
   #myZoom{height:32px;font-size:12px}
   #saveImage{font-size:15px;min-width:144px;height:46px}
-  .personal .look-dock{font-size:13px}
 }
-@media(max-width:604px) and (orientation:portrait),(max-width:560px) and (min-height:521px){
-  body.personal{--work-dock:calc(var(--band) + 2 * var(--tools) + 4px)}
-}
+
 @media(max-width:374px){
   #makePrint svg{display:none}
   #makePrint{margin-left:0;padding-inline:10px}
@@ -271,25 +256,21 @@ body.personal{
   #reconnect button{padding:11px 16px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  body.personal{--work-width:100%;--head:44px;--side:max(35vw,228px);--bar:68px;--work-dock:0px}
-  #pocket{grid-template-columns:minmax(0,1fr) var(--side);column-gap:3vw;
-    grid-template-rows:var(--head) minmax(0,1fr) var(--bar);padding-bottom:calc(var(--bot-inset) + 5px);
+  body.personal{--work-width:100%;--head:44px;--bar:65px}
+  #pocket{grid-template-columns:minmax(0,1fr) 15%;column-gap:1.3vw;
+    grid-template-rows:var(--head) minmax(0,1fr);padding-bottom:calc(var(--bot-inset) + 8px);
     padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
   .app-head{grid-column:1/3;grid-row:1}
   .app-head button{height:37px}
   .app-tools{gap:6px}
-  #viewer{grid-column:1;grid-row:2/4}
-  #appBar{grid-row:3;grid-column:2;max-width:100%}
+  #viewer{grid-column:1;grid-row:2}
+  #appBar{grid-row:2;grid-column:2;max-width:100%;flex-direction:column;padding-block:5dvh}
   .app-side{flex-direction:column;gap:2px;font-size:10px;min-width:39px}
   .app-side svg{width:20px;height:20px}
   #takeFrame{width:56px}
-  #saveImage{min-width:122px;font-size:13px;gap:6px;height:40px}
-  #saveImage svg{width:17px;height:17px}
-  .personal .look-dock{width:var(--side);right:max(12px,env(safe-area-inset-right,0px));left:auto;
-    bottom:calc((100dvh - var(--top-inset) + var(--bar-space) - var(--head))/2);
-    grid-template-rows:32px min(45dvh,32vw,calc(100dvh - var(--top-inset) - var(--bar-space) - var(--head) - 78px)) 38px;
-    font-size:12px}
-  .personal #notice{bottom:18px}
+  #saveImage{min-width:0;width:100%;font-size:12px;gap:4px;height:43px}
+  #saveImage svg{width:16px;height:16px}
+  .personal #notice{bottom:15px}
   #cameraStatus{gap:5px}
   #cameraStatus>svg{width:26px;height:26px;margin:0}
   #cameraStatus strong{font-size:16px}
@@ -300,46 +281,11 @@ body.personal{
 @media(max-height:330px) and (orientation:landscape){
   body.personal{--bar:56px;--head:39px}
   #takeFrame{width:49px}
-  .personal .stock-label{height:15px}
+  #saveImage svg{display:none}
 }
-@media(min-width:960px) and (min-height:541px) and (min-aspect-ratio:6/5){
-  body.personal{
-    --work-width:min(91vw,1620px);--edge:calc((100vw - var(--work-width)) / 2);
-    --side:clamp(356px,33vw,524px);--head:clamp(58px,8.3dvh,94px);
-    --bar:clamp(70px,10.8dvh,96px);--tools:clamp(49px,6.6dvh,70px);
-    --band:clamp(199px,min(35.6dvh,22.9vw),360px);--work-dock:calc(var(--band) + var(--tools) * 2 + 6px);
-    --column-start:calc((100dvh - var(--work-dock) - var(--bar) + var(--head) * .38) / 2);
-  }
-  #pocket{
-    padding:0 var(--edge);grid-template-columns:minmax(0,1fr) var(--side);column-gap:clamp(28px,3.8vw,80px);
-    grid-template-rows:var(--head) minmax(0,1fr) calc(var(--head) * .65)
-  }
-  .app-head{grid-row:1;grid-column:1/3}
-  #viewer{grid-row:2;grid-column:1;background:#0e101159;border-radius:9px}
-  #viewport{border-radius:6px}
-  #appBar{position:absolute;right:var(--edge);top:calc(var(--column-start) + var(--work-dock));height:var(--bar);width:var(--side);grid-row:auto}
-  .app-side{flex-direction:column;font-size:12px;gap:5px}
-  .personal .look-dock{
-    width:var(--side);left:auto;right:var(--edge);top:var(--column-start);bottom:auto;transform:none;
-    display:grid;grid-template-rows:var(--tools) var(--band) calc(var(--tools) + 6px);grid-template-columns:minmax(0,1fr)
-  }
-  .personal .roll-controls{display:contents}
-  .personal #rollTabs{grid-row:1;gap:0;justify-content:space-around;font-size:clamp(14px,1.15vw,19px)}
-  .personal #rollTabs button{padding:0 .66em}
-  .personal #rollTabs button::after{left:.65em;right:.65em}
-  .personal #frames{
-    --step:17px;--lip:clamp(10px,1vw,16px);grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-template-rows:repeat(2,minmax(0,1fr));padding-inline:var(--lip);gap:clamp(5px,.55vw,9px);
-    box-shadow:inset 0 0 0 1px #ffffff14,0 3px 12px #0004
-  }
-  .personal .stock-label{height:clamp(22px,2.95dvh,34px);padding-top:3px;gap:.37em}
-  .personal .stock-label b{font-size:clamp(12px,.9vw,15px)}
-  .personal .tuning{grid-row:3;justify-content:space-between;gap:29px;margin-inline:4px}
-  .personal .gain{min-width:0;flex:1}
-  .personal #strength{flex:1;width:50%}
-  .personal #compare::before{left:-15px}
-  .personal #notice{bottom:18px}
-  #pocket.pending{grid-template-columns:minmax(0,1fr);column-gap:0}
-  #pocket.pending #viewer{grid-column:1;grid-row:2}
-  #pocket.pending #appBar{left:50%;transform:translateX(-50%);top:auto;bottom:var(--head)}
+@media(min-width:960px) and (min-height:541px){
+  body.personal{--work-width:min(91vw,1250px)}
+  .app-head{padding-inline:6px}
+  #viewer{max-width:var(--work-width)}
+  .app-head button{min-height:39px}
 }
