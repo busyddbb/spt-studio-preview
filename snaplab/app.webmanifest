@@ -1,0 +1,17 @@
+{
+  "name": "即影实验室 · Snap Lab",
+  "short_name": "即影实验室",
+  "description": "选照片或现场拍摄，试用胶片滤镜，保存照片和相纸。",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "zh-Hans",
+  "display": "standalone",
+  "background_color": "#b8d7e8",
+  "theme_color": "#b8d7e8",
+  "icons": [
+    {"src":"snap-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"snap-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"snap-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

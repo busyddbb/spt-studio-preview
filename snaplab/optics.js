@@ -1,6 +1,6 @@
 'use strict';
 // Both the monitor and the print renderer use the same normalized geometry.
-// No remote textures, camera input or cross-origin canvas dependencies.
+// Inputs are same-origin work samples or a local frame prepared in memory.
 const Optics=(()=>{
   const canvas=(w,h)=>{
     const c=document.createElement('canvas'); c.width=w;c.height=h;return c;
@@ -15,12 +15,13 @@ const Optics=(()=>{
   g.putImageData(noise,0,0);
   const crop=(src,s,W,H)=>{
     const iw=src.videoWidth||src.naturalWidth||src.width,ih=src.videoHeight||src.naturalHeight||src.height;
-    const base=Math.max(W/iw,H/ih)*s.zoom*1.04;
+    const base=Math.max(W/iw,H/ih)*s.zoom*(s.full?1:1.04);
     const w=iw*base,h=ih*base;
     return {w,h,x:(W-w)*s.x,y:(H-h)*s.y};
   };
   function falloff(ctx,W,H,strength){
-    const light=ctx.createRadialGradient(.50*W,.44*H,.18*H,.5*W,.48*H,.94*H);
+    const radius=Math.hypot(W,H)*.5214;
+    const light=ctx.createRadialGradient(.50*W,.44*H,.18*Math.min(W,H),.5*W,.48*H,radius);
     light.addColorStop(0,'rgba(3,4,6,0)');light.addColorStop(1,'rgba(3,4,8,'+strength+')');
     ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
   }
@@ -55,24 +56,25 @@ const Optics=(()=>{
   }
   // Lens projection is cached for the live display. Fractional parts are
   // stored separately so a single bilinear sample works at both resolutions.
-  let cache;
+  const cache=[];
   function mapping(W,H){
-    if(cache && cache.W===W && cache.H===H)return cache;
+    const slot=W*H<100000?0:1;
+    if(cache[slot]?.W===W&&cache[slot].H===H)return cache[slot];
     const size=W*H, offsets=new Int32Array(size), mix=new Uint8ClampedArray(size*3);
-    const halfH=H*.5,halfW=W*.5;
+    const halfH=H*.5,halfW=W*.5,unit=Math.min(halfH,halfW);
     for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
-      const u=(x+.5-halfW)/halfH,v=(y+.5-halfH)/halfH;
+      const u=(x+.5-halfW)/unit,v=(y+.5-halfH)/unit;
       const r=Math.hypot(u,v);
       if(r>=1.38){offsets[i]=-1;continue}
       const a=.57+.273*r*r;
-      const sx=Math.min(W-1.01,Math.max(0,u*a*halfH+halfW-.5));
-      const sy=Math.min(H-1.01,Math.max(0,v*a*halfH+halfH-.5));
+      const sx=Math.min(W-1.01,Math.max(0,u*a*unit+halfW-.5));
+      const sy=Math.min(H-1.01,Math.max(0,v*a*unit+halfH-.5));
       offsets[i]=((sy|0)*W+(sx|0))*4;
       mix[i*3]=(sx-(sx|0))*255;
       mix[i*3+1]=(sy-(sy|0))*255;
       mix[i*3+2]=255*(1-Math.max(0,Math.min(1,(r-1.23)/.15))**1.8);
     }
-    const field={W,H,offsets,mix}; if(W<=1200)cache=field;
+    const field={W,H,offsets,mix}; if(W*H<=1500000)cache[slot]=field;
     return field;
   }
   function lens(ctx,W,H){
@@ -94,11 +96,13 @@ const Optics=(()=>{
     falloff(ctx,W,H,.5);
   }
   function prism(ctx,src,s,W,H){
-    const iw=src.videoWidth||src.naturalWidth, ih=src.videoHeight||src.naturalHeight;
-    const k=Math.max(W*1.6/iw,H*1.36/ih)*s.zoom;
+    const iw=src.videoWidth||src.naturalWidth||src.width, ih=src.videoHeight||src.naturalHeight||src.height;
+    const size=Math.max(W,H);
+    const k=Math.max(size*1.6/iw,Math.max(H*1.36,size*.9)/ih)*s.zoom;
     const dw=iw*k, dh=ih*k;
-    const radius=W*.68,angle=Math.PI/6;
-    const x0=(W*.64-dw)*s.x,y0=(W*.33-dh)*s.y;
+    const radius=Math.max(size*.68,Math.hypot(W,H)*.6),angle=Math.PI/6;
+    const x0=(Math.max(size*.64,Math.hypot(W,H)*.53)-dw)*s.x,y0=(Math.max(size*.33,Math.hypot(W,H)*.27)-dh)*s.y;
+    ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
     for(let i=0;i<12;i++){
       ctx.save();ctx.translate(W/2,H/2);ctx.rotate(i*angle-Math.PI/2);
       if(i%2){ctx.rotate(angle);ctx.scale(1,-1)}
@@ -109,11 +113,14 @@ const Optics=(()=>{
   }
   const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   function pixel(ctx,src,s,W,H){
-    const {x,y,w,h}=crop(src,s,120,80);
+    const scale=120/Math.max(W,H),pw=Math.max(1,Math.round(W*scale)),ph=Math.max(1,Math.round(H*scale));
+    if(small.width!==pw)small.width=pw;
+    if(small.height!==ph)small.height=ph;
+    const {x,y,w,h}=crop(src,s,pw,ph);
     pixels.drawImage(src,x,y,w,h);
-    const raw=pixels.getImageData(0,0,120,80);
-    for(let i=0;i<9600;i++){
-      const dither=(bayer[((i/120|0)%4)*4+i%4]-7.5)*2;
+    const raw=pixels.getImageData(0,0,pw,ph);
+    for(let i=0;i<pw*ph;i++){
+      const dither=(bayer[((i/pw|0)%4)*4+i%4]-7.5)*2;
       for(let c=0;c<3;c++){
         const j=4*i+c;
         raw.data[j]=Math.round((raw.data[j]*1.07-8+dither)/36.42)*36.42;
@@ -124,7 +131,7 @@ const Optics=(()=>{
     ctx.drawImage(small,0,0,W,H);
   }
   function render(ctx,src,s){
-    if(!src||(!(src.videoWidth||src.naturalWidth)))return false;
+    if(!src||!(src.videoWidth||src.naturalWidth||src.width))return false;
     const {width:W,height:H}=ctx.canvas;
     const {x,y,w,h}=crop(src,s,W,H);
     ctx.save();
@@ -134,9 +141,12 @@ const Optics=(()=>{
       if(s.mode===4)prism(ctx,src,s,W,H);
       else if(s.mode===5)pixel(ctx,src,s,W,H);
       else{
-        if(s.mode===1)ctx.filter='sepia(.35) saturate(1.3) brightness(1.03) contrast(1.08)';
-        if(s.mode===2)ctx.filter='grayscale(1) contrast(1.26) brightness(1.04)';
-        ctx.drawImage(src,x,y,w,h);ctx.filter='none';
+        if('filter' in ctx){
+          if(s.mode===1)ctx.filter='sepia(.35) saturate(1.3) brightness(1.03) contrast(1.08)';
+          if(s.mode===2)ctx.filter='grayscale(1) contrast(1.26) brightness(1.04)';
+        }
+        ctx.drawImage(src,x,y,w,h);
+        if('filter' in ctx)ctx.filter='none';
         if(s.mode===1||s.mode===2)film(ctx,W,H,s.mode===2);
         if(s.mode===3)lens(ctx,W,H);
       }

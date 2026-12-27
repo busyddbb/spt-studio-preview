@@ -15,9 +15,9 @@ const images=[
   [97,'举杯，夏天','产品视觉'],[75,'夜里的光','生活方式'],[52,'街头漫步','时尚人像'],[69,'迎着阳光','生活方式'],
   [270,'从渔火到世界之城','深圳城市形象片'],[269,'巧娘 · 上集','国风剧情动画'],[282,'新中式女装','时尚广告'],[272,'致敬经典名场面','创意广告']
 ].map(([id,title,category],index)=>({id,title,category,index,motion:!!clips[id]}));
-const styles=['原色','胶片','黑白','鱼眼','万花','像素'];
+const styles=Looks.presets.map(p=>p.title);
 const roll=()=>images[state.index];
-const state={index:0,mode:0,x:.5,y:.5,zoom:1};
+const state={index:0,mode:1,strength:100,x:.5,y:.5,zoom:1};
 const wheel=one('#wheel'), release=one('#shutter'), videoButton=one('#videoPlay');
 const clipTime=one('#clipTime'), blendBar=one('#blendBar'), balance=one('#balance');
 const screenCtx=finder.getContext('2d',{alpha:false,willReadFrequently:true});
@@ -112,8 +112,9 @@ function mix(under=null){
   setLevel(balance,50);
   repaint();
 }
-function expose(ctx){
-  if(!Optics.render(ctx,src,state))return false;
+function expose(ctx,settings=state){
+  if(pocket.active)return pocket.draw(ctx,settings);
+  if(!Looks.render(ctx,src,settings))return false;
   if(!baseExposure)return true;
   const {width,height}=ctx.canvas,ratio=Number(balance.value)/100;
   ctx.save();
@@ -126,11 +127,48 @@ function expose(ctx){
 }
 balance.oninput=()=>{setLevel(balance,+balance.value);repaint()};
 one('#unmix').onclick=()=>{mix();foley();note('已取消叠拍')};
+// Size only the monitor to its on-screen footprint. Exports always read the
+// original source again at print resolution, including on small touch screens.
+let monitorWidth=1200,portfolioFrame=null;
+function viewKey(){
+  return [state.index,state.mode,state.strength,state.zoom,state.x,state.y,finder.width,finder.height].join('/');
+}
+function rememberPortfolio(){
+  portfolioFrame=null;
+  if(!sourceReady||!src||src===video||baseExposure||queued||strip.comparing)return;
+  portfolioFrame={key:viewKey(),pixels:screenCtx.getImageData(0,0,finder.width,finder.height)};
+}
+if('ResizeObserver' in window){
+  new ResizeObserver(([entry])=>{
+    if(!entry.contentRect.width)return;
+    const pixels=entry.contentRect.width*Math.max(2,devicePixelRatio||1);
+    const w=limit(Math.ceil(pixels/120)*120,720,1200);
+    if(w!==monitorWidth){
+      monitorWidth=w;
+      if(pocket.active&&pocket.embedded)pocket.fit();
+      else if(src)repaint();
+    }
+  }).observe(finder);
+}
 function repaint(){
   if(queued)return;
   queued=requestAnimationFrame(()=>{
     queued=0;
-    if(src)expose(screenCtx);
+    if(pocket.active){
+      pocket.display(strip.comparing?{...state,mode:0}:state);
+      strip.queue();return;
+    }
+    if(src){
+      const w=src===video&&!video.paused?Math.min(960,monitorWidth):monitorWidth;
+      if(finder.width!==w){finder.width=w;finder.height=w*2/3}
+      if(portfolioFrame&&!baseExposure&&!strip.comparing&&portfolioFrame.key===viewKey()){
+        screenCtx.putImageData(portfolioFrame.pixels,0,0);
+      }else{
+        portfolioFrame=null;
+        expose(screenCtx,strip.comparing?{...state,mode:0}:state);
+      }
+      strip.queue();
+    }
   });
 }
 function monitor(){
@@ -139,7 +177,7 @@ function monitor(){
     else cancelAnimationFrame(clipFrame);
     clipFrame=0;
   }
-  if(video.paused || src!==video || tray.open || document.hidden)return;
+  if(video.paused || src!==video || tray.open || pocket.active || document.hidden)return;
   repaint();
   if(video.requestVideoFrameCallback){
     clipFrame=video.requestVideoFrameCallback(()=>{
@@ -165,8 +203,8 @@ clipTime.oninput=()=>{
 };
 video.ontimeupdate=showTime;
 video.onplay=()=>{videoUI();monitor()};
-video.onpause=videoUI;
-video.onseeked=()=>{if(src===video)repaint()};
+video.onpause=()=>{videoUI();if(src===video&&sourceReady&&!tray.open&&!locked)repaint()};
+video.onseeked=()=>{if(src===video){repaint();strip.queue(true)}};
 videoButton.onclick=()=>{
   if(video.paused)video.play().catch(()=>toast('暂时无法播放'));
   else video.pause();
@@ -179,15 +217,21 @@ function note(text,duration=1250){
   noteTimer=setTimeout(()=>msg.style.opacity='',duration);
 }
 function info(){
-  one('#filterText').textContent=styles[state.mode];
+  const live=strip.comparing?'原图':styles[state.mode];
+  const strength=!strip.comparing&&state.mode&&state.strength<100?' '+state.strength+'%':'';
+  if(pocket.active){pocket.label(live+strength);return}
+  one('#filterText').textContent=live+strength;
   one('#zoomText').textContent=state.zoom.toFixed(1)+'×';
   one('#sceneLabel').textContent=roll().category+'　/　'+roll().title;
   one('#frameMeter').style.setProperty('--frame',String(state.index));
   one('#number').textContent=(roll().motion?'MOV  ':'')+num(state.index+1)+' / '+images.length;
-  finder.ariaLabel=roll().title+'，'+styles[state.mode]+'，拖动取景，滚轮缩放，空格拍照';
+  finder.ariaLabel=roll().title+'，'+live+strength+'，拖动取景，滚轮缩放，空格拍照';
 }
+// The 3:2 finder crops vertical originals. Keep eyes in the frame for each
+// portrait, including the small prints used to compare different treatments.
+const portraitY={35:.10,59:.105,60:.12,78:.31,75:.135,52:.125};
 function compose(){
-  state.x=state.y=.5;state.zoom=1;info();
+  state.x=.5;state.y=portraitY[roll().id]??.5;state.zoom=1;info();
 }
 let focusTimer=0;
 function autofocus(x=.5,y=.5){
@@ -199,6 +243,8 @@ function autofocus(x=.5,y=.5){
 }
 async function select(n,announce=true){
   if(locked)return;
+  if(pocket.active)pocket.close(false);
+  strip.peek(false);
   const token=++loading;
   sourceReady=false;
   if(video.requestVideoFrameCallback && video.cancelVideoFrameCallback && clipFrame)video.cancelVideoFrameCallback(clipFrame);
@@ -212,25 +258,25 @@ async function select(n,announce=true){
   try{
     const still=await stock(state.index);
     if(token!==loading)return;
-    src=still;
-    repaint();
+    src=still;repaint();
     if(entry.motion){
       video.onloadeddata=()=>{
         if(token!==loading)return;
         src=video;sourceReady=true;
         videoButton.hidden=clipTime.hidden=false;one('.display').classList.add('video');videoUI();showTime();
-        repaint();
-        if(!reduced.matches && !tray.open)video.play().catch(videoUI);
+        repaint();strip.queue(true);
+        if(!reduced.matches && !tray.open && !pocket.active)video.play().catch(videoUI);
       };
-      video.onerror=()=>{sourceReady=true;note('使用剧照预览')};
+      video.onerror=()=>{if(token!==loading)return;src=still;sourceReady=true;repaint();strip.queue(true);note('使用剧照预览')};
       video.src=clips[entry.id];video.load();
-    }else{sourceReady=true}
+    }else{sourceReady=true;strip.queue(true)}
     if(announce)animate(finder,[{opacity:.35},{opacity:1}],185);
     void Promise.allSettled([stock(state.index+1),stock(state.index-1)]);
   }catch{note('未能加载，请重新选景')}
 }
 function change(dir){
   tap(one(dir>0?'#next':'#prev'));
+  if(pocket.active){pocket.sourceButton(dir);return}
   select(state.index+dir);
 }
 one('#next').onclick=()=>change(1);
@@ -246,26 +292,28 @@ for(let i=0;i<60;i++){
   if(i%10===0){
     const n=i/10;
     const item=document.createElement('button');
-    item.textContent=styles[n];item.setAttribute('aria-label','切换为'+styles[n]);item.style.setProperty('--axis',i*6+'deg');
-    item.onclick=()=>look(n);ring.append(item);
+    item.style.setProperty('--axis',i*6+'deg');
+    item.onclick=()=>look(strip.indexAt(n));ring.append(item);
   }else if(i%10>=2 && i%10<=8){
     const mark=document.createElement('i');mark.className='dial-tick';mark.style.setProperty('--axis',i*6+'deg');ring.append(mark);
   }
 }
+const strip=mountStrip();
+const pocket=mountPocket();
 function dial(a){
   rotation=a;
   wheel.style.setProperty('--pos',a+'deg');
 }
 function look(index,quiet=false){
-  const m=wrap(index,styles.length);
-  if(!turning)dial(rotation+wrap(m*60-rotation+180,360)-180);
+  const m=wrap(index,styles.length),pos=Looks.order.indexOf(m);
+  if(!turning)dial(rotation+wrap((pos%6)*60-rotation+180,360)-180);
   if(!quiet && m!==state.mode){foley();note(styles[m],790)}
   state.mode=m;
-  wheel.setAttribute('aria-valuenow',m+1);wheel.setAttribute('aria-valuetext',styles[m]);
-  all('button',ring).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)));
+  strip.selectPreset(m);
+  wheel.setAttribute('aria-valuenow',pos+1);wheel.setAttribute('aria-valuetext',styles[m]);
   info();repaint();
 }
-function rotateBy(n){look(state.mode+n)}
+function rotateBy(n){look(Looks.order[wrap(Looks.order.indexOf(state.mode)+n,Looks.order.length)])}
 one('#cycle').onclick=()=>rotateBy(1);
 function angle(e){
   const b=wheel.getBoundingClientRect();
@@ -280,9 +328,10 @@ wheel.onpointerdown=e=>{
 wheel.onpointermove=e=>{
   if(!turning||!wheel.hasPointerCapture(e.pointerId))return;
   const a=angle(e);
+  const before=Math.round(rotation/60);
   dial(rotation+wrap(a-lastAngle+180,360)-180);lastAngle=a;
-  const m=wrap(Math.round(rotation/60),6);
-  if(m!==state.mode)look(m);
+  const delta=Math.round(rotation/60)-before;
+  if(delta)rotateBy(delta);
 };
 wheel.onpointerup=wheel.onpointercancel=wheel.onlostpointercapture=e=>{
   if(!turning)return;
@@ -296,7 +345,9 @@ one('.dial').addEventListener('wheel',e=>{
   e.preventDefault();
   if(e.timeStamp-spinTime>130){rotateBy(Math.sign(e.deltaY));spinTime=e.timeStamp}
 },{passive:false});
+const currentZoom=()=>pocket.active?pocket.pose.zoom:state.zoom;
 function zoomTo(factor){
+  if(pocket.active){pocket.magnify(factor);return}
   const before=state.zoom;
   state.zoom=limit(Math.round(factor*100)/100,1,3);
   if(state.zoom===before){note(before===1?'最广视角':'最大变焦',650);return}
@@ -308,15 +359,15 @@ for(const [id,dir] of [['wide',-1],['tele',1]]){
   btn.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     btn.setPointerCapture(e.pointerId);
-    foley();zoomTo(state.zoom+.2*dir);
-    hold=setTimeout(()=>repeat=setInterval(()=>zoomTo(state.zoom+.065*dir),45),385);
+    foley();zoomTo(currentZoom()+.2*dir);
+    hold=setTimeout(()=>repeat=setInterval(()=>zoomTo(currentZoom()+.065*dir),45),385);
   };
   btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>{clearTimeout(hold);clearInterval(repeat)};
-  btn.onclick=e=>{if(!e.detail){foley();zoomTo(state.zoom+.2*dir)}};
+  btn.onclick=e=>{if(!e.detail){foley();zoomTo(currentZoom()+.2*dir)}};
 }
 finder.addEventListener('wheel',e=>{
   if(e.ctrlKey)return;
-  e.preventDefault();zoomTo(state.zoom*Math.exp(-limit(e.deltaY,-150,150)*.00185));
+  e.preventDefault();zoomTo(currentZoom()*Math.exp(-limit(e.deltaY,-150,150)*.00185));
 },{passive:false});
 const tracked=new Map();
 let grab=null;
@@ -340,16 +391,16 @@ function gap(){
   return b?Math.hypot(a.x-b.x,(a.y-b.y)*2/3):0;
 }
 function startGrab(){
-  grab={...state,anchor:tracked.values().next().value,dist:gap(),moved:false};
+  grab={...(pocket.active?pocket.pose:state),anchor:tracked.values().next().value,dist:gap(),moved:false};
 }
 finder.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!sourceReady)return;
+  if(e.button!==0||!(pocket.active?pocket.ready:sourceReady))return;
   finder.setPointerCapture(e.pointerId);
   tracked.set(e.pointerId,localPoint(e));startGrab();
   finder.classList.add('moving');
 });
 finder.addEventListener('pointermove',e=>{
-  if(!tracked.has(e.pointerId)||!src)return;
+  if(!tracked.has(e.pointerId)||!(pocket.active?pocket.ready:src))return;
   const point=localPoint(e);tracked.set(e.pointerId,point);
   if(tracked.size>=2){
     if(grab.dist>.01)zoomTo(grab.zoom*gap()/grab.dist);
@@ -358,6 +409,7 @@ finder.addEventListener('pointermove',e=>{
   const dx=point.x-grab.anchor.x,dy=point.y-grab.anchor.y;
   if(Math.abs(dx)+Math.abs(dy)<.006&&!grab.moved)return;
   grab.moved=true;
+  if(pocket.active){pocket.pan(grab,dx,dy);return}
   const crop=Optics.crop(src,state,3,2);
   const px=state.mode===4?.78:Math.max((crop.w-3)/3,.22);
   const py=state.mode===4?.78:Math.max((crop.h-2)/2,.22);
@@ -374,11 +426,18 @@ function stopGrab(e){
   }
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>finder.addEventListener(type,stopGrab));
-one('#reset').onclick=()=>{mix();compose();look(0,true);hud.hidden=false;one('#clean').setAttribute('aria-pressed','true');autofocus();foley();note('已重置')};
+one('#reset').onclick=()=>{
+  strip.reset();
+  if(pocket.active)pocket.reset(true);
+  else{mix();compose()}
+  look(0,true);updateClean();autofocus();foley();note('已重置');
+};
 one('#lucky').onclick=one('#canister').onclick=()=>{
   if(locked)return;
-  look(state.mode+1+Math.floor(Math.random()*5),true);
-  select(state.index+1+Math.floor(Math.random()*(images.length-1)));
+  const picks=Looks.order.filter(id=>id&&id!==state.mode);
+  look(picks[Math.floor(Math.random()*picks.length)],true);
+  if(pocket.active){foley('wind');note(styles[state.mode])}
+  else select(state.index+1+Math.floor(Math.random()*(images.length-1)));
   animate(one('#canister'),[{rotate:'0deg'},{rotate:'-18deg',offset:.44},{rotate:'0deg'}],470);
 };
 // Only the viewfinder and print renderer need full-size photographs.
@@ -393,7 +452,7 @@ for(const [selector,id] of [['.back-print img',78],['.front-print img',35]]){
   el.addEventListener('error',()=>{if(el.getAttribute('src')===thumbnail(id))el.src=negatives[id]},{once:true});
   el.src=thumbnail(id);
 }
-look(0,true);select(0,false);
+look(1,true);select(0,false);
 
 // Local album and navigation
 const photos=[];
@@ -474,6 +533,8 @@ function refreshDesk(){
 openDB.then(refreshDesk);
 const closeBtn=()=>`<button class="panel-close" data-close aria-label="关闭">${ico('close')}</button>`;
 function present(key,body,onLeave){
+  strip.peek(false);
+  if(pocket.active&&pocket.live)pocket.pause();
   if(!tray.open){
     lastTrigger=document.activeElement;
     resume=src===video&&!video.paused;
@@ -496,8 +557,10 @@ function closeTray(){
   exitLayer=null;tray.close();tray.replaceChildren();
   mode='';tray.className='';locked=false;
   if(lastTrigger?.isConnected && lastTrigger!==document.body)lastTrigger.focus({preventScroll:true});
-  if(resume && src===video)video.play().catch(videoUI);
+  if(resume && src===video && !pocket.active)video.play().catch(videoUI);
   resume=false;
+  if(pocket.active)pocket.onReturn();
+  repaint();strip.queue(true);
 }
 tray.addEventListener('cancel',e=>{e.preventDefault();closeTray()});
 tray.addEventListener('click',e=>{if(e.target===tray)closeTray()});
@@ -547,15 +610,17 @@ window.addEventListener('load',()=>{
 },{once:true});
 one('#guide').onclick=()=>{
   present('guide',`<section class="panel mini">
-    <div class="panel-head"><div><small class="kicker">Snap Lab ・ Quick Guide</small><h2 id="title">把作品做成相纸</h2></div>${closeBtn()}</div>
+    <div class="panel-head"><div><small class="kicker">Snap Lab ・ Quick Guide</small><h2 id="title">选一张，拍一张</h2></div>${closeBtn()}</div>
     <ol class="tips">
+      <li>${ico('gallery')}<div><b>用自己的照片</b><p>点「选照片」或直接拖入图片。取景器右上角可以切换原幅和横幅。「大图」里还能旋转、裁切，返回时保留构图。</p></div></li>
+      <li>${ico('swap')}<div><b>实时拍照</b><p>点「打开相机」后允许使用摄像头，点「翻转」切换前后镜头。机身快门会冲印相纸，拍完还能换滤镜，点「保存」导出无边框照片。</p></div></li>
       <li>${ico('grid')}<div><b>选一幅画面</b><p>按黑色四格键选景，左右键切换。选动态作品时，可拖动进度条定格。点击胶卷罐随机换景和滤镜。</p></div></li>
       <li>${ico('hand')}<div><b>把镜头移到喜欢的位置</b><p>在屏幕上拖动，用滚轮、双指或 ＋ / − 变焦。点 DISP 隐藏取景信息。</p></div></li>
-      <li>${ico('filters')}<div><b>旋转黑色拨盘</b><p>拖动外圈，或按圆心切换六种效果。试试在万花模式下拖动画面。</p></div></li>
+      <li>${ico('filters')}<div><b>挑一款滤镜</b><p>选好分组，点小样或在胶片上滑动试色。转动拨轮、按圆心或按 F 也能切换。拖动滑块调节强度，按住对比键或 C 键看原图。</p></div></li>
       <li>${ico('camera')}<div><b>按下橙色快门</b><p>照片会从机顶弹出。摇动相纸加速显影，写字、涂鸦后保存。相册里还能把照片拼成海报。</p></div></li>
       <li>${ico('layers')}<div><b>试试双重曝光</b><p>点相纸上的「叠拍」，选另一幅画面，拖动顶部滑块调节比例。再按一次快门，原片也会保留。</p></div></li>
     </ol>
-    <div class="privacy">相纸保存在当前浏览器。不会访问摄像头、麦克风，也不会上传照片。</div>
+    <div class="privacy">照片在本机处理，不会上传。只在你开启相机时请求摄像头，不使用麦克风。做成相纸后会保存在当前浏览器的相册中。</div>
     <button class="primary" data-close>开始拍摄 ${ico('camera')}</button>
   </section>`);
 };
@@ -574,7 +639,7 @@ function updateClean(){
   hud.hidden=false;one('#clean').setAttribute('aria-pressed','true');
 }
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(e.target.matches?.('input,textarea')&&(e.target.type!=='range'||e.key.startsWith('Arrow')||['Home','End','PageUp','PageDown'].includes(e.key)))return;
   if(tray.open){
     if(mode==='print'&&e.key==='Enter'&&e.target===tray){e.preventDefault();closeTray()}
@@ -582,17 +647,39 @@ document.addEventListener('keydown',e=>{
   }
   if(locked)return;
   const dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
+  if(pocket.active&&e.key==='Escape'){e.preventDefault();pocket.back();return}
+  if(pocket.active&&!pocket.embedded){
+    if(e.target.closest('select'))return;
+    if(!e.target.closest('.look-dock')){
+      if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)pocket.primary();return}
+      if(dir){e.preventDefault();rotateBy(dir);return}
+    }
+    if(e.key.toLowerCase()==='r'){e.preventDefault();pocket.reset();return}
+    if(!['f','F'].includes(e.key)&&!e.target.closest('.look-dock'))return;
+    if(['a','A','g','G','?'].includes(e.key))return;
+  }
   if(e.target===wheel && dir){e.preventDefault();rotateBy(dir);return}
+  if(e.target===wheel&&['Home','End'].includes(e.key)){e.preventDefault();look(Looks.order[e.key==='Home'?0:Looks.order.length-1]);return}
+  if(e.target.closest?.('.look-dock')){
+    if(e.code==='Space'&&e.target.closest('button'))return;
+    if(dir&&e.target.closest('#frames')){
+      e.preventDefault();rotateBy(dir);one('#frames [aria-pressed="true"]').focus({preventScroll:true});return;
+    }
+    if(dir&&e.target.closest('#rollTabs')){
+      e.preventDefault();const dest=all('#rollTabs button')[wrap(+e.target.dataset.group+dir,Looks.groups.length)];
+      dest.click();dest.focus({preventScroll:true});return;
+    }
+  }
   if(e.code==='Space'){
     e.preventDefault();if(!e.repeat)shoot();return;
   }
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(dir);return}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'||['-','=','+'].includes(e.key)){
-    e.preventDefault();zoomTo(state.zoom+(dir||(e.key==='-'?-1:1))*.2);return;
+    e.preventDefault();zoomTo(currentZoom()+(dir||(e.key==='-'?-1:1))*.2);return;
   }
   if(e.repeat)return;
   switch(e.key.toLowerCase()){
-    case 'f':rotateBy(1);break;
+    case 'f':rotateBy(e.shiftKey?-1:1);break;
     case 'g':scenes();break;
     case 'a':album();break;
     case 'r':one('#reset').click();break;
@@ -666,6 +753,7 @@ function download(canvas,name){
 }
 async function shoot(){
   if(locked||tray.open)return;
+  if(pocket.active){pocket.primary();return}
   if(!sourceReady||!src){note('底片加载中');return}
   if(src===video&&video.seeking){
     const token=loading;
@@ -678,15 +766,22 @@ async function shoot(){
   animate(one('.camera'),[{translate:'0 0'},{translate:'0 3px'},{translate:'0 0'}],180);
   const developed=Optics.canvas(1800,1200);
   try{
-    if(!expose(developed.getContext('2d',{willReadFrequently:state.mode===3})))throw new Error();
-    const shot=roll(),date=Date.now(),fx=state.mode;
-    const under=baseExposure?.scene;
+    if(!expose(developed.getContext('2d',{willReadFrequently:true})))throw new Error();
+    await developFrame(developed,roll(),baseExposure?.scene);
+    resume=rerun;
+  }catch(err){
+    locked=false;toast('未能冲印，请重新拍摄');
+    if(rerun)video.play().catch(()=>{});
+  }
+}
+async function developFrame(developed,shot,under){
+    const date=Date.now(),fx=state.mode,strength=state.strength;
     const raw=developed.toDataURL('image/jpeg',.96);
     await openDB;
     const rec={
       id:date+'-'+Math.random().toString(36).slice(2,7),
       num:1+photos.reduce((n,p)=>Math.max(n,p.num),0),
-      date,scene:shot.index,mode:fx,under,image:raw,caption:under==null?shot.title:'双重曝光',paper:0,lines:[]
+      date,scene:shot.index,mode:fx,strength,under,image:raw,caption:under==null?shot.title:'双重曝光',paper:0,lines:[]
     };
     const c=Optics.canvas(pW,pH);
     paper(c.getContext('2d'),rec,developed);
@@ -694,18 +789,12 @@ async function shoot(){
     photos.unshift(rec);persist(rec);
     if(under!=null)mix();
     await editPrint(rec,true,developed);
-    resume=rerun;
-  }catch(err){
-    console.error(err);locked=false;
-    toast('未能冲印，请重新拍摄');
-    if(rerun)video.play().catch(()=>{});
-  }
 }
 release.onclick=shoot;
 async function editPrint(rec,fresh=false,initialImage=null){
   const img=initialImage||await load(rec.image);
-  const data=images[rec.scene];
-  let activated=!fresh||reduced.matches,alive=true,dirty=false,frame=0,ink=-1,pen=null,extra=0,tint,saveDelay;
+  const data=images[rec.scene]||{category:rec.scene===-2?'相机拍摄':'我的照片'};
+  let activated=!fresh||reduced.matches||(pocket.active&&!pocket.embedded),alive=true,dirty=false,frame=0,ink=-1,pen=null,extra=0,tint,saveDelay;
   let phase=activated?1:0;
   const start=performance.now();
   let sheet,ctx;
@@ -738,7 +827,7 @@ async function editPrint(rec,fresh=false,initialImage=null){
           <h2 id="title">${fresh?'你的相纸':'编辑相纸'}</h2></div>
           <button id="doubleExposure" title="保留这张底片，与另一幅画面叠拍">${ico('layers')}叠拍</button>${closeBtn()}
         </div>
-        <div class="source-line">${rec.under==null?data.category:'双重曝光'} · ${styles[rec.mode]}</div>
+        <div class="source-line">${rec.under==null?data.category:'双重曝光'} · ${styles[rec.mode]}${rec.mode&&Number.isFinite(rec.strength)?' '+rec.strength+'%':''}</div>
         <label for="caption">相纸题字</label>
         <div class="caption-field">${ico('edit')}<input id="caption" type="text" maxlength="22" placeholder="写下一句话" autocomplete="off"></div>
         <div class="paper-row"><span>底色</span><div class="choices" id="paperColors">${swatches(papers,paperNames)}</div></div>
@@ -748,7 +837,7 @@ async function editPrint(rec,fresh=false,initialImage=null){
         <div class="ink-tip">选一支笔，在相纸上画画或签名。</div>
         <div class="panel-actions">
           <button class="primary" id="download">${ico('save')} 保存相纸</button>
-          <button class="alt-action" id="continue">${fresh?'再拍一张':'回到相册'}</button>
+          <button class="alt-action" id="continue">${fresh?(pocket.active?'继续试色':'再拍一张'):'回到相册'}</button>
         </div>
         <p id="saveStatus">${storeDB&&!saveIssue?'自动保存至当前浏览器相册':'仅本次可用，请下载留存'}</p>
       </div>
@@ -856,6 +945,7 @@ async function editPrint(rec,fresh=false,initialImage=null){
   one('#continue').onclick=()=>{finishSave();if(fresh)closeTray();else album()};
   one('#doubleExposure').onclick=()=>{
     resume=false;closeTray();
+    if(pocket.active)pocket.close(false);
     mix({frame:img,scene:rec.scene});look(0,true);updateClean();
     // Start with moving water and mountains so the portrait remains legible.
     select(rec.scene===20?6:20,false);foley('wind');note('调节叠拍比例，再按快门',2200);
@@ -885,7 +975,7 @@ async function album(){
   if(rows)one('#toBoard').onclick=board;
 }
 one('#openAlbum').onclick=album;
-one('.paper-stack').onclick=()=>photos.length?editPrint(photos[0]):select(state.index===6?10:6);
+one('.paper-stack').onclick=()=>photos.length?editPrint(photos[0]):pocket.active?pocket.sourceButton(-1):select(state.index===6?10:6);
 
 async function board(){
   const colorSet=['#aed2df','#eee8d6','#f1b9a8','#24272c'];
