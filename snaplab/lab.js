@@ -381,7 +381,18 @@ one('#lucky').onclick=one('#canister').onclick=()=>{
   select(state.index+1+Math.floor(Math.random()*(images.length-1)));
   animate(one('#canister'),[{rotate:'0deg'},{rotate:'-18deg',offset:.44},{rotate:'0deg'}],470);
 };
-one('.back-print img').src=negatives[78];one('.front-print img').src=negatives[35];
+// Only the viewfinder and print renderer need full-size photographs.
+function thumbnail(id){
+  return clips[id] ? negatives[id] : 'thumb/'+id+'.jpg';
+}
+function gridSource(item){
+  return pictures.has(item.index) ? negatives[item.id] : thumbnail(item.id);
+}
+for(const [selector,id] of [['.back-print img',78],['.front-print img',35]]){
+  const el=one(selector);
+  el.addEventListener('error',()=>{if(el.getAttribute('src')===thumbnail(id))el.src=negatives[id]},{once:true});
+  el.src=thumbnail(id);
+}
 look(0,true);select(0,false);
 
 // Local album and navigation
@@ -502,9 +513,15 @@ function scenes(){
   function paint(filter){
     const list=images.filter(item=>!filter || (filter===2)===item.motion);
     one('.contacts').innerHTML=list.map(i=>`<button class="cell" data-index="${i.index}" aria-pressed="${i.index===state.index}">
-      <span class="cell-image"><img loading="lazy" decoding="async" alt="" src="${negatives[i.id]}">${i.motion?ico('play'):''}<small>${num(i.index+1)}</small></span>
+      <span class="cell-image"><img loading="lazy" decoding="async" alt="" src="${gridSource(i)}">${i.motion?ico('play'):''}<small>${num(i.index+1)}</small></span>
       <strong>${i.title}</strong></button>`).join('');
-    all('.cell').forEach(b=>b.onclick=()=>{resume=false;closeTray();select(+b.dataset.index)});
+    all('.cell').forEach(b=>{
+      const item=images[+b.dataset.index],img=one('img',b);
+      img.addEventListener('error',()=>{
+        if(img.getAttribute('src')!==negatives[item.id])img.src=negatives[item.id];
+      },{once:true});
+      b.onclick=()=>{resume=false;closeTray();select(item.index)};
+    });
   }
   paint(0);
   all('.tabs button').forEach((btn,i)=>btn.onclick=()=>{
@@ -513,6 +530,21 @@ function scenes(){
   });
 }
 one('#library').onclick=scenes;
+// Warm the first rows after first paint, without competing with the finder.
+window.addEventListener('load',()=>{
+  const connection=navigator.connection;
+  if(connection?.saveData||/2g/.test(connection?.effectiveType||''))return;
+  const warm=()=>{
+    if(document.hidden||tray.open)return;
+    for(const entry of images.slice(0,8)){
+      if(pictures.has(entry.index))continue;
+      const hint=new Image();
+      hint.fetchPriority='low';hint.src=thumbnail(entry.id);
+    }
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:1800});
+  else setTimeout(warm,450);
+},{once:true});
 one('#guide').onclick=()=>{
   present('guide',`<section class="panel mini">
     <div class="panel-head"><div><small class="kicker">Snap Lab ・ Quick Guide</small><h2 id="title">把作品做成相纸</h2></div>${closeBtn()}</div>
